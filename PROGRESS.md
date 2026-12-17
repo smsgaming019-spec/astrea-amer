@@ -3,33 +3,46 @@
 _Last updated: 2026-12-17_
 
 ## Current phase
-Phase 1 — Foundation: **complete, waiting for owner review.** Phase 2 not started (needs permission).
+Phase 2 — Super Admin dashboard: **complete, waiting for owner review.** Phase 3 not started (needs permission).
 
-## Done
-- Environment: PHP 8.3.37, Composer 2.11.4, Node 24.16 / npm 11.13, Git 2.55, MariaDB 10.4.32 (XAMPP). Laravel 13.48.0 + Laravel Fortify 1.45 (official, free).
-- Previous ASTREA projects located, not opened, not changed (see CLAUDE.md §2).
-- New DBs `astrea_platform` / `astrea_platform_test`, dedicated user `astrea_app` (password only in git-ignored `.env` / `.env.testing`).
-- Docs: CLAUDE.md, AGENTS.md, REQUIREMENTS.md, ROADMAP.md, README.md, DATABASE.md (approved), TESTING.md, DEPLOYMENT.md, PROGRESS.md.
-- Phase 1 migrations (accounts, businesses, permissions, catalogue, billing, audit, settings, system). Seeders: staff permissions, real bundle catalogue (no prices, no users).
-- Auth: login, logout, remember me, password reset, rate limiting (5/min per email+IP, 20/min per IP, 30/min on auth pages), suspended accounts and suspended businesses blocked (also mid-session), role-based redirect, one-time initial password links (hashed, single use, expiring), 2FA via free authenticator app — required for Super Admin (cannot be turned off), optional for others. Expired session/CSRF → back to sign in with message.
-- Super Admin created only via `php artisan astrea:create-super-admin` (no credentials in code).
-- Tenant isolation: `BelongsToBusiness` global scope (fail closed when no tenant), write guards (cannot create for / move to another business), policies as second layer, tenant set before route-model binding.
-- Audit log (append-only): login, failed login, logout, blocked suspended login, forced logout, password reset, initial password set, 2FA on/off, Super Admin creation.
-- Arabic/English with RTL on all Phase 1 screens. Security headers. Built-in public storage route disabled.
+## Done — Phase 1 (approved)
+- Environment: PHP 8.3.37, Composer 2.11.4, Node 24.16 / npm 11.13, Git 2.55, MariaDB 10.4.32 (XAMPP). Laravel 13.48.0 + Laravel Fortify 1.45.
+- New DBs `astrea_platform` / `astrea_platform_test`, user `astrea_app` (password only in git-ignored `.env` / `.env.testing`). Previous ASTREA projects untouched.
+- Auth (login, reset, remember me, rate limits, 2FA required for Super Admin), suspended accounts/businesses blocked mid-session, one-time setup links, `astrea:create-super-admin` command, tenant isolation (fail closed), append-only audit log, EN/AR with RTL, security headers.
+
+## Done — Phase 2
+All under `/admin`, Super Admin only, 2FA required, rate-limited (300/min). Every screen: title, one-line purpose, empty/error/success states, loading state on submit, confirm dialog before destructive actions, EN/AR + RTL.
+- **Overview:** real counts only (active businesses, waiting requests, ending in 7 days, in grace), unpaid/overdue invoices, waiting requests, ending soon, recent activity.
+- **Businesses:** list (search, status filter), create (reserved/duplicate address blocked, all bundles start locked), edit, suspend (reason required, signs owner and staff out), reactivate, archive (data kept). Detail page: bundles with lock status, accounts, subscriptions, invoices, requests, activity.
+- **Accounts:** list (search, role, status), create owner/staff (no password; one-time setup link emailed and shown once), edit, staff permissions, suspend (reason, sessions killed, remember-me rotated), reactivate, new setup link (old one stops working). Super Admin accounts cannot be changed here.
+- **Feature store:** 3 bundles + core feature, edit names/descriptions/contents, offer on/off. Features edited separately. Core features can never be put in a bundle. New features start locked for every business.
+- **Prices:** add, end (history kept, never edited in place). No prices are seeded — owner sets them.
+- **Activation requests:** list (status filter), detail, approve (records a subscription + unlocks), reject (reason). Double decisions refused (row lock).
+- **Subscriptions:** list (status, ending in 7 days), record manually (dates in the business's timezone), renew, cancel (reason, locks bundle). One open subscription per business+bundle. Hourly `astrea:subscriptions:sweep`: scheduled → active → warning 7 days → warning 3 days → grace → expired + locked. Owner and Super Admins notified at each stage. Data never deleted.
+- **Invoices:** draft (totals computed on server), edit draft, issue (`INV-YYYY-0001`, sequential, row-locked), confirm manual payment (method, reference, date), void (reason). No payment gateway.
+- **Notifications:** list (all/unread), mark read, mark all read.
+- **Activity log:** filter by action, business, date range; before/after shown; IPs only as protected fingerprints.
+- **Global search:** businesses (name, address, phone), accounts (name, email), invoices (number). Wildcards escaped.
+- Server-side feature gate middleware `feature:<key>` ready for Phase 3/5 routes.
+- Design: Swiss grid, black/white + one red accent, self-hosted fonts (Inter, IBM Plex Sans Arabic), one motion idea (`.rise`), reduced-motion respected.
 
 ## Verified
-- 55 automated tests, 184 assertions, all passing (see TESTING.md).
-- Real server smoke test: login page 200, Arabic switch → RTL, guest redirect to login, security headers present.
+- **120 automated tests, 912 assertions, all passing** (see TESTING.md).
+- Every admin route checked: guest → login, owner/staff → 403, Super Admin without 2FA → security page.
+- Browser smoke test on the real dev server: sign in + 2FA, overview, create business (reserved address error shown, then success), confirm dialog, Arabic RTL with Arabic bundle names. No server errors.
+- `npm run build` succeeds.
 
 ## Not done / pending
-- Phase 2–6.
-- Screens are plain functional pages; real design system starts in Phase 2/3.
-- No Super Admin account created yet on the real DB (owner runs the command).
+- Phase 3–6.
+- A temporary smoke-test Super Admin (`smoke-admin@astrea.test`, suspended, unknown password) and a test business "Smoke Test Café" remain in the **dev** DB `astrea_platform`. Resetting the dev DB (`php artisan migrate:fresh --seed`) removes them; it was not run automatically.
+- Base-plan subscription (no bundle) only tracks dates and warnings; it locks nothing on expiry (behaviour not decided).
+- Grace days have no platform default; entered per subscription.
+- Activity log shows action codes (e.g. `business.status_changed`), not translated sentences.
 
 ## Blocked
 - Official logo files not supplied (text placeholder clearly marked on every screen).
 
 ## Notes
 - Start MySQL from the XAMPP Control Panel before working.
-- Password reset emails go to `storage/logs/laravel.log` locally (`MAIL_MAILER=log`).
-- Fortify passkeys, public registration and profile-update routes were disabled (not requested).
+- Emails (setup links, password reset) go to `storage/logs/laravel.log` locally.
+- The scheduler must run in production (`php artisan schedule:run` every minute) for subscription warnings and locking.

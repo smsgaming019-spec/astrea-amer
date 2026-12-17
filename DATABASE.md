@@ -28,9 +28,9 @@ Database: `astrea_platform` (MariaDB 10.4, utf8mb4). Tests: `astrea_platform_tes
 **bundle_features**: bundle_id, feature_id. Super Admin edits bundle contents here.
 **prices**: id, bundle_id (null = base plan), period (`monthly|yearly|one_time`), amount, currency, active_from, active_to.
 **activation_requests**: id, business_id, bundle_id, requested_by, status (`pending|approved|rejected|cancelled`), message, decided_by, decided_at, decision_note, timestamps.
-**subscriptions**: id, business_id, bundle_id (null = base plan), price_id, amount, currency, period, starts_at, expires_at, grace_days, grace_ends_at, status (`active|grace|expired|cancelled`), warned_7d_at, warned_3d_at, warned_expired_at, created_by, timestamps.
+**subscriptions**: id, business_id, bundle_id (null = base plan), price_id, amount, currency, period, starts_at, expires_at, grace_days, grace_ends_at, status (`scheduled|active|grace|expired|cancelled`), warned_7d_at, warned_3d_at, warned_expired_at, activation_request_id, cancelled_at, cancel_reason, notes, created_by, timestamps. Rule (service-enforced, row-locked): at most one open (scheduled/active/grace) subscription per business + bundle. [P2]
 **business_features**: id, business_id, feature_id, subscription_id, status (`locked|active|grace|expired`), unlocked_by, unlocked_at, locked_at. **The single server-side source of truth for "is this feature on?"** Default for every optional feature = `locked`.
-**invoices**: id, business_id, subscription_id, number (unique), issue_date, due_date, subtotal, tax, total, currency, status (`draft|issued|paid|void`), paid_at, payment_method (free text: cash, bank transfer…), payment_reference, confirmed_by, notes, timestamps.
+**invoices**: id, business_id, subscription_id, number (unique, null while draft, `INV-YYYY-####` given at issue), issued_at, voided_at, void_reason, issue_date, due_date, subtotal, tax, total, currency, status (`draft|issued|paid|void`), paid_at, payment_method (free text: cash, bank transfer…), payment_reference, confirmed_by, notes, timestamps.
 **invoice_items**: id, invoice_id, description, quantity, unit_price, total.
 
 ## 4. Public page and themes [P3]

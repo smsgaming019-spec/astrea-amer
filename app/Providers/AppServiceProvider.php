@@ -36,6 +36,15 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('business-permission', fn (User $user, string $key) => $user->hasBusinessPermission($key));
 
         RateLimiter::for('public', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
+        RateLimiter::for('admin', fn (Request $request) => Limit::perMinute(300)->by('admin|'.$request->user()?->id));
+
+        \Illuminate\Support\Facades\View::composer('components.layouts.admin', function ($view) {
+            $user = auth()->user();
+            $view->with('navCounts', [
+                'requests' => \App\Models\ActivationRequest::where('status', 'pending')->count(),
+                'notifications' => $user?->unreadNotifications()->count() ?? 0,
+            ]);
+        });
 
         $audit = fn () => app(AuditLogger::class);
 

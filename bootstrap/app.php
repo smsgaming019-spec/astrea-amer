@@ -30,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureRole::class,
             'two_factor' => RequireTwoFactor::class,
+            'feature' => \App\Http\Middleware\EnsureFeatureEnabled::class,
         ]);
 
         // Tenant context, account checks and role (platform mode) must run before route-model
@@ -37,6 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SetTenantContext::class);
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnsureAccountIsActive::class);
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnsureRole::class);
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: RequireTwoFactor::class);
 
         $middleware->redirectUsersTo(fn () => route('home'));
     })

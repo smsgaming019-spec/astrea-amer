@@ -1,8 +1,6 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Requires the scheduler to run every minute in production (see DEPLOYMENT.md).
+Schedule::command('astrea:subscriptions:sweep')->hourly()->withoutOverlapping();

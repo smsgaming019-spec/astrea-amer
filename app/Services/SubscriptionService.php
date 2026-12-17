@@ -1,0 +1,232 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\Role;
+use App\Models\Bundle;
+use App\Models\Business;
+use App\Models\Subscription;
+use App\Models\User;
+use App\Notifications\SubscriptionStage;
+use App\Support\Tenancy\TenantContext;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Manual subscriptions. Payment is confirmed by the Super Admin outside the system.
+ * Lifecycle: scheduled → active → (7-day warning, 3-day warning) → grace → expired. Data is never deleted.
+ */
+class SubscriptionService
+{
+    public const OPEN = ['scheduled', 'active', 'grace'];
+
+    public function __construct(
+        private EntitlementService $entitlements,
+        private AuditLogger $audit,
+        private TenantContext $tenant,
+    ) {
+    }
+
+    public function create(Business $business, ?Bundle $bundle, array $data, User $actor, ?int $activationRequestId = null): Subscription
+    {
+        return $this->tenant->asPlatform(fn () => DB::transaction(function () use ($business, $bundle, $data, $actor, $activationRequestId) {
+            // Lock the business row so two parallel submits cannot both create a subscription.
+            Business::whereKey($business->id)->lockForUpdate()->first();
+
+            $open = Subscription::where('business_id', $business->id)
+                ->where('bundle_id', $bundle?->id)
+                ->whereIn('status', self::OPEN)
+                ->exists();
+
+            if ($open) {
+                throw ValidationException::withMessages(['bundle_id' => __('admin.subscription_exists')]);
+            }
+
+            $startsAt = $data['starts_at'];
+            $sub = new Subscription;
+            $sub->forceFill([
+                'business_id' => $business->id,
+                'bundle_id' => $bundle?->id,
+                'price_id' => $data['price_id'] ?? null,
+                'activation_request_id' => $activationRequestId,
+                'amount' => $data['amount'],
+                'currency' => $data['currency'],
+                'period' => $data['period'],
+                'starts_at' => $startsAt,
+                'expires_at' => $data['expires_at'] ?? null,
+                'grace_days' => $data['grace_days'],
+                'status' => $startsAt->isFuture() ? 'scheduled' : 'active',
+                'notes' => $data['notes'] ?? null,
+                'created_by' => $actor->id,
+            ])->save();
+
+            if ($bundle && $sub->status === 'active') {
+                $this->entitlements->unlockBundle($business, $bundle, $sub, $actor);
+            }
+
+            $this->audit->log('subscription.created', $sub, after: $sub->only(['bundle_id', 'amount', 'currency', 'starts_at', 'expires_at', 'grace_days', 'status']), actor: $actor);
+
+            return $sub;
+        }));
+    }
+
+    public function renew(Subscription $sub, CarbonInterface $expiresAt, User $actor): Subscription
+    {
+        return $this->tenant->asPlatform(fn () => DB::transaction(function () use ($sub, $expiresAt, $actor) {
+            if ($sub->status === 'cancelled') {
+                throw ValidationException::withMessages(['expires_at' => __('admin.subscription_cancelled_cannot_renew')]);
+            }
+
+            if ($sub->status === 'expired' && $this->hasOtherOpen($sub)) {
+                throw ValidationException::withMessages(['expires_at' => __('admin.subscription_exists')]);
+            }
+
+            $before = $sub->only(['status', 'expires_at']);
+            $sub->forceFill([
+                'expires_at' => $expiresAt,
+                'status' => $sub->starts_at->isFuture() ? 'scheduled' : 'active',
+                'grace_ends_at' => null,
+                'warned_7d_at' => null,
+                'warned_3d_at' => null,
+                'warned_expired_at' => null,
+            ])->save();
+
+            if ($sub->status === 'active' && ($bundle = $this->bundleOf($sub))) {
+                $this->entitlements->unlockBundle($this->businessOf($sub), $bundle, $sub, $actor);
+            }
+
+            $this->audit->log('subscription.renewed', $sub, before: $before, after: $sub->only(['status', 'expires_at']), actor: $actor);
+
+            return $sub;
+        }));
+    }
+
+    public function cancel(Subscription $sub, User $actor, string $reason): Subscription
+    {
+        return $this->tenant->asPlatform(fn () => DB::transaction(function () use ($sub, $actor, $reason) {
+            if (! in_array($sub->status, self::OPEN, true)) {
+                throw ValidationException::withMessages(['reason' => __('admin.subscription_not_open')]);
+            }
+
+            $before = $sub->status;
+            $sub->forceFill(['status' => 'cancelled', 'cancelled_at' => now(), 'cancel_reason' => $reason])->save();
+
+            if ($bundle = $this->bundleOf($sub)) {
+                $this->entitlements->lockBundle($this->businessOf($sub), $bundle, $actor, 'subscription_cancelled');
+            }
+
+            $this->audit->log('subscription.cancelled', $sub, before: ['status' => $before], after: ['status' => 'cancelled', 'reason' => $reason], actor: $actor);
+
+            return $sub;
+        }));
+    }
+
+    /**
+     * Moves subscriptions through their stages and sends the three-stage warnings.
+     * Runs hourly from the scheduler. Safe to run repeatedly.
+     *
+     * @return array<string, int> counts per transition
+     */
+    public function sweep(?CarbonInterface $now = null): array
+    {
+        $now ??= now();
+        $counts = ['started' => 0, 'warned_7d' => 0, 'warned_3d' => 0, 'grace' => 0, 'expired' => 0];
+
+        $this->tenant->asPlatform(function () use ($now, &$counts) {
+            Subscription::where('status', 'scheduled')->where('starts_at', '<=', $now)->get()->each(function (Subscription $sub) use (&$counts) {
+                $sub->forceFill(['status' => 'active'])->save();
+                if ($bundle = $this->bundleOf($sub)) {
+                    $this->entitlements->unlockBundle($this->businessOf($sub), $bundle, $sub, null);
+                }
+                $this->audit->log('subscription.started', $sub);
+                $counts['started']++;
+            });
+
+            Subscription::where('status', 'active')->whereNotNull('expires_at')->get()->each(function (Subscription $sub) use ($now, &$counts) {
+                if ($sub->expires_at->lte($now)) {
+                    DB::transaction(function () use ($sub, &$counts) {
+                        $bundle = $this->bundleOf($sub);
+                        if ($sub->grace_days > 0) {
+                            $sub->forceFill(['status' => 'grace', 'grace_ends_at' => $sub->expires_at->copy()->addDays($sub->grace_days), 'warned_expired_at' => now()])->save();
+                            if ($bundle) {
+                                $this->entitlements->unlockBundle($this->businessOf($sub), $bundle, $sub, null, 'grace');
+                            }
+                            $this->notify($sub, 'grace');
+                            $counts['grace']++;
+                        } else {
+                            $this->expire($sub, $bundle);
+                            $counts['expired']++;
+                        }
+                    });
+
+                    return;
+                }
+
+                $days = $now->diffInSeconds($sub->expires_at) / 86400;
+
+                if ($days <= 3 && $sub->warned_3d_at === null) {
+                    $sub->forceFill(['warned_3d_at' => now(), 'warned_7d_at' => $sub->warned_7d_at ?? now()])->save();
+                    $this->notify($sub, 'warn_3d');
+                    $counts['warned_3d']++;
+                } elseif ($days <= 7 && $days > 3 && $sub->warned_7d_at === null) {
+                    $sub->forceFill(['warned_7d_at' => now()])->save();
+                    $this->notify($sub, 'warn_7d');
+                    $counts['warned_7d']++;
+                }
+            });
+
+            Subscription::where('status', 'grace')->where('grace_ends_at', '<=', $now)->get()->each(function (Subscription $sub) use (&$counts) {
+                DB::transaction(fn () => $this->expire($sub, $this->bundleOf($sub)));
+                $counts['expired']++;
+            });
+        });
+
+        return $counts;
+    }
+
+    /** Days until the subscription locks (expiry, or end of grace). Null = no end date. */
+    public static function daysLeft(Subscription $sub): ?int
+    {
+        $end = $sub->status === 'grace' ? $sub->grace_ends_at : $sub->expires_at;
+
+        return $end ? (int) max(0, ceil(now()->diffInSeconds($end, false) / 86400)) : null;
+    }
+
+    private function expire(Subscription $sub, ?Bundle $bundle): void
+    {
+        $sub->forceFill(['status' => 'expired'])->save();
+        if ($bundle) {
+            $this->entitlements->lockBundle($this->businessOf($sub), $bundle, null, 'subscription_expired');
+        }
+        $this->audit->log('subscription.expired', $sub);
+        $this->notify($sub, 'expired');
+    }
+
+    private function notify(Subscription $sub, string $stage): void
+    {
+        $recipients = User::where(function ($q) use ($sub) {
+            $q->where('role', Role::SuperAdmin->value)
+                ->orWhere(fn ($q) => $q->where('role', Role::Owner->value)->where('business_id', $sub->business_id));
+        })->where('status', 'active')->get();
+
+        Notification::send($recipients, new SubscriptionStage($sub, $stage));
+    }
+
+    private function hasOtherOpen(Subscription $sub): bool
+    {
+        return $this->tenant->asPlatform(fn () => Subscription::where('business_id', $sub->business_id)
+            ->where('bundle_id', $sub->bundle_id)->whereKeyNot($sub->id)->whereIn('status', self::OPEN)->exists());
+    }
+
+    private function bundleOf(Subscription $sub): ?Bundle
+    {
+        return $sub->bundle_id ? Bundle::find($sub->bundle_id) : null;
+    }
+
+    private function businessOf(Subscription $sub): Business
+    {
+        return Business::withTrashed()->findOrFail($sub->business_id);
+    }
+}

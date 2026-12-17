@@ -5,7 +5,7 @@
 - Every test uses `RefreshDatabase`.
 
 ## Last run — 2026-12-17
-**55 tests, 184 assertions, all passed.**
+**120 tests, 912 assertions, all passed.**
 
 | File | Covers |
 |---|---|
@@ -15,6 +15,14 @@
 | Auth/PasswordResetTest | link sent, unknown email neutral + no mail, reset with valid token, invalid token, weak password |
 | Auth/InitialPasswordSetupTest | Super Admin command (no usable password, audited), duplicate/invalid email rejected, link works once, expired link, unknown token, tokens stored hashed |
 | Auth/RoleAccessTest | owner/staff blocked from /admin, super admin blocked from /dashboard, 2FA required for super admin, super admin cannot disable 2FA, owner optional 2FA, security page needs password confirm, staff permissions, owner manages only own staff, only super admin creates/suspends businesses |
+| Admin/AdminAccessTest | every admin route × every method: guest → login, owner 403, staff 403, Super Admin without 2FA → security page |
+| Admin/AdminPagesTest | every admin screen renders in EN and AR (dir rtl/ltr) with data and empty states, nav counts, destructive actions carry confirm text |
+| Admin/BusinessManagementTest | create (all features locked, slug lower-cased), reserved/duplicate/malformed slugs, validation, update with before/after audit, suspend (reason required, accounts blocked) / reactivate, archive keeps data, filters, 404 |
+| Admin/AccountManagementTest | create owner (setup link once, no password, mail sent, audited), staff with ticked permissions only, role super_admin refused, duplicate email, edit permissions, business/role immutable, suspend kills sessions + rotates remember token, new setup link invalidates old, other Super Admins protected, filters |
+| Admin/CatalogueTest | seeded bundles/features, bundle edit (core features excluded), names required, new features locked for existing businesses, feature edit, prices add/validate/end/history |
+| Admin/ActivationAndSubscriptionTest | optional features locked by default, request notifies admin + duplicate refused, approve unlocks, end date = end of day in business timezone, double decision refused, reject needs reason, price of other bundle refused, price fills amount, validation, one open subscription per bundle, future start, 7-day/3-day warnings once each, grace then lock (data kept), zero grace, sweep command, renew, cancel, feature middleware 403 → 200, base plan unlocks nothing, filters, tenant scope still fails closed |
+| Admin/InvoiceTest | server-computed totals (client total ignored), at least one item, draft editable / issued frozen, sequential numbers, manual payment only when issued + validation, void needs reason, foreign subscription refused, overdue filter + overview |
+| Admin/NotificationsActivitySearchTest | activation notification + mark read, mark all read, cannot read another user's notification, activity filters + bad date, audit log immutable, search businesses/people/invoices, short query hint, wildcard escaped |
 | Tenancy/TenantIsolationTest | scoped reads, fail-closed without tenant, platform mode, auto business_id, cannot write for other business, cannot write without tenant, cannot move row, bulk update scoped, HTTP 404 for other business (owner + staff), policy denies cross-business, staff needs billing permission, child rows (invoice items) isolated via parent |
 
 ## Honest limits

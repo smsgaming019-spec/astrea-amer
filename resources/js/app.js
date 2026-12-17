@@ -1,1 +1,47 @@
-//
+/*
+ * ASTREA admin behaviour (no framework needed):
+ * 1. Loading state: submit buttons disable and show "please wait" (also blocks double submits).
+ * 2. Confirmation: any form with data-confirm opens a dialog before sending.
+ */
+const dialog = document.getElementById('confirm-dialog');
+
+function setLoading(form) {
+    form.querySelectorAll('button[type=submit]').forEach((b) => {
+        b.disabled = true;
+        b.dataset.label = b.textContent;
+        b.textContent = document.documentElement.dataset.loading || '…';
+    });
+}
+
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+
+    if (form.method === 'dialog') return;
+
+    if (form.dataset.confirm && form.dataset.confirmed !== '1' && dialog) {
+        event.preventDefault();
+        dialog.querySelector('[data-confirm-text]').textContent = form.dataset.confirm;
+        dialog.returnValue = '';
+        dialog.showModal();
+        dialog.addEventListener('close', function onClose() {
+            dialog.removeEventListener('close', onClose);
+            if (dialog.returnValue === 'yes') {
+                form.dataset.confirmed = '1';
+                setLoading(form);
+                form.submit();
+            }
+        });
+        return;
+    }
+
+    setLoading(form);
+});
+
+// Restore buttons when navigating back to a cached page.
+window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    document.querySelectorAll('button[data-label]').forEach((b) => {
+        b.disabled = false;
+        b.textContent = b.dataset.label;
+    });
+});

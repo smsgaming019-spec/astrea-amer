@@ -1,0 +1,61 @@
+<x-layouts.admin :title="__('admin.bundles')" :purpose="__('admin.bundles_purpose')">
+    <x-slot:actions><a href="{{ route('admin.prices.index') }}" class="btn btn-quiet">{{ __('admin.nav_prices') }}</a></x-slot:actions>
+
+    <div class="space-y-12">
+        @foreach ($bundles as $bundle)
+            <section class="border-t border-ink pt-5 grid md:grid-cols-[1fr_16rem] gap-8">
+                <div>
+                    <div class="flex items-baseline gap-4">
+                        <h2 class="text-[20px] font-semibold tracking-tight">{{ app()->getLocale() === 'ar' ? $bundle->name_ar : $bundle->label }}</h2>
+                        <x-admin.status :value="$bundle->is_active ? 'active' : 'inactive'" />
+                    </div>
+                    <p class="text-mute mt-1 max-w-[60ch]">{{ (app()->getLocale() === 'ar' ? $bundle->description_ar : $bundle->description_en) ?: __('admin.no_description') }}</p>
+                    <table class="table mt-4">
+                        <thead><tr><th>{{ __('admin.feature') }}</th><th>{{ __('admin.description') }}</th><th></th></tr></thead>
+                        <tbody>
+                        @forelse ($bundle->features as $f)
+                            <tr><td class="font-medium">{{ app()->getLocale() === 'ar' ? $f->name_ar : $f->label }}</td><td class="text-mute">{{ (app()->getLocale() === 'ar' ? $f->description_ar : $f->description_en) ?: '—' }}</td><td class="text-end"><a href="{{ route('admin.features.edit', $f) }}">{{ __('admin.edit') }}</a></td></tr>
+                        @empty
+                            <tr><td colspan="3" class="text-mute">{{ __('admin.bundle_empty') }}</td></tr>
+                        @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <p class="section-label mb-2">{{ __('admin.current_prices') }}</p>
+                    @forelse ($prices[$bundle->id] ?? [] as $p)
+                        <p class="tabular-nums">{{ fmt_money($p->amount, $p->currency) }} <span class="text-mute text-[12px]">/ {{ __('admin.period.'.$p->period) }}</span></p>
+                    @empty
+                        <p class="text-mute text-[13px]">{{ __('admin.no_price') }}</p>
+                    @endforelse
+                    <p class="mt-4"><a href="{{ route('admin.bundles.edit', $bundle) }}" class="btn btn-quiet">{{ __('admin.edit_bundle') }}</a></p>
+                </div>
+            </section>
+        @endforeach
+
+        <section class="border-t border-ink pt-5">
+            <h2 class="section-label mb-2">{{ __('admin.core_features') }}</h2>
+            <p class="text-mute text-[13px] mb-3">{{ __('admin.core_features_text') }}</p>
+            <ul class="text-[13px]">
+                @foreach ($features->where('is_core', true) as $f)
+                    <li>{{ app()->getLocale() === 'ar' ? $f->name_ar : $f->label }} · <a href="{{ route('admin.features.edit', $f) }}">{{ __('admin.edit') }}</a></li>
+                @endforeach
+            </ul>
+            @php $base = $prices[0] ?? collect(); @endphp
+            <p class="section-label mt-5 mb-2">{{ __('admin.base_plan') }}</p>
+            @forelse ($base as $p)
+                <p class="tabular-nums">{{ fmt_money($p->amount, $p->currency) }} <span class="text-mute text-[12px]">/ {{ __('admin.period.'.$p->period) }}</span></p>
+            @empty
+                <p class="text-mute text-[13px]">{{ __('admin.no_price') }}</p>
+            @endforelse
+        </section>
+
+        @php $unassigned = $features->where('is_core', false)->filter(fn ($f) => $bundles->every(fn ($b) => ! $b->features->contains('id', $f->id))); @endphp
+        @if ($unassigned->isNotEmpty())
+            <section class="border-t border-signal pt-5">
+                <h2 class="section-label text-signal mb-2">{{ __('admin.unassigned_features') }}</h2>
+                <p class="text-[13px]">{{ $unassigned->pluck('label')->join(', ') }}</p>
+            </section>
+        @endif
+    </div>
+</x-layouts.admin>

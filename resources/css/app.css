@@ -1,9 +1,98 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
 
+/*
+ * ASTREA design tokens — Swiss / International Typographic Style.
+ * Black and white base, one red accent (NFC-wave red; exact value to be matched to the
+ * official artwork when the brand files are supplied).
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Inter Variable', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+    --color-ink: #0a0a0a;
+    --color-paper: #ffffff;
+    --color-mute: #6b6b6b;
+    --color-rule: #e4e4e4;
+    --color-wash: #f6f6f6;
+    --color-signal: #d6001c;
+    --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+:root[dir='rtl'] { --font-sans: 'IBM Plex Sans Arabic', 'Inter Variable', ui-sans-serif, system-ui, sans-serif; }
+
+@layer base {
+    html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    body { @apply bg-paper text-ink font-sans text-[14px] leading-[1.45]; font-feature-settings: 'tnum' 1, 'cv11' 1; }
+    a { @apply underline decoration-rule underline-offset-[3px] transition-[text-decoration-color] duration-300; }
+    a:hover { @apply decoration-ink; }
+    :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+}
+
+@layer components {
+    /* Page header: title + one-line purpose */
+    .page-title { @apply text-[28px] font-semibold tracking-[-0.02em] leading-tight; }
+    .page-purpose { @apply text-mute mt-1 max-w-[60ch]; }
+    .section-label { @apply text-[11px] uppercase tracking-[0.14em] text-mute font-medium; }
+
+    /* Forms */
+    .field { @apply block mt-5; }
+    .field > label { @apply block text-[12px] font-medium mb-1.5; }
+    .input { @apply w-full border border-ink/80 bg-paper px-3 py-2 text-[14px] rounded-none transition-colors duration-200; }
+    .input:focus { @apply border-ink outline-none ring-0; box-shadow: inset 0 0 0 1px var(--color-ink); }
+    .input[aria-invalid='true'] { @apply border-signal; }
+    .hint { @apply text-[12px] text-mute mt-1; }
+    .error { @apply text-[12px] text-signal mt-1; }
+
+    /* Buttons */
+    .btn { @apply inline-flex items-center gap-2 px-4 py-2 text-[13px] font-medium border border-ink bg-ink text-paper no-underline cursor-pointer transition-[background-color,color] duration-200; }
+    .btn:hover { @apply bg-paper text-ink; }
+    .btn-quiet { @apply bg-paper text-ink; }
+    .btn-quiet:hover { @apply bg-ink text-paper; }
+    .btn-danger { @apply bg-paper text-signal border-signal; }
+    .btn-danger:hover { @apply bg-signal text-paper; }
+    .btn[disabled] { @apply opacity-50 cursor-wait; }
+    .linkbtn { @apply underline underline-offset-[3px] decoration-rule hover:decoration-ink cursor-pointer bg-transparent border-0 p-0 text-[13px]; }
+
+    /* Dense data tables */
+    .table { @apply w-full border-collapse text-[13px]; }
+    .table th { @apply text-start text-[11px] uppercase tracking-[0.12em] text-mute font-medium py-2 pe-4 border-b border-ink; }
+    .table td { @apply py-2.5 pe-4 border-b border-rule align-top; }
+    .table tr:hover td { @apply bg-wash; }
+    .num { @apply text-end tabular-nums; }
+
+    /* Status marks: text + rule, no pills or glows */
+    .status { @apply inline-block text-[11px] uppercase tracking-[0.1em] font-medium ps-2 border-s-2; }
+    .status-on { @apply border-ink; }
+    .status-off { @apply border-rule text-mute; }
+    .status-alert { @apply border-signal text-signal; }
+
+    /* Flash messages */
+    .flash { @apply border-s-2 ps-3 py-2 mb-6 text-[13px]; animation: rise 0.5s var(--ease-soft) both; }
+    .flash-success { @apply border-ink; }
+    .flash-error { @apply border-signal text-signal; }
+
+    /* Empty states */
+    .empty { @apply border-t border-ink py-10 text-mute; }
+    .empty strong { @apply block text-ink font-medium mb-1; }
+
+    /* Key figures on the overview */
+    .figure { @apply text-[40px] leading-none font-semibold tracking-[-0.03em] tabular-nums; }
+}
+
+/* The one motion idea of the admin: content rises softly into place on page load. */
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.6s var(--ease-soft) both; }
+
+/* Confirmation dialog */
+dialog.confirm { @apply m-auto border border-ink p-0 max-w-[26rem] w-[calc(100%-2rem)]; }
+dialog.confirm::backdrop { background: rgb(10 10 10 / 0.35); }
+dialog.confirm[open] { animation: rise 0.3s var(--ease-soft) both; }

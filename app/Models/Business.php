@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasLocalizedName;
 use App\Enums\BusinessStatus;
 use Database\Factories\BusinessFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +13,8 @@ use Illuminate\Support\Str;
 
 class Business extends Model
 {
+    use HasLocalizedName;
+
     /** @use HasFactory<BusinessFactory> */
     use HasFactory, SoftDeletes;
 
