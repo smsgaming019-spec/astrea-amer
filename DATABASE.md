@@ -52,17 +52,17 @@ Database: `astrea_platform` (MariaDB 10.4, utf8mb4). Tests: `astrea_platform_tes
 Destination changes are recorded in **audit_logs**.
 
 ## 6. Bundle One — Loyalty [P5]
-**loyalty_settings**: business_id (PK), strictness (`relaxed|normal|strict`), token_ttl_seconds (30–60), location_check (bool), latitude, longitude, radius_m, pin_lock_minutes, max_accounts_per_device.
+**loyalty_settings**: business_id (PK), strictness (`relaxed` = signals only | `normal` = also refuse over the accounts-per-phone limit | `strict` = also refuse QR scans, repeated chip counters, outside the radius), token_ttl_seconds (30–60), location_check (bool), latitude, longitude, radius_m, pin_lock_minutes, max_accounts_per_device.
 **loyalty_customers**: id, business_id, name, phone (E.164), pin_hash, pin_is_temporary, failed_pin_attempts, locked_until, status (`active|blocked`), registered_at, last_visit_at, timestamps. Unique (business_id, phone). *(Assumption A1)*
 **devices**: id, business_id, device_hash, first_seen_at, last_seen_at.
 **loyalty_customer_devices**: loyalty_customer_id, device_id, first_seen_at.
-**tap_tokens**: id, business_id, nfc_card_id, token_hash (unique), session_hash, chip_counter, issued_at, expires_at, used_at, ip_hash, device_id. Redeemed with an atomic `UPDATE … WHERE used_at IS NULL AND expires_at > now()`.
+**tap_tokens**: id, business_id, nfc_card_id, qr_code_id, source (`nfc|qr`), token_hash (unique, HMAC of the random token), session_hash, chip_counter, signals (json), issued_at, expires_at, claimed_at, used_at, ip_hash, device_id. Claimed by the first session with an atomic `UPDATE … WHERE session_hash IS NULL`, used with `UPDATE … WHERE used_at IS NULL AND expires_at > now()`.
 **verifiers**: verification strategy is code (`StaticUrlVerifier` now, `Ntag424Verifier` later), chosen per card by `chip_type`. No table needed.
 **loyalty_visits**: id, business_id, loyalty_customer_id, tap_token_id, local_date, visited_at, cycle_no, visit_no (1–7), latitude, longitude, accuracy_m, device_id, signals (json). **Unique (business_id, loyalty_customer_id, local_date)** = one point per day enforced by the database.
-**prizes**: id, business_id, name_en/ar, media_id, probability_bp (basis points; active prizes must total exactly 10000 = 100%), stock_total, stock_remaining (null = unlimited), is_active, sort, timestamps. *(Assumption A3)*
+**prizes**: id, business_id, name_en/ar, media_id, probability_bp (basis points; active prizes must total exactly 10000 = 100%), stock_total, stock_remaining (null = unlimited), is_no_prize (the optional “Thank you” entry; gives no code), is_active, sort, timestamps. Max 12. *(Assumption A3)*
 **loyalty_rewards**: id, business_id, loyalty_customer_id, cycle_no, earned_at, game (`wheel|scratch`), prize_id, decided_at, status (`awaiting_choice|awarded|redeemed|void`). Unique (loyalty_customer_id, cycle_no). Prize chosen server-side in a transaction with stock row lock.
 **redemption_codes**: id, business_id, loyalty_reward_id, code (unique, random), status (`issued|redeemed|void`), redeemed_at, redeemed_by.
-**fraud_flags**: id, business_id, loyalty_customer_id, device_id, type (`multi_account_device|rapid_repeat|location_mismatch|counter_replay|token_reuse|odd_pattern`), details (json), status (`open|dismissed|confirmed`), reviewed_by, reviewed_at, timestamps.
+**fraud_flags**: id, business_id, loyalty_customer_id, device_id, type (`multi_account_device|rapid_repeat|location_mismatch|counter_replay|token_reuse|qr_scan|odd_pattern`), details (json), status (`open|dismissed|confirmed`), reviewed_by, reviewed_at, timestamps.
 
 ## 7. Bundle Two — Offers and marketing [P5]
 **offers**: id, business_id, name_en/ar, media_id, old_price, new_price, currency, starts_at, ends_at, is_active, sort, timestamps.

@@ -8,6 +8,7 @@ use App\Models\NfcCard;
 use App\Models\Page;
 use App\Models\PageLink;
 use App\Models\QrCode;
+use App\Services\Loyalty\LoyaltyService;
 use App\Services\Tracking\VisitRecorder;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class TrackController extends Controller
 {
-    public function __construct(private TenantContext $tenant, private VisitRecorder $recorder)
+    public function __construct(private TenantContext $tenant, private VisitRecorder $recorder, private LoyaltyService $loyalty)
     {
     }
 
@@ -30,15 +31,16 @@ class TrackController extends Controller
     {
         $card = $this->tenant->asPlatform(fn () => NfcCard::with('business')->where('uid', strtolower($uid))->first());
         $counter = $this->chipCounter($request);
+        $previous = $card?->last_chip_counter; // before this tap: lets the loyalty check spot a replayed counter
 
         if ($card && $card->status === 'active' && $counter !== null) {
-            // NTAG counter mirror: a signal only (not signed). Kept for the loyalty checks of Phase 5.
+            // NTAG counter mirror: a signal only (not signed).
             $this->tenant->asPlatform(fn () => NfcCard::whereKey($card->id)
                 ->where(fn ($q) => $q->whereNull('last_chip_counter')->orWhere('last_chip_counter', '<', $counter))
                 ->update(['last_chip_counter' => $counter]));
         }
 
-        return $this->resolve($request, $card, null, 'nfc', $counter);
+        return $this->resolve($request, $card, null, 'nfc', $counter, $previous);
     }
 
     public function qr(Request $request, string $code): Response
@@ -48,6 +50,9 @@ class TrackController extends Controller
         if ($qr) {
             if ($qr->status !== 'active') {
                 return $this->inactive();
+            }
+            if ($qr->purpose === 'loyalty') {
+                return $this->loyaltyTap($request, $qr->business, null, $qr, 'qr', null, null);
             }
 
             return $this->go($request, $qr->business, $qr->destination_url, 'qr', null, $qr);
@@ -74,17 +79,14 @@ class TrackController extends Controller
         return redirect()->away($pageLink->url)->setStatusCode(302)->withHeaders(['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']);
     }
 
-    private function resolve(Request $request, ?NfcCard $card, ?QrCode $qr, string $source, ?int $counter): Response
+    private function resolve(Request $request, ?NfcCard $card, ?QrCode $qr, string $source, ?int $counter, ?int $previous = null): Response
     {
         if (! $card || $card->status !== 'active' || ! $card->business) {
             return $this->inactive();
         }
 
         if ($card->purpose === 'loyalty') {
-            // The loyalty flow (PIN, points, prizes) is built in Phase 5. Until then the card says so plainly.
-            $this->recorder->visit($request, $card->business, $source, $card, null, $counter);
-
-            return response()->view('public.card-notice', ['business' => $card->business, 'message' => __('nfc.public.loyalty_not_ready')], 200)->header('Cache-Control', 'no-store');
+            return $this->loyaltyTap($request, $card->business, $card, null, $source, $counter, $previous);
         }
 
         return $this->go($request, $card->business, $card->destination_url, $source, $card, $qr, $counter);
@@ -104,6 +106,29 @@ class TrackController extends Controller
         $target = $destination ?: route('page.show', ['slug' => $business->slug, 'src' => $source]);
 
         return redirect()->away($target)->setStatusCode(302)->withHeaders(['Cache-Control' => 'no-store, private', 'Referrer-Policy' => 'no-referrer']);
+    }
+
+    /**
+     * Loyalty card / loyalty QR: issue a temporary single-use URL (30–60 s) and send the phone there, so the
+     * permanent card address does not stay in the address bar. The point itself needs the customer's PIN.
+     */
+    private function loyaltyTap(Request $request, ?Business $business, ?NfcCard $card, ?QrCode $qr, string $source, ?int $counter, ?int $previous): Response
+    {
+        if (! $business || $business->status !== BusinessStatus::Active) {
+            return $this->inactive();
+        }
+        $this->recorder->visit($request, $business, $source, $card, $qr, $counter);
+
+        if (! $this->loyalty->enabled($business)) {
+            return response()->view('public.card-notice', ['business' => $business, 'message' => __('nfc.public.loyalty_not_ready')], 200)->header('Cache-Control', 'no-store');
+        }
+
+        $raw = $this->loyalty->issueToken($request, $business, $card, $qr, $source, $counter, $previous);
+        if ($raw === null) {
+            return response()->view('public.card-notice', ['business' => $business, 'message' => __('loyalty.public.tap_refused')], 403)->header('Cache-Control', 'no-store');
+        }
+
+        return redirect()->away(route('loyalty.tap', $raw))->setStatusCode(302)->withHeaders(['Cache-Control' => 'no-store, private', 'Referrer-Policy' => 'no-referrer']);
     }
 
     private function inactive(): Response

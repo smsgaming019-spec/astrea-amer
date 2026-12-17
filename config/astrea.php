@@ -27,7 +27,7 @@ return [
         'admin', 'dashboard', 'login', 'logout', 'register', 'forgot-password', 'reset-password',
         'setup-password', 'two-factor-challenge', 'user', 'account', 'locale', 'home', 'api', 'up',
         'about', 'products', 'nfc', 'nfc-technology', 'how-it-works', 'features', 'bundles', 'pricing',
-        'demos', 'demo', 'contact', 'faq', 'sign-in', 'signin', 'storage', 'build', 'assets', 'media',
+        'demos', 'demo', 'contact', 'faq', 'loyalty', 'sign-in', 'signin', 'storage', 'build', 'assets', 'media',
         'c', 'q', 't', 'l', 'r', 'loyalty', 'draw', 'astrea', 'support', 'help', 'privacy', 'terms',
     ],
 

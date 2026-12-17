@@ -3,7 +3,7 @@
 _Last updated: 2026-12-17_
 
 ## Current phase
-Phase 5 — Premium UI/UX, motion and brand identity: **complete and verified.** Next: Phase 6 — the three bundles.
+Phase 6 — the three bundles. **Bundle One (Loyalty) complete and verified** (its interactive demo still to build). Next: Bundle Two.
 
 ## Done — Phase 1 (approved)
 - Environment: PHP 8.3.37, Composer 2.11.4, Node 24.16 / npm 11.13, Git 2.55, MariaDB 10.4.32 (XAMPP). Laravel 13.48.0 + Laravel Fortify 1.45.
@@ -72,8 +72,19 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
   - Fallbacks: phones, low-memory devices, save-data and reduced motion get the CSS-drawn card/stand/phone (no WebGL). Reduced motion: no opening, no smooth scroll, no reveals. Opening has a CSS safety timeout so it can never block the page.
 - Fixed in passing: the business address field pattern caused a browser console error (`[a-z0-9-]` under the `v` regex flag).
 
+## Done — Phase 6, Bundle One (Loyalty)
+- **Separate loyalty link**: a white loyalty card (purpose `loyalty`) or the business's loyalty QR leads to `/t/…` or `/q/…`; the server issues a temporary token (40 random characters, only an HMAC stored, 30–60 s, single use), the first browser session claims it, and the customer lands on a clean `/loyalty/{slug}` page (the permanent link does not stay in the address bar).
+- **Customer flow** (mobile first, business colours/logo, English/Arabic RTL): register once (name, phone, 4-digit PIN entered twice) → every visit: enter PIN (phone remembered on that phone, never the PIN). 5 wrong PINs lock for the owner-set minutes. A temporary PIN from the owner forces a new PIN.
+- **One point per customer per day** in the business's timezone — enforced by a database unique key. 7th visit → spinning wheel or scratch card; the **server decides the prize** under a row lock (weighted chances, stock), the animation only shows it; reloading returns the same result. One-time 8-character code. Counter restarts (round 2).
+- **Prizes**: up to 12, chances must total exactly 100%, optional quantity, optional “Thank you” (no prize) entry. A prize that runs out stops appearing; if all run out the game is hidden, the customer keeps the prize for later and the owner is notified.
+- **Owner dashboard → Loyalty**: overview with real figures, loyalty link/QR (PNG/SVG), customers (search, filters), customer page (every visit with day and hour, prizes, codes, phones used), temporary PIN (shown once, logged), pause/resume, redeem a code (used/unknown/cancelled clearly shown), review signals, settings.
+- **Fraud reduction (not prevention)** — strictness chosen by the owner: *relaxed* = signals only; *normal* = also refuses a point when one phone holds more accounts than the owner's limit; *strict* = also refuses QR scans, an old/repeated chip counter and (if location is on) taps outside the radius. Signals: several accounts on one phone, repeated taps, location, counter replay, QR scan.
+- Staff need the matching permission for each screen (customers.view, customers.reset_pin, redemptions.redeem, prizes.manage, fraud.review); settings are owner-only. All locked if the bundle is not active. Every important action is in the audit log.
+- Known limits (also on the owner's Loyalty page): a technical person can copy the permanent link from an NTAG213/215 card; someone standing in the shop can collect a point without buying; browsers can fake location. NTAG 424 DNA not built (pluggable later, needs approval).
+
 ## Verified
-- **186 automated tests, all passing** (see TESTING.md).
+- **210 automated tests, all passing** (see TESTING.md).
+- Bundle One browser check (dev server, phone width): tap → clean PIN page with countdown, registration with two PIN pads, first point, remembered phone, 7th visit → wheel stopped on the server's result, owner Loyalty screens in English and Arabic (RTL), unknown-code message. Found and fixed during the check: a crash when the phone was remembered, decimals in the countdown, scroll arrows in the sub-menu, success notes in the business's accent colour (now ink), “no prize” labelled as collected.
 - Phase 5 browser check (dev server): home at 1440 px — opening, 3D hero, all four story chapters, 60 FPS with 3D running, no console errors; products viewer (black card, stand); Arabic home RTL; mobile 375 px — no sideways scroll, no WebGL loaded, CSS story fallback; Arabic bundles page on mobile; sign-in on mobile; owner dashboard home, visits, billing in English and Arabic (temporary test owner, locked again afterwards).
 - Browser check: a real tap and scan of a test card redirected to the page and appeared in Visits (2 taps, 1 scan, correct day), main QR code shown and downloadable, page links go through the click counter.
 - Browser check on the dev server (temporary test owner, locked again afterwards): checklist, editor save, links, confirm dialog, publish, public page at phone width in English and Arabic (RTL), no cookies on the public page, Arabic editor without sideways scroll.
@@ -82,9 +93,10 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - `npm run build` succeeds.
 
 ## Not done / pending
-- Phase 6–7.
+- Phase 6: Bundle One interactive demo (isolated demo business); Bundle Two; Bundle Three. Phase 7.
+- Dev DB: “Smoke Test Café” now has a test Loyalty subscription (amount 0, note “Dev smoke test only”), one white loyalty card, three test prizes and one test loyalty customer.
 - Phase 5 limits: the 3D objects are illustrations built in code from the product description — colours/finish to be confirmed against a physical sample. The colourway logo files were derived from the supplied artwork (fill colour only). The former “three visual directions” step was replaced by the owner's Brand Book instruction. Demos page waits for the bundles (Phase 6/7). Website contact details are empty until set in `.env`.
-- Phase 4 limits: loyalty tap flow comes with Bundle One (Phase 5); offers/campaign/loyalty analytics come with their bundles. NTAG 424 DNA can be recorded as chip type but is not verified (not approved). No automatic deletion of old visit records yet — retention period to be decided by the owner before launch.
+- Phase 4 limits: offers/campaign/loyalty analytics come with their bundles. NTAG 424 DNA can be recorded as chip type but is not verified (not approved). No automatic deletion of old visit records yet — retention period to be decided by the owner before launch.
 - Dev DB: a test card “Front counter” was added to “Smoke Test Café” with a few real test visits.
 - Phase 3 limits: bundle demos arrive with Phase 5; visit/tap analytics arrive with Phase 4. The theme library has one ASTREA base theme (owners change colours, not layouts).
 - A locked test owner `smoke-owner@astrea.test` was added to the dev DB's “Smoke Test Café” (published test page). `migrate:fresh --seed` removes it.

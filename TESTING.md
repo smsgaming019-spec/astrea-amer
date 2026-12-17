@@ -5,7 +5,7 @@
 - Every test uses `RefreshDatabase`.
 
 ## Last run — 2026-12-17
-**186 tests, all passed.**
+**210 tests, all passed.**
 
 | File | Covers |
 |---|---|
@@ -31,6 +31,7 @@
 | PublicPageTest | public page sessionless (no cookies), EN/AR + RTL, unknown/unpublished/archived 404, suspended 503 neutral page, reserved paths unaffected, custom HTML only inside sandbox (CSP sandbox without same-origin, frame-ancestors), signed draft embed, Super Admin sets HTML + audited 30-minute preview with reason, owners blocked from admin page tools |
 | SiteTest | every website page 200 in EN and AR (lang/dir) with no cookies and a sign-in link, Arabic links keep `?lang=ar`, unknown language → English, pricing shows only current DB prices (ended price hidden, none → “price on request”), bundles marked in development, contact details only from config, /pricing redirect, card QR is a real image, site paths reserved |
 | Tenancy/TenantIsolationTest | scoped reads, fail-closed without tenant, platform mode, auto business_id, cannot write for other business, cannot write without tenant, cannot move row, bulk update scoped, HTTP 404 for other business (owner + staff), policy denies cross-business, staff needs billing permission, child rows (invoice items) isolated via parent |
+| LoyaltyTest | locked bundle shows the notice and issues no token; token: only a hash stored, 60 s life, bound to the first session, another browser gets 410, expired → 410; registration hashes the PIN, needs a recent tap; remembered phone needs only the PIN; one point per day (repeat taps flagged), day counted in the business timezone; used token gives nothing; 5 wrong PINs lock (even the right PIN), owner temporary PIN logged (PIN not in the log) and forces a new PIN; 7th visit → one reward, server-decided prize, stock decremented, replay returns the same result, counter restarts (round 2); chances must total 100% and changes logged; out of stock → owner alerted, prize kept; no-prize entry gives no code; code works once, case-insensitive, not for another business, logged; several accounts on one phone refused (normal); strict refuses a repeated chip counter and QR; location outside the radius flagged (normal) / refused (strict); loyalty QR works like a tap; all owner screens in EN and AR, staff need each permission; another business's customers are 404; locked bundle → 403/404; settings validated and logged; customer pages bilingual |
 
 ## Honest limits
 - Session expiry is tested at the session-store level (sessions older than `SESSION_LIFETIME` are discarded) and by invalidating the session; Laravel's test client cannot fully simulate a browser waiting 2 hours.

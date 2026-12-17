@@ -1,0 +1,329 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\BusinessStatus;
+use App\Models\Business;
+use App\Models\LoyaltyCustomer;
+use App\Models\Page;
+use App\Models\PageVersion;
+use App\Services\Loyalty\LoyaltyService;
+use App\Support\Tenancy\TenantContext;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * The customer side of the loyalty card: tap → temporary URL → PIN → today's point → 7th visit game.
+ * Uses the session only to bind the tap token and to remember a signed-in customer for 10 minutes.
+ * The phone may remember the phone number (encrypted cookie); it never remembers the PIN.
+ */
+class LoyaltyController extends Controller
+{
+    private const CUSTOMER_MINUTES = 10;
+
+    private const TAP_GRACE_MINUTES = 10; // a fresh tap lets a new customer register
+
+    private const DEVICE_COOKIE = 'astrea_dev';
+
+    public function __construct(private TenantContext $tenant, private LoyaltyService $loyalty)
+    {
+    }
+
+    public function tap(Request $request, string $token): Response
+    {
+        $tap = $this->loyalty->claim($token, $request->session()->getId());
+        if (! $tap) {
+            return $this->notice(null, __('loyalty.public.expired'), 410);
+        }
+        $business = $this->tenant->asPlatform(fn () => Business::find($tap->business_id));
+        $key = $this->key($business);
+        $request->session()->put("$key.token", $tap->id);
+        $request->session()->put("$key.tapped_at", now()->timestamp);
+        $request->session()->forget("$key.customer");
+
+        // A clean address: the token does not stay in the address bar or history.
+        return redirect()->route('loyalty.show', $business->slug)->withHeaders(['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']);
+    }
+
+    public function show(Request $request, string $slug): Response
+    {
+        $business = $this->business($slug);
+        $key = $this->key($business);
+        $this->locale($request, $business);
+        $customer = $this->sessionCustomer($request, $business);
+        $token = $this->loyalty->liveToken($business, $request->session()->get("$key.token"), $request->session()->getId());
+
+        $state = match (true) {
+            $request->session()->has("$key.change_pin") => 'change_pin',
+            $customer !== null => 'progress',
+            $token !== null => $request->boolean('register') ? 'register' : 'pin',
+            $this->recentTap($request, $business) && $request->boolean('register') => 'register',
+            default => 'tap',
+        };
+
+        return response()->view('loyalty.show', $this->brand($business) + [
+            'state' => $state,
+            'customer' => $customer,
+            'summary' => $customer ? $this->tenant->forBusiness($business->id, fn () => $this->loyalty->summary($customer)) : null,
+            'rememberedPhone' => $this->rememberedPhone($request, $business),
+            'expiresIn' => $token ? max(0, (int) floor(now()->diffInSeconds($token->expires_at, false))) : 0,
+            'settings' => $this->loyalty->settings($business),
+        ])->header('Cache-Control', 'no-store, private');
+    }
+
+    public function register(Request $request, string $slug): RedirectResponse
+    {
+        $business = $this->business($slug);
+        $this->locale($request, $business);
+        abort_unless($this->recentTap($request, $business), 403);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:80'],
+            'phone' => ['required', 'string', 'max:24', 'regex:/^\+?[0-9\s\-().]{7,22}$/'],
+            'pin' => ['required', 'digits:4', 'confirmed'],
+        ]);
+        $phone = LoyaltyService::normalizePhone($data['phone']);
+        if (! preg_match('/^\+?[0-9]{7,15}$/', $phone)) {
+            throw ValidationException::withMessages(['phone' => __('loyalty.public.phone_invalid')]);
+        }
+        $exists = $this->tenant->forBusiness($business->id, fn () => LoyaltyCustomer::where('phone', $phone)->exists());
+        if ($exists) {
+            throw ValidationException::withMessages(['phone' => __('loyalty.public.phone_taken')]);
+        }
+
+        $device = $this->device($request, $business);
+        $customer = $this->loyalty->register($business, $data['name'], $phone, $data['pin'], $device);
+        $this->rememberPhone($business, $phone);
+
+        return $this->collectAndShow($request, $business, $customer, $device);
+    }
+
+    public function checkIn(Request $request, string $slug): RedirectResponse
+    {
+        $business = $this->business($slug);
+        $this->locale($request, $business);
+        $key = $this->key($business);
+        $data = $request->validate([
+            'phone' => ['nullable', 'string', 'max:24'],
+            'pin' => ['required', 'digits:4'],
+            'lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'lng' => ['nullable', 'numeric', 'between:-180,180'],
+            'accuracy' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+        ]);
+        $phone = ($data['phone'] ?? null) ?: $this->rememberedPhone($request, $business);
+        if (! $phone) {
+            throw ValidationException::withMessages(['phone' => __('loyalty.public.phone_required')]);
+        }
+
+        if (! $this->loyalty->liveToken($business, $request->session()->get("$key.token"), $request->session()->getId())) {
+            return redirect()->route('loyalty.show', $business->slug)->with('loyalty_status', 'expired');
+        }
+
+        [$customer, $reason] = $this->loyalty->authenticate($business, $phone, $data['pin']);
+        if ($reason !== 'ok') {
+            $message = match ($reason) {
+                'unknown' => __('loyalty.public.unknown_phone'),
+                'locked' => __('loyalty.public.locked', ['minutes' => $this->loyalty->settings($business)->pin_lock_minutes]),
+                'blocked' => __('loyalty.public.blocked'),
+                default => __('loyalty.public.wrong_pin', ['left' => LoyaltyService::MAX_PIN_ATTEMPTS - $customer->failed_pin_attempts]),
+            };
+            throw ValidationException::withMessages(['pin' => $message]);
+        }
+
+        $this->rememberPhone($business, $customer->phone);
+        $request->session()->put("$key.geo", isset($data['lat'], $data['lng']) ? ['lat' => (float) $data['lat'], 'lng' => (float) $data['lng'], 'accuracy' => (float) ($data['accuracy'] ?? 0)] : null);
+
+        if ($customer->pin_is_temporary) {
+            $request->session()->put("$key.change_pin", $customer->id);
+
+            return redirect()->route('loyalty.show', $business->slug);
+        }
+
+        return $this->collectAndShow($request, $business, $customer, $this->device($request, $business));
+    }
+
+    public function changePin(Request $request, string $slug): RedirectResponse
+    {
+        $business = $this->business($slug);
+        $this->locale($request, $business);
+        $key = $this->key($business);
+        $id = $request->session()->get("$key.change_pin");
+        abort_unless($id, 403);
+        $data = $request->validate(['pin' => ['required', 'digits:4', 'confirmed']]);
+
+        $customer = $this->tenant->forBusiness($business->id, fn () => LoyaltyCustomer::findOrFail($id));
+        $this->loyalty->changePin($customer, $data['pin']);
+        $request->session()->forget("$key.change_pin");
+
+        return $this->collectAndShow($request, $business, $customer, $this->device($request, $business));
+    }
+
+    public function reward(Request $request, string $slug): Response
+    {
+        $business = $this->business($slug);
+        $this->locale($request, $business);
+        $customer = $this->sessionCustomer($request, $business);
+        if (! $customer) {
+            return redirect()->route('loyalty.show', $business->slug);
+        }
+        $reward = $this->tenant->forBusiness($business->id, fn () => $this->loyalty->pendingReward($customer));
+        if (! $reward) {
+            return redirect()->route('loyalty.show', $business->slug);
+        }
+
+        return response()->view('loyalty.reward', $this->brand($business) + [
+            'customer' => $customer,
+            'reward' => $reward,
+            'games' => $this->loyalty->games($business),
+            'prizes' => $this->loyalty->availablePrizes($business),
+        ])->header('Cache-Control', 'no-store, private');
+    }
+
+    public function play(Request $request, string $slug): JsonResponse|RedirectResponse
+    {
+        $business = $this->business($slug);
+        $this->locale($request, $business);
+        $data = $request->validate(['game' => ['required', Rule::in(['wheel', 'scratch'])]]);
+        $customer = $this->sessionCustomer($request, $business);
+        abort_unless($customer, 403);
+        $reward = $this->tenant->forBusiness($business->id, fn () => $this->loyalty->pendingReward($customer));
+        abort_unless($reward, 404);
+
+        $result = $this->loyalty->play($business, $reward, $data['game']);
+        if ($request->expectsJson()) {
+            if ($result['status'] !== 'decided') {
+                return response()->json(['status' => $result['status'], 'message' => __('loyalty.public.'.$result['status'])], 409);
+            }
+            $r = $result['reward'];
+
+            return response()->json([
+                'status' => 'decided',
+                'prize' => $r->prize->label,
+                'prize_id' => $r->prize_id,
+                'no_prize' => $r->prize->is_no_prize,
+                'code' => $r->code?->code,
+            ]);
+        }
+
+        return redirect()->route('loyalty.reward', $business->slug)->with('loyalty_status', $result['status']);
+    }
+
+    public function forget(Request $request, string $slug): RedirectResponse
+    {
+        $business = $this->business($slug);
+        $request->session()->forget($this->key($business).'.customer');
+        Cookie::queue(Cookie::forget('astrea_lp_'.$business->id));
+
+        return redirect()->route('loyalty.show', $business->slug);
+    }
+
+    /* ───────────── helpers ───────────── */
+
+    private function collectAndShow(Request $request, Business $business, LoyaltyCustomer $customer, $device): RedirectResponse
+    {
+        $key = $this->key($business);
+        $token = $this->loyalty->liveToken($business, $request->session()->get("$key.token"), $request->session()->getId());
+        $status = 'expired';
+        if ($token) {
+            $result = $this->loyalty->collect($business, $customer, $token, $request->session()->getId(), $device, $request->session()->pull("$key.geo"));
+            $status = $result['status'] === 'refused' ? 'refused_'.$result['reason'] : $result['status'];
+        }
+        $request->session()->forget("$key.token");
+        if (! str_starts_with($status, 'refused')) {
+            $request->session()->put("$key.customer", ['id' => $customer->id, 'until' => now()->addMinutes(self::CUSTOMER_MINUTES)->timestamp]);
+        }
+
+        return redirect()->route('loyalty.show', $business->slug)->with('loyalty_status', $status);
+    }
+
+    private function business(string $slug): Business
+    {
+        $business = $this->tenant->asPlatform(fn () => Business::where('slug', $slug)->first());
+        abort_if(! $business || $business->status !== BusinessStatus::Active || ! $this->loyalty->enabled($business), 404);
+
+        return $business;
+    }
+
+    private function key(Business $business): string
+    {
+        return 'loyalty.'.$business->id;
+    }
+
+    private function sessionCustomer(Request $request, Business $business): ?LoyaltyCustomer
+    {
+        $s = $request->session()->get($this->key($business).'.customer');
+        if (! $s || ($s['until'] ?? 0) < now()->timestamp) {
+            return null;
+        }
+
+        return $this->tenant->forBusiness($business->id, fn () => LoyaltyCustomer::where('status', 'active')->find($s['id']));
+    }
+
+    private function recentTap(Request $request, Business $business): bool
+    {
+        $at = (int) $request->session()->get($this->key($business).'.tapped_at', 0);
+
+        return $at > now()->subMinutes(self::TAP_GRACE_MINUTES)->timestamp;
+    }
+
+    private function device(Request $request, Business $business)
+    {
+        $id = (string) $request->cookie(self::DEVICE_COOKIE);
+        if (! preg_match('/^[A-Za-z0-9]{40}$/', $id)) {
+            $id = Str::random(40);
+            Cookie::queue(self::DEVICE_COOKIE, $id, 60 * 24 * 730, null, null, null, true, false, 'lax');
+        }
+
+        return $this->loyalty->device($business, $id);
+    }
+
+    private function rememberedPhone(Request $request, Business $business): ?string
+    {
+        $p = (string) $request->cookie('astrea_lp_'.$business->id);
+
+        return preg_match('/^\+?[0-9]{7,15}$/', $p) ? $p : null;
+    }
+
+    private function rememberPhone(Business $business, string $phone): void
+    {
+        Cookie::queue('astrea_lp_'.$business->id, $phone, 60 * 24 * 365, null, null, null, true, false, 'lax');
+    }
+
+    private function locale(Request $request, Business $business): void
+    {
+        $lang = $request->query('lang', $request->session()->get('loyalty_lang'));
+        if (in_array($lang, ['en', 'ar'], true)) {
+            $request->session()->put('loyalty_lang', $lang);
+            app()->setLocale($lang);
+        } else {
+            app()->setLocale(in_array($business->default_locale, ['en', 'ar'], true) ? $business->default_locale : 'en');
+        }
+    }
+
+    /** The business's own branding from its published page (logo + colours). */
+    private function brand(Business $business): array
+    {
+        $settings = $this->tenant->forBusiness($business->id, function () use ($business) {
+            $page = Page::where('business_id', $business->id)->first();
+
+            return $page?->published_version_id ? (PageVersion::find($page->published_version_id)?->settings ?? []) : [];
+        });
+
+        return [
+            'business' => $business,
+            'colors' => ($settings['colors'] ?? []) + \App\Services\PageService::DEFAULT_COLORS,
+            'logo' => $settings['logo'] ?? null,
+        ];
+    }
+
+    private function notice(?Business $business, string $message, int $status): Response
+    {
+        return response()->view('public.card-notice', ['business' => $business, 'message' => $message], $status)->header('Cache-Control', 'no-store');
+    }
+}

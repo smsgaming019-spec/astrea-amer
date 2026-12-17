@@ -12,6 +12,9 @@
         {{ __('owner.n_decided.'.($d['decision'] ?? 'unknown'), ['bundle' => $bundle]) }}
         @if (! empty($d['note'])) <span class="text-mute">— {{ $d['note'] }}</span>@endif
         @break
+    @case('loyalty_alert')
+        {{ __('loyalty.n_alert.'.($d['alert'] ?? 'no_prizes'), ['prize' => $d['prize'] ?? '—']) }}
+        @break
     @default
         {{ __('owner.n_unknown') }}
 @endswitch

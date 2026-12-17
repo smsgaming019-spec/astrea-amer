@@ -1,0 +1,73 @@
+/*
+ * Customer loyalty screens: the public page base + PIN pad, stamps and the two games.
+ * Colours are the business's own (--bg, --fg, --ac). One motion idea per screen; off with reduced motion.
+ */
+@import './page.css';
+
+.eyebrow { margin: 1.25rem 0 0; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; opacity: .6; }
+[dir=rtl] .eyebrow { letter-spacing: 0; }
+.logo-text { font-size: 2.4rem; font-weight: 600; }
+.wrap h1 { margin-top: .5rem; }
+.form { margin-top: 1.75rem; display: grid; gap: .35rem; }
+.lbl { font-size: 13px; font-weight: 600; margin-top: .9rem; }
+.field { width: 100%; padding: .85rem .9rem; font: inherit; color: var(--fg); background: transparent; border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); border-radius: 0; }
+.field:focus { outline: none; border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.err { color: #a3261f; font-size: 13px; margin: .35rem 0 0; }
+.hint, .fine { font-size: 13px; opacity: .7; margin: .5rem 0 0; }
+.fine { margin-top: 2rem; }
+.note, .result { margin: 1.25rem 0 0; padding: .8rem 1rem; border-inline-start: 3px solid var(--fg); background: color-mix(in srgb, var(--fg) 5%, transparent); font-size: 14px; }
+.result--ok { font-weight: 600; }
+.timer { font-size: 13px; opacity: .75; margin: .75rem 0 0; }
+.timer.is-out { color: #a3261f; opacity: 1; }
+.who { margin: .5rem 0 0; font-size: 14px; opacity: .8; }
+.cta { display: block; width: 100%; margin-top: 1.4rem; padding: 1rem 1.25rem; font: 600 16px/1 inherit; font-family: inherit; text-align: center; text-decoration: none; color: var(--bg); background: var(--fg); border: 0; cursor: pointer; transition: opacity .25s; }
+.cta:hover { opacity: .88; }
+.cta[disabled] { opacity: .5; cursor: wait; }
+.alt { margin-top: 1.5rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: 14px; }
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; opacity: .75; }
+
+/* PIN */
+.pin { position: relative; }
+.pin-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; }
+.pin-dots { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; pointer-events: none; }
+.pin-dots i { height: 3.4rem; border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); display: grid; place-items: center; transition: border-color .2s; }
+.pin-dots i.on::after { content: ''; width: .7rem; height: .7rem; border-radius: 50%; background: var(--fg); }
+.pin:focus-within .pin-dots i { border-color: var(--fg); }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .8rem; direction: ltr; }
+.pad button { padding: .95rem 0; font: 500 1.25rem/1 inherit; font-family: inherit; color: var(--fg); background: color-mix(in srgb, var(--fg) 6%, transparent); border: 0; cursor: pointer; transition: background .15s; touch-action: manipulation; }
+.pad button:active { background: color-mix(in srgb, var(--fg) 16%, transparent); }
+
+/* Stamps: one strong idea — the new stamp presses in */
+.stamps { display: grid; grid-template-columns: repeat(7, 1fr); gap: .4rem; margin-top: 1.75rem; direction: ltr; }
+.stamp { aspect-ratio: 1; display: grid; place-items: center; font-size: 13px; font-weight: 600; border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent); border-radius: 50%; opacity: .55; }
+.stamp.is-on { background: var(--ac); border-color: var(--ac); color: var(--bg); opacity: 1; }
+.stamp.is-gift { border-style: dashed; }
+.stamp.is-gift.is-on { border-style: solid; }
+.stamp.is-new { animation: press .7s cubic-bezier(.22,1,.36,1) both .2s; }
+@keyframes press { 0% { transform: scale(1.8); opacity: 0; } 60% { transform: scale(.92); opacity: 1; } 100% { transform: none; } }
+.count { margin: .9rem 0 0; font-size: 15px; font-weight: 600; }
+.gift { margin-top: 1.75rem; padding: 1.25rem; border: 1px solid var(--ac); }
+.gift-title { margin: 0; font-weight: 600; font-size: 1.15rem; }
+
+/* Games */
+.choices { display: grid; gap: .75rem; margin-top: 1.5rem; }
+.choice { width: 100%; display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1rem; font: 600 1.05rem/1.2 inherit; font-family: inherit; color: var(--fg); background: transparent; border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); cursor: pointer; transition: border-color .25s; }
+.choice:hover { border-color: var(--fg); }
+.choice-icon { width: 2.2rem; height: 2.2rem; flex: none; border-radius: 50%; border: 2px solid var(--ac); position: relative; }
+.choice-icon--wheel::before, .choice-icon--wheel::after { content: ''; position: absolute; inset: 45% 0; background: var(--ac); }
+.choice-icon--wheel::after { transform: rotate(90deg); }
+.choice-icon--scratch { border-radius: 2px; background: repeating-linear-gradient(45deg, var(--ac) 0 3px, transparent 3px 7px); }
+.wheel-wrap { position: relative; margin: 1.75rem auto 0; width: min(100%, 20rem); }
+.wheel { width: 100%; height: auto; transition: transform 4.6s cubic-bezier(.12,.72,.12,1); }
+.seg-a { fill: var(--ac); }
+.seg-b { fill: color-mix(in srgb, var(--fg) 85%, var(--bg)); }
+.seg-label { fill: var(--bg); font-size: 9px; font-weight: 600; }
+.hub { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+.pointer { position: absolute; top: -6px; left: 50%; width: 0; height: 0; border: 12px solid transparent; border-top: 20px solid var(--fg); transform: translateX(-50%); }
+.scratch-wrap { position: relative; margin-top: 1.75rem; }
+.scratch-under { height: 11rem; display: grid; place-items: center; border: 1px solid var(--ac); text-align: center; padding: 1rem; }
+.scratch-cover { position: absolute; top: 0; left: 0; width: 100%; height: 11rem; touch-action: none; cursor: crosshair; }
+.prize-result { margin-top: 1.75rem; text-align: center; padding: 1.5rem 1rem; border: 1px solid var(--ac); }
+.prize-name { margin: 0; font-size: 1.5rem; font-weight: 600; }
+.code { margin: .5rem 0 0; font: 600 2rem/1.1 ui-monospace, monospace; letter-spacing: .2em; }
+@media (prefers-reduced-motion: reduce) { .stamp.is-new { animation: none; } .wheel { transition: none; } }

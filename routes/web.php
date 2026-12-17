@@ -7,9 +7,25 @@ use App\Http\Controllers\Auth\InitialPasswordController;
 use App\Http\Controllers\Dashboard\HomeController as DashboardHome;
 use App\Http\Controllers\HomeRedirectController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\LoyaltyController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/locale/{locale}', LocaleController::class)->middleware('throttle:public')->name('locale');
+
+/*
+| Loyalty card, customer side (Bundle One). Needs the session: the tap token is bound to it.
+| Reached from /t/{uid} or /q/{code} of a loyalty card; 404 unless the business has the feature.
+*/
+Route::middleware('throttle:loyalty')->prefix('loyalty')->name('loyalty.')->group(function () {
+    Route::get('/tap/{token}', [LoyaltyController::class, 'tap'])->where('token', '[A-Za-z0-9]{40}')->name('tap');
+    Route::get('/{slug}', [LoyaltyController::class, 'show'])->name('show');
+    Route::post('/{slug}/register', [LoyaltyController::class, 'register'])->name('register');
+    Route::post('/{slug}/check-in', [LoyaltyController::class, 'checkIn'])->name('check-in');
+    Route::post('/{slug}/pin', [LoyaltyController::class, 'changePin'])->name('pin');
+    Route::get('/{slug}/reward', [LoyaltyController::class, 'reward'])->name('reward');
+    Route::post('/{slug}/reward/play', [LoyaltyController::class, 'play'])->name('play');
+    Route::post('/{slug}/forget', [LoyaltyController::class, 'forget'])->name('forget');
+});
 
 Route::middleware(['guest', 'throttle:public'])->group(function () {
     Route::get('/setup-password/{token}', [InitialPasswordController::class, 'show'])->name('password.setup');
@@ -147,6 +163,34 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/cards/{card}/qr/{format}', [Dashboard\CardsController::class, 'cardQr'])->name('cards.card-qr');
             Route::get('/cards/qr/{qr}/{format}', [Dashboard\CardsController::class, 'qrImage'])->name('cards.qr-image');
         });
+        // Bundle One — loyalty. Feature must be unlocked (server-side); each screen checks its own permission.
+        Route::middleware('feature:loyalty_card')->prefix('loyalty')->name('loyalty.')->group(function () {
+            Route::get('/', [Dashboard\LoyaltyController::class, 'index'])->name('index');
+            Route::middleware('permission:customers.view')->group(function () {
+                Route::get('/customers', [Dashboard\LoyaltyController::class, 'customers'])->name('customers');
+                Route::get('/customers/{customer}', [Dashboard\LoyaltyController::class, 'customer'])->whereNumber('customer')->name('customer');
+            });
+            Route::post('/customers/{customer}/reset-pin', [Dashboard\LoyaltyController::class, 'resetPin'])->whereNumber('customer')->middleware('permission:customers.reset_pin')->name('reset-pin');
+            Route::post('/customers/{customer}/block', [Dashboard\LoyaltyController::class, 'block'])->whereNumber('customer')->middleware('permission:fraud.review')->name('block');
+            Route::middleware('permission:prizes.manage')->group(function () {
+                Route::get('/prizes', [Dashboard\LoyaltyController::class, 'prizes'])->name('prizes');
+                Route::put('/prizes', [Dashboard\LoyaltyController::class, 'savePrizes'])->name('prizes.save');
+            });
+            Route::middleware('permission:redemptions.redeem')->group(function () {
+                Route::get('/redeem', [Dashboard\LoyaltyController::class, 'redeemForm'])->name('redeem');
+                Route::post('/redeem', [Dashboard\LoyaltyController::class, 'redeem'])->name('redeem.store');
+            });
+            Route::middleware('permission:fraud.review')->group(function () {
+                Route::get('/review', [Dashboard\LoyaltyController::class, 'review'])->name('review');
+                Route::post('/review/{flag}', [Dashboard\LoyaltyController::class, 'decideFlag'])->whereNumber('flag')->name('review.decide');
+            });
+            Route::middleware('permission:owner')->group(function () {
+                Route::get('/settings', [Dashboard\LoyaltyController::class, 'settings'])->name('settings');
+                Route::put('/settings', [Dashboard\LoyaltyController::class, 'saveSettings'])->name('settings.save');
+                Route::get('/qr/{format}', [Dashboard\LoyaltyController::class, 'qr'])->name('qr');
+            });
+        });
+
         Route::middleware('permission:analytics.view')->group(function () {
             Route::get('/analytics', [Dashboard\AnalyticsController::class, 'show'])->name('analytics');
             Route::get('/analytics.csv', [Dashboard\AnalyticsController::class, 'csv'])->name('analytics.csv');

@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex">
     <title>{{ $business->label }}</title>
     @vite(['resources/css/page.css'])
-    <style>:root { --bg: #ffffff; --fg: #0a0a0a; --ac: #d6001c; }</style>
+    <style>:root { --bg: #ffffff; --fg: #231f20; --ac: #8a6a32; }</style>
 </head>
 <body>
 <main class="wrap">
