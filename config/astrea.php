@@ -47,6 +47,10 @@ return [
         ['key' => 'billing.view', 'group' => 'billing', 'en' => 'View subscriptions and invoices', 'ar' => 'عرض الاشتراكات والفواتير'],
     ],
 
+    // Data retention (owner decision 2026-12-17): visits, link clicks, survey answers and draw entries
+    // are deleted automatically after this many months. Loyalty records are not affected.
+    'retention_months' => 12,
+
     // Backups (Phase 7). Stored outside the web root; copy them off the server regularly (see DEPLOYMENT.md).
     'backups' => [
         'path' => env('ASTREA_BACKUP_PATH') ?: storage_path('app/backups'),

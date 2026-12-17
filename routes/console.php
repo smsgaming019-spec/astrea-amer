@@ -10,5 +10,8 @@ Schedule::command('astrea:subscriptions:sweep')->hourly()->withoutOverlapping();
 Schedule::command('astrea:backup database --prune')->dailyAt('03:00')->withoutOverlapping();
 Schedule::command('astrea:backup files')->weeklyOn(0, '03:30')->withoutOverlapping();
 
+// Data retention: delete records older than 12 months (owner decision 2026-12-17).
+Schedule::command('astrea:retention:prune')->dailyAt('04:00')->withoutOverlapping();
+
 // Heartbeat shown on Super Admin → System health, so a stopped scheduler is noticed.
 Schedule::call(fn () => Cache::forever('astrea:scheduler:last_run', now()->toIso8601String()))->everyMinute()->name('astrea:heartbeat');

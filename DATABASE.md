@@ -90,6 +90,8 @@ Review-link taps are stored in **link_clicks** with `link_type = google_review` 
 **idempotency_keys**: id, key (unique), scope, actor, response_code, created_at. Blocks duplicate submits on points/prizes/redemptions/entries.
 **backups** (built Phase 7): id, type (`database|files`), path (file name inside the protected backup folder), size, checksum (sha256), status (`running|done|failed`), error, started_at, finished_at, triggered_by (null = scheduler), restored_at, restored_by (console user).
 
+**Retention (owner decision 2026-12-17):** page_visits, link_clicks, survey_responses and draw_entries are deleted after 12 months (`config('astrea.retention_months')`, nightly `astrea:retention:prune`). Draw rows keep month, prize and entries_at_draw; winner_entry_id is cleared. Loyalty tables are not affected.
+
 **Timestamp note (Phase 7):** with `explicit_defaults_for_timestamp=OFF`, MariaDB gives the first NOT NULL timestamp column of a table `ON UPDATE CURRENT_TIMESTAMP`. Migration `2026_12_23_100200` removes it from admin_previews.started_at, backups.started_at, initial_password_tokens.expires_at, link_clicks.clicked_at, page_visits.visited_at, subscriptions.starts_at; a test keeps it that way.
 **jobs**, **failed_jobs**, **cache**: Laravel standard.
 

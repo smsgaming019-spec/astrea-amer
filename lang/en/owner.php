@@ -126,4 +126,7 @@ return [
     'nav_engagement' => 'Reviews & draw',
     'nav_loyalty' => 'Loyalty',
     'nav_analytics' => 'Visits',
+    'retention_visits' => 'Visit and click records are deleted automatically after :n months. Download a CSV if you need them longer.',
+    'retention_survey' => 'Answers are deleted automatically after :n months.',
+    'retention_draw' => 'Entries (names and phone numbers) are deleted automatically :n months after the draw month; the draw and its prize stay in the history.',
 ];

@@ -56,7 +56,7 @@ ASTREA_BACKUP_KEEP_DAYS=14
 7. `php artisan astrea:create-super-admin` — interactive; then sign in and set up two-step verification (required).
 8. Permissions: `storage/` and `bootstrap/cache/` writable by the web user; backup folder writable by the same user only.
 9. Caches: `php artisan optimize` (config, routes, views, events). Run again after every update.
-10. Scheduler — **required** (subscription warnings, grace and locking, nightly backups, heartbeat):
+10. Scheduler — **required** (subscription warnings, grace and locking, nightly backups, 12-month data deletion, heartbeat):
     - Linux cron: `* * * * * cd /path/to/astrea && php artisan schedule:run >> /dev/null 2>&1`
     - Windows: Task Scheduler, every minute, `php artisan schedule:run` in the project folder.
 11. Open Super Admin → **System health**: every line should be OK. Expect “Latest database backup” to warn until the first nightly backup, or press *Back up database now*.
@@ -88,7 +88,7 @@ Rollback: restore the previous code, then `php artisan astrea:backup:restore <nu
 - [ ] Backups run and one restore was tested.
 - [ ] Server firewall: only 80/443 (and SSH with keys) open.
 - [ ] `storage/`, `.env`, backup folder not reachable from the web (try opening them in a browser: must fail).
-- [ ] Data retention periods decided (open owner question: survey answers, draw entries, visit records).
+- [x] Data retention decided: 12 months for visits, link clicks, survey answers and draw entries (deleted nightly by the scheduler).
 
 ## 8. Performance budget (measured 2026-12-17, local)
 | Page | Budget | Measured |

@@ -62,5 +62,5 @@
             <div class="mt-4">{{ $latest->links() }}</div>
         </section>
     @endif
-    <p class="hint mt-8">{{ __('engagement.owner.survey_privacy') }}</p>
+    <p class="hint mt-8">{{ __('engagement.owner.survey_privacy') }} {{ __('owner.retention_survey', ['n' => config('astrea.retention_months')]) }}</p>
 </x-layouts.owner>

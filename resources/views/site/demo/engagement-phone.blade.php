@@ -38,7 +38,7 @@
     <p class="ps-meta">{{ $demo['month'] }} · {{ $demo['prize'] }}</p>
     <label class="ps-lbl">{{ __('engagement.public.name') }}<input name="name" maxlength="40" autocomplete="off"></label>
     <label class="ps-lbl">{{ __('engagement.public.phone') }}<input name="phone" type="tel" dir="ltr" maxlength="20" autocomplete="off" placeholder="+961 70 000 000"></label>
-    <label class="ps-consent"><input type="checkbox" name="consent"> <span>{{ __('engagement.public.consent', ['business' => $demo['business']['name']]) }}</span></label>
+    <label class="ps-consent"><input type="checkbox" name="consent"> <span>{{ __('engagement.public.consent', ['business' => $demo['business']['name'], 'n' => config('astrea.retention_months')]) }}</span></label>
     <p class="ps-err" data-err hidden></p>
     <button type="submit" class="ps-cta">{{ __('engagement.public.join') }}</button>
     <button type="button" class="ps-back" data-act="home">{{ __('engagement.public.back') }}</button>
