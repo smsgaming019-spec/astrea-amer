@@ -308,7 +308,7 @@ export async function createScene(container, { mode = 'hero', rtl = false, fineP
         ground.position.y = -0.43;
         objects.shadow = makeShadow(0.6);
         ground.add(objects.shadow);
-        camera.position.set(0, 0.2, 2.9);
+        camera.position.set(0, 0.02, 3.8);
         current = 'black';
         objects.black.visible = true;
         autoSpin = 1;
@@ -355,7 +355,7 @@ export async function createScene(container, { mode = 'hero', rtl = false, fineP
 
         const tapX = card.position.x + 0.05 * sign, tapY = card.position.y + 0.42;
         phone.position.set(
-            lerp(lerp(1.9 * sign, tapX, b), lerp(0.42 * sign, 0.55 * sign, d), c),
+            lerp(lerp(1.9 * sign, tapX, b), lerp(0.42 * sign, 0.66 * sign, d), c),
             lerp(lerp(0.9, tapY, b), lerp(0.08, 0.12, d), c),
             lerp(lerp(0.2, 0.12, b), lerp(0.55, 0.3, d), c),
         );
@@ -373,7 +373,7 @@ export async function createScene(container, { mode = 'hero', rtl = false, fineP
         });
 
         stand.visible = d > 0.001;
-        stand.position.set(lerp(-0.2 * sign, -0.32 * sign, d), lerp(-1.4, -0.5, d), 0);
+        stand.position.set(lerp(-0.3 * sign, -0.62 * sign, d), lerp(-1.4, -0.5, d), 0);
         stand.rotation.y = lerp(0.6 * sign, 0.35 * sign, d);
     };
 

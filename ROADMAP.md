@@ -22,7 +22,7 @@ Onboarding checklist (progress, resume), profile, logo/media, social/contact/men
 ## Phase 4 — NFC and QR center — DONE
 Per REQUIREMENTS.md and tracking honesty rules. Separate loyalty-card link per business. Real analytics only.
 
-## Phase 5 — Premium UI/UX, motion and brand identity (owner instruction 2026-12-17)
+## Phase 5 — Premium UI/UX, motion and brand identity (owner instruction 2026-12-17) — DONE
 Brand Book applied everywhere; premium design system for sign-in, renewal and both dashboards; marketing website with cinematic opening, interactive 3D card / stand / phone, scroll story, page transitions, magnetic buttons; lightweight fallbacks, reduced motion, RTL. (Replaces the former Phase 6 website work; the owner's instruction replaced the “three visual directions” step.)
 
 ## Phase 6 — The three bundles

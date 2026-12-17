@@ -203,7 +203,7 @@ section { position: relative; }
 .story__progress { position: absolute; inset-inline-start: var(--pad); top: 50%; width: 1px; height: 30vh; transform: translateY(-50%); background: rgb(255 255 255 / .12); }
 .story__progress i { position: absolute; inset: 0; background: var(--gold); transform: scaleY(0); transform-origin: top; }
 .story__chapters { position: relative; margin-top: -100svh; padding-bottom: 30svh; z-index: 2; pointer-events: none; }
-.story__label { position: sticky; top: 6.5rem; padding-inline: var(--pad); max-width: 84rem; margin-inline: auto; }
+.story__label { padding-top: 7rem; padding-inline: var(--pad); max-width: 84rem; margin-inline: auto; }
 .chapter { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--pad) 12svh; max-width: 84rem; margin-inline: auto; pointer-events: auto; box-sizing: border-box; }
 .chapter > * { max-width: 24rem; }
 .chapter__n { font: 600 12px/1 var(--display); letter-spacing: .28em; color: var(--gold); }

@@ -3,7 +3,7 @@
 _Last updated: 2026-12-17_
 
 ## Current phase
-Phase 4 — NFC and QR center: **complete, waiting for owner review.** Phase 5 not started (needs permission).
+Phase 5 — Premium UI/UX, motion and brand identity: **complete and verified.** Next: Phase 6 — the three bundles.
 
 ## Done — Phase 1 (approved)
 - Environment: PHP 8.3.37, Composer 2.11.4, Node 24.16 / npm 11.13, Git 2.55, MariaDB 10.4.32 (XAMPP). Laravel 13.48.0 + Laravel Fortify 1.45.
@@ -60,8 +60,21 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - **Owner → Visits** (owner or staff with “analytics”) and **Super Admin → Business → Visit analytics:** date range (max 366 days, business timezone), visits / NFC / QR / direct / link clicks, daily bar chart with hover details and a table view, most clicked links, by card and QR code, devices labelled as an estimate, CSV download.
 - QR images made on our own server (bacon-qr-code, already installed with Fortify; PNG drawn with GD). No external service, no cost.
 
+## Done — Phase 5 (Brand Book, design system, website)
+- **Brand Book applied** (owner PDF, 2026-12-17): Ink Black #231F20 + White base, Champagne Gold #C39956 accent, Deep Gold #8A6A32 for gold text on light, Ivory/Graphite/Stone secondary. Montserrat headings (self-hosted), Inter body, IBM Plex Sans Arabic for Arabic. A separate functional red only for errors, overdue and destructive actions. Shared tokens in `resources/css/tokens.css`.
+- **Logo colourways**: gold (on ink, primary) and ink (on white/ivory) files in `public/brand/`, made from the supplied artwork by changing the fill colour only. `<x-brand.logo tone="gold|ink">`. Emblem shown at 36 px minimum (Brand Book: 32 px). Favicon is now the gold mark on ink.
+- **Sign-in, password, 2FA, security and renewal screens**: split layout — ink panel with the gold logo, 57° hairlines and one arc-and-baseline; form on white; cut-corner buttons. Mobile shows the form only.
+- **Both dashboards** use the new tokens (gold active states on the dark header/sidebar, Montserrat titles and figures, cut-corner primary buttons, danger red for overdue). Kept clean and fast — no cinematic motion there.
+- **Marketing website** (`/`, `/products`, `/how-it-works`, `/bundles`, `/about`, `/faq`, `/contact`; `/pricing` → `/bundles#pricing`), English + Arabic (`?lang=ar`, RTL), sessionless (no cookies). `/` was a redirect to sign-in before; sign-in stays one click away in the header.
+  - Copy is honest: bundles shown as “in development”; prices only from the Prices table (current ones), otherwise “price on request”; contact details only if `ASTREA_CONTACT_EMAIL` / `ASTREA_CONTACT_PHONE` are set; hardware limits shown on How it works.
+  - Motion: once-per-visit opening (official logo faded in only — never transformed), Lenis smooth scroll + GSAP ScrollTrigger, line reveals by word (Arabic joins kept), scroll-driven “story of one tap”, magnetic buttons (mouse only), cross-page view transitions, header hides on scroll down.
+  - 3D (three.js, lazy-loaded only on capable desktops/tablets): procedural NFC card (black/white, face painted from the real logo, a working QR code and raised print), white acrylic L-stand, phone; soft contact shadows, room lighting, pointer tilt + drag. Story: card → phone taps (waves) → page opens on the phone → stand. Products: object viewer with tabs.
+  - Fallbacks: phones, low-memory devices, save-data and reduced motion get the CSS-drawn card/stand/phone (no WebGL). Reduced motion: no opening, no smooth scroll, no reveals. Opening has a CSS safety timeout so it can never block the page.
+- Fixed in passing: the business address field pattern caused a browser console error (`[a-z0-9-]` under the `v` regex flag).
+
 ## Verified
-- **177 automated tests, all passing** (see TESTING.md).
+- **186 automated tests, all passing** (see TESTING.md).
+- Phase 5 browser check (dev server): home at 1440 px — opening, 3D hero, all four story chapters, 60 FPS with 3D running, no console errors; products viewer (black card, stand); Arabic home RTL; mobile 375 px — no sideways scroll, no WebGL loaded, CSS story fallback; Arabic bundles page on mobile; sign-in on mobile; owner dashboard home, visits, billing in English and Arabic (temporary test owner, locked again afterwards).
 - Browser check: a real tap and scan of a test card redirected to the page and appeared in Visits (2 taps, 1 scan, correct day), main QR code shown and downloadable, page links go through the click counter.
 - Browser check on the dev server (temporary test owner, locked again afterwards): checklist, editor save, links, confirm dialog, publish, public page at phone width in English and Arabic (RTL), no cookies on the public page, Arabic editor without sideways scroll.
 - Every admin route checked: guest → login, owner/staff → 403, Super Admin without 2FA → security page.
@@ -69,7 +82,8 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - `npm run build` succeeds.
 
 ## Not done / pending
-- Phase 5–6.
+- Phase 6–7.
+- Phase 5 limits: the 3D objects are illustrations built in code from the product description — colours/finish to be confirmed against a physical sample. The colourway logo files were derived from the supplied artwork (fill colour only). The former “three visual directions” step was replaced by the owner's Brand Book instruction. Demos page waits for the bundles (Phase 6/7). Website contact details are empty until set in `.env`.
 - Phase 4 limits: loyalty tap flow comes with Bundle One (Phase 5); offers/campaign/loyalty analytics come with their bundles. NTAG 424 DNA can be recorded as chip type but is not verified (not approved). No automatic deletion of old visit records yet — retention period to be decided by the owner before launch.
 - Dev DB: a test card “Front counter” was added to “Smoke Test Café” with a few real test visits.
 - Phase 3 limits: bundle demos arrive with Phase 5; visit/tap analytics arrive with Phase 4. The theme library has one ASTREA base theme (owners change colours, not layouts).
