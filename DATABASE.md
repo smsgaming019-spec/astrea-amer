@@ -42,7 +42,7 @@ Database: `astrea_platform` (MariaDB 10.4, utf8mb4). Tests: `astrea_platform_tes
 **pages**: id, business_id (unique), theme_id, draft_version_id, published_version_id.
 **page_versions**: id, business_id, page_id, version_no, status (`draft|published|archived`), mode (`builder|custom_html`), settings (json: logo, background, colours, layout), custom_html_path, created_by, published_by, published_at, timestamps.
 **page_links**: id, business_id, page_version_id, type (`instagram|facebook|tiktok|google_review|whatsapp|maps|menu|custom`), url, label_en/ar, sort, is_visible.
-**media**: id, business_id, purpose (`logo|background|offer|prize|theme|other`), disk, path, mime, size, width, height, checksum, uploaded_by, timestamps. Files stored outside public root, served via controlled route; type and size validated.
+**media**: id, uuid (public random ID used in URLs), business_id, purpose (`logo|background|offer|prize|theme|other`), disk, path, mime, size, width, height, checksum, uploaded_by, timestamps. Files stored outside public root, served via controlled route; type and size validated.
 
 ## 5. NFC and QR center [P4]
 **nfc_cards**: id, uid (unique public code in URL), business_id (nullable until assigned), purpose (`main_page|loyalty`), chip_type (`ntag213|ntag215|ntag424`), card_color (`black|white`), form (`card|stand`), status (`unassigned|active|inactive|lost`), destination_url (null = business page), last_chip_counter, assigned_at, notes, timestamps.

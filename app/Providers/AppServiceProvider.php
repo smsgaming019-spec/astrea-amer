@@ -36,6 +36,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('business-permission', fn (User $user, string $key) => $user->hasBusinessPermission($key));
 
         RateLimiter::for('public', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
+        RateLimiter::for('page', fn (Request $request) => Limit::perMinute(240)->by($request->ip()));
+        RateLimiter::for('uploads', fn (Request $request) => Limit::perMinute(20)->by('uploads|'.$request->user()?->id));
         RateLimiter::for('admin', fn (Request $request) => Limit::perMinute(300)->by('admin|'.$request->user()?->id));
 
         \Illuminate\Support\Facades\View::composer('components.layouts.admin', function ($view) {
@@ -43,6 +45,17 @@ class AppServiceProvider extends ServiceProvider
             $view->with('navCounts', [
                 'requests' => \App\Models\ActivationRequest::where('status', 'pending')->count(),
                 'notifications' => $user?->unreadNotifications()->count() ?? 0,
+            ]);
+        });
+
+        // Owner dashboard: business, unread count and the permanent plan bar (owner and billing.view staff only).
+        \Illuminate\Support\Facades\View::composer('components.layouts.owner', function ($view) {
+            $user = auth()->user();
+            $business = $user->business()->first();
+            $view->with([
+                'ownerBusiness' => $business,
+                'unreadCount' => $user->unreadNotifications()->count(),
+                'plan' => $user->hasBusinessPermission('billing.view') ? app(\App\Support\PlanSummary::class)->for($business) : null,
             ]);
         });
 

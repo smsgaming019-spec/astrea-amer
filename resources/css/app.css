@@ -49,6 +49,7 @@
     .input { @apply w-full border border-ink/80 bg-paper px-3 py-2 text-[14px] rounded-none transition-colors duration-200; }
     .input:focus { @apply border-ink outline-none ring-0; box-shadow: inset 0 0 0 1px var(--color-ink); }
     .input[aria-invalid='true'] { @apply border-signal; }
+    .input[type=color] { @apply h-10 p-1 cursor-pointer; }
     .hint { @apply text-[12px] text-mute mt-1; }
     .error { @apply text-[12px] text-signal mt-1; }
 

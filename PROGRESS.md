@@ -3,7 +3,7 @@
 _Last updated: 2026-12-17_
 
 ## Current phase
-Phase 2 — Super Admin dashboard: **complete, waiting for owner review.** Phase 3 not started (needs permission).
+Phase 3 — Business owner dashboard and public page: **complete, waiting for owner review.** Phase 4 not started (needs permission).
 
 ## Done — Phase 1 (approved)
 - Environment: PHP 8.3.37, Composer 2.11.4, Node 24.16 / npm 11.13, Git 2.55, MariaDB 10.4.32 (XAMPP). Laravel 13.48.0 + Laravel Fortify 1.45.
@@ -35,14 +35,32 @@ All under `/admin`, Super Admin only, 2FA required, rate-limited (300/min). Ever
 - **Renewal-only page:** owner of a business suspended because its base plan ended can sign in to `/renewal` only and send a renewal request; Super Admin approves it in Activation requests → business reactivated. Staff and manual suspensions stay blocked.
 - Marketing website and owner dashboard will use the same component when built (Phase 3/6).
 
+## Done — Phase 3
+Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permissions, enforced on the server). Black header with the ASTREA emblem, EN/AR + RTL, mobile first.
+- **Home:** onboarding checklist (password, contact, logo, links, publish; 2FA optional) with progress bar and a Continue button that resumes at the next open step. Page status + public address. Latest notifications.
+- **Plan bar (permanent):** every open plan/bundle with days left; 7-day and 3-day warnings and grace shown in red; first unpaid invoice. Shown to the owner and to staff with “billing” permission only.
+- **Business details:** owner edits names, category, page language, phone, email, address. Page address, timezone and currency stay Super Admin only (address is printed on cards).
+- **My page (editor):** title + intro in EN/AR, three colours with a readability check (WCAG contrast; unreadable combinations refused), logo + cover image upload, up to 12 links (8 types, EN/AR labels, hide/show, move up/down), live preview of the draft beside the editor. Everything saves to a **draft**; **Publish** creates a numbered version; earlier versions can be copied back into the draft (never straight to live).
+- **Uploads:** JPG/PNG/WebP only, max 5 MB, real content checked, re-encoded to WebP (removes hidden data/scripts), resized, stored outside the public folder, served by random ID. SVG refused.
+- **Public page** `DOMAIN/slug`: own small stylesheet, mobile first, owner colours, logo, cover, links, contact (tap to call/mail, address to the map link), EN/AR switch, no cookies, no session. Unknown/unpublished/archived → 404. Suspended → neutral “not available” page (503). One motion idea: links rise softly in turn (off with reduced motion).
+- **Bundles:** every bundle with lock status, contents, price (from Super Admin prices), request activation (owner only, one open request), pending/declined state. The live demo is **not built yet** — the screen says so; demos come with each bundle in Phase 5.
+- **Staff:** owner adds staff (setup link by email, shown once), ticks permissions, blocks/allows access, sends a new setup link. Only staff of their own business.
+- **Plan & invoices:** subscriptions and issued invoices (read only). No online payment.
+- **Notifications:** plan stages and request decisions in plain sentences, mark read / all read. New: owners are notified when the Super Admin approves or rejects a request.
+- **Super Admin → Business → Page:** paste or upload ready-made HTML (500 KB max) into the draft, switch back to the builder, publish, and an **audited preview** (reason required, recorded in admin previews + activity log, link valid 30 minutes).
+- **Custom HTML isolation:** always shown inside a sandboxed iframe with no same-origin rights (CSP `sandbox allow-scripts allow-popups…`, opaque origin): cannot read cookies, the dashboard or other businesses. Draft HTML only through a signed short-lived address. Optional separate sandbox domain via `ASTREA_SANDBOX_URL` for production.
+
 ## Verified
-- **136 automated tests, all passing** (see TESTING.md).
+- **162 automated tests, all passing** (see TESTING.md).
+- Browser check on the dev server (temporary test owner, locked again afterwards): checklist, editor save, links, confirm dialog, publish, public page at phone width in English and Arabic (RTL), no cookies on the public page, Arabic editor without sideways scroll.
 - Every admin route checked: guest → login, owner/staff → 403, Super Admin without 2FA → security page.
 - Browser smoke test on the real dev server: sign in + 2FA, overview, create business (reserved address error shown, then success), confirm dialog, Arabic RTL with Arabic bundle names. No server errors.
 - `npm run build` succeeds.
 
 ## Not done / pending
-- Phase 3–6.
+- Phase 4–6.
+- Phase 3 limits: bundle demos arrive with Phase 5; visit/tap analytics arrive with Phase 4. The theme library has one ASTREA base theme (owners change colours, not layouts).
+- A locked test owner `smoke-owner@astrea.test` was added to the dev DB's “Smoke Test Café” (published test page). `migrate:fresh --seed` removes it.
 - A temporary smoke-test Super Admin (`smoke-admin@astrea.test`, suspended, unknown password) and a test business "Smoke Test Café" remain in the **dev** DB `astrea_platform`. Resetting the dev DB (`php artisan migrate:fresh --seed`) removes them; it was not run automatically.
 - Base plan expiry: business suspended automatically after grace; renewal reactivates it (manual suspensions untouched).
 - Activity log shows action codes (e.g. `business.status_changed`), not translated sentences.

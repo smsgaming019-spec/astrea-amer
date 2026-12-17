@@ -16,7 +16,7 @@ One phase at a time. Each phase must be finished, tested and approved by the own
 ## Phase 2 — Super Admin dashboard — DONE (waiting for owner review)
 Overview, business management, accounts, staff permissions, feature store and bundle management (locked by default), activation requests and manual unlock, subscriptions and prices, invoices and manual payment confirmation, notifications, activity log, global search. All UI states + destructive confirmations. Test every button and form.
 
-## Phase 3 — Business owner dashboard and public page
+## Phase 3 — Business owner dashboard and public page — DONE (waiting for owner review)
 Onboarding checklist (progress, resume), profile, logo/media, social/contact/menu links, page editor with live preview, draft/published versions, locked bundles with demo + request activation, permanent subscription bar with 3-stage warnings, notifications, sandboxed paste/upload HTML. Arabic/English with RTL.
 
 ## Phase 4 — NFC and QR center

@@ -1,0 +1,58 @@
+/*
+ * Public business page. Separate from the dashboard styles so customers' phones load very little.
+ * Colours come from the owner's page settings as CSS variables (--bg, --fg, --ac).
+ * One motion idea: the links rise softly into place, one after another. Off with reduced motion.
+ */
+@import '@fontsource-variable/inter';
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--fg);
+    font: 16px/1.5 'Inter Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+[dir=rtl] body { font-family: 'IBM Plex Sans Arabic', 'Inter Variable', system-ui, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; }
+
+.wrap { max-width: 30rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
+.top { display: flex; justify-content: flex-end; padding: 1rem 1.25rem 0; max-width: 30rem; margin: 0 auto; font-size: 13px; }
+.top a { text-decoration: none; opacity: .7; }
+.top a:hover { opacity: 1; }
+
+.cover { height: 38vh; max-height: 22rem; min-height: 12rem; background: center / cover no-repeat; }
+.cover + .wrap .logo { margin-top: -3rem; }
+
+.logo { width: 6rem; height: 6rem; margin-top: 2rem; background: var(--bg); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.logo img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+
+h1 { font-size: 1.85rem; line-height: 1.15; letter-spacing: -0.02em; font-weight: 600; margin: 1.5rem 0 0; }
+.intro { margin: .75rem 0 0; opacity: .78; white-space: pre-line; }
+.rule { height: 2px; width: 2.5rem; background: var(--ac); margin: 1.75rem 0 0; }
+
+.links { list-style: none; padding: 0; margin: 1.5rem 0 0; border-top: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); }
+.links li { border-bottom: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); animation: rise .6s cubic-bezier(.22,.61,.36,1) both; animation-delay: calc(var(--i) * 70ms + 120ms); }
+.links a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.05rem .25rem; text-decoration: none; font-size: 1.05rem; font-weight: 500; transition: transform .35s cubic-bezier(.22,.61,.36,1), color .35s; }
+.links a::after { content: '→'; color: var(--ac); transition: transform .35s cubic-bezier(.22,.61,.36,1); }
+[dir=rtl] .links a::after { content: '←'; }
+.links a:hover, .links a:focus-visible { transform: translateX(4px); }
+[dir=rtl] .links a:hover, [dir=rtl] .links a:focus-visible { transform: translateX(-4px); }
+
+.contact { margin: 2.25rem 0 0; font-size: 14px; opacity: .85; display: grid; gap: .35rem; }
+.contact a { text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--fg) 35%, transparent); }
+.empty { margin: 2rem 0 0; opacity: .7; font-size: 14px; }
+
+.foot { margin-top: 3.5rem; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .45; }
+.preview-flag { position: sticky; top: 0; z-index: 2; background: #0a0a0a; color: #fff; font-size: 12px; text-align: center; padding: .45rem 1rem; }
+
+.sandbox { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+.preview-flag + .sandbox { top: 1.9rem; height: calc(100% - 1.9rem); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+    .links li { animation: none; }
+    .links a, .links a::after { transition: none; }
+}

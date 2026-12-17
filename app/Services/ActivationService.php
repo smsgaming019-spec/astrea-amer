@@ -61,6 +61,7 @@ class ActivationService
 
             $locked->forceFill(['status' => 'approved', 'decided_by' => $actor->id, 'decided_at' => now(), 'decision_note' => $note])->save();
             $this->audit->log('activation.approved', $locked, after: ['subscription_id' => $sub->id], actor: $actor);
+            $this->notifyOwners($locked);
 
             return $sub;
         }));
@@ -76,6 +77,13 @@ class ActivationService
 
             $locked->forceFill(['status' => 'rejected', 'decided_by' => $actor->id, 'decided_at' => now(), 'decision_note' => $note])->save();
             $this->audit->log('activation.rejected', $locked, after: ['note' => $note], actor: $actor);
+            $this->notifyOwners($locked);
         }));
+    }
+
+    private function notifyOwners(ActivationRequest $request): void
+    {
+        $owners = User::where('business_id', $request->business_id)->where('role', Role::Owner->value)->where('status', 'active')->get();
+        Notification::send($owners, new \App\Notifications\ActivationDecided($request));
     }
 }

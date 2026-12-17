@@ -5,7 +5,7 @@
 - Every test uses `RefreshDatabase`.
 
 ## Last run — 2026-12-17
-**136 tests, all passed.**
+**162 tests, all passed.**
 
 | File | Covers |
 |---|---|
@@ -25,6 +25,9 @@
 | Admin/NotificationsActivitySearchTest | activation notification + mark read, mark all read, cannot read another user's notification, activity filters + bad date, audit log immutable, search businesses/people/invoices, short query hint, wildcard escaped |
 | BrandingTest | official brand files served, SVGs contain no scripts/external links, sign-in and admin pages use the official logo + favicon, no placeholder left |
 | RenewalOnlyAccessTest | plan-suspended owner signs in to renewal page only, every other page redirected (JSON 403), sign out works, renewal request once + Super Admin notified, approval reactivates business and dashboard, staff / manual suspension / suspended account stay blocked, active owner sent away, Arabic RTL |
+| Dashboard/OwnerDashboardTest | every owner screen in EN + AR, onboarding progress, staff blocked from page/billing/profile/staff/requests without permission, Super Admin and guests kept out, profile cannot change address/timezone/currency, plan bar stages + hidden for staff without billing, bundle request once + owner notified of decision, foreign notifications untouchable, owner manages only own staff |
+| Dashboard/PageEditorTest | draft saved but not public until published (audited), unreadable colours refused, links validated (javascript:/data: refused), ordered, empty rows skipped, max 12, hidden links not shown, images re-encoded to WebP + resized + private by random ID, SVG and fake images refused, restore copies into draft without going live, other business cannot restore versions, draft preview flagged |
+| PublicPageTest | public page sessionless (no cookies), EN/AR + RTL, unknown/unpublished/archived 404, suspended 503 neutral page, reserved paths unaffected, custom HTML only inside sandbox (CSP sandbox without same-origin, frame-ancestors), signed draft embed, Super Admin sets HTML + audited 30-minute preview with reason, owners blocked from admin page tools |
 | Tenancy/TenantIsolationTest | scoped reads, fail-closed without tenant, platform mode, auto business_id, cannot write for other business, cannot write without tenant, cannot move row, bulk update scoped, HTTP 404 for other business (owner + staff), policy denies cross-business, staff needs billing permission, child rows (invoice items) isolated via parent |
 
 ## Honest limits

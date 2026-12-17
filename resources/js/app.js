@@ -48,3 +48,15 @@ window.addEventListener('pageshow', (e) => {
         b.textContent = b.dataset.label;
     });
 });
+
+// 3. Reorder rows (page links): "move up / move down" buttons swap the row with its neighbour.
+//    Form fields are sent in page order, so the new order is what gets saved.
+document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-move]');
+    if (!button) return;
+    const row = button.closest('[data-row]');
+    const sibling = button.dataset.move === 'up' ? row?.previousElementSibling : row?.nextElementSibling;
+    if (!row || !sibling) return;
+    button.dataset.move === 'up' ? sibling.before(row) : sibling.after(row);
+    button.focus();
+});

@@ -12,7 +12,10 @@ class SecurityHeaders
     {
         $response = $next($request);
 
-        $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
+        // A response that sets its own frame-ancestors policy (the custom HTML sandbox) decides framing itself.
+        if (! str_contains((string) $response->headers->get('Content-Security-Policy'), 'frame-ancestors')) {
+            $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
+        }
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');

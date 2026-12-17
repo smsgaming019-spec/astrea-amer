@@ -124,6 +124,9 @@ class LoginTest extends TestCase
     public function test_public_registration_is_disabled(): void
     {
         $this->get('/register')->assertNotFound();
-        $this->post('/register', ['name' => 'x', 'email' => 'x@example.com', 'password' => 'Password123', 'password_confirmation' => 'Password123'])->assertNotFound();
+        // No registration route exists; /register only hits the public-page GET route, so POST is refused (405).
+        $status = $this->post('/register', ['name' => 'x', 'email' => 'x@example.com', 'password' => 'Password123', 'password_confirmation' => 'Password123'])->status();
+        $this->assertContains($status, [404, 405]);
+        $this->assertNull(\App\Models\User::where('email', 'x@example.com')->first());
     }
 }

@@ -1,6 +1,71 @@
-<x-layouts.app :title="__('astrea.dashboard_home')" :purpose="__('astrea.dashboard_home_purpose')">
-    <p>{{ __('astrea.signed_in_as', ['name' => auth()->user()->name]) }} — {{ app()->getLocale() === 'ar' ? ($business->name_ar ?: $business->label) : $business->label }}</p>
-    <p>{{ __('astrea.not_built_yet', ['phase' => 'Phase 3']) }}</p>
-    <p><a href="{{ route('account.security') }}">{{ __('astrea.security') }}</a></p>
-    <x-sign-out />
-</x-layouts.app>
+<x-layouts.owner :title="__('owner.home_title', ['name' => auth()->user()->name])" :purpose="__('owner.home_purpose')">
+    <div class="grid lg:grid-cols-[1fr_20rem] gap-12">
+        <div class="space-y-12">
+            @if ($onboarding)
+                <section aria-labelledby="setup-title">
+                    <div class="flex items-baseline justify-between border-b border-ink pb-2">
+                        <h2 id="setup-title" class="section-label">{{ __('owner.setup_title') }}</h2>
+                        <span class="text-[13px] tabular-nums">{{ __('owner.setup_progress', ['done' => $onboarding['done'], 'total' => $onboarding['total']]) }}</span>
+                    </div>
+                    <div class="h-[3px] bg-rule mt-0" aria-hidden="true">
+                        <div class="h-full bg-signal transition-[width] duration-700" style="width: {{ $onboarding['total'] ? round($onboarding['done'] / $onboarding['total'] * 100) : 0 }}%"></div>
+                    </div>
+                    <ol class="mt-2">
+                        @foreach ($onboarding['steps'] as $i => $step)
+                            <li class="flex items-start gap-4 py-3 border-b border-rule">
+                                <span @class(['mt-0.5 w-5 h-5 shrink-0 inline-flex items-center justify-center text-[11px] border', 'bg-ink text-paper border-ink' => $step['done'], 'border-ink/40 text-mute' => ! $step['done']]) aria-hidden="true">{{ $step['done'] ? '✓' : $i + 1 }}</span>
+                                <div class="flex-1">
+                                    <p @class(['text-[15px]', 'text-mute line-through decoration-rule' => $step['done']])>
+                                        {{ __('owner.step.'.$step['key']) }}
+                                        @if ($step['optional'])<span class="text-[12px] text-mute no-underline"> · {{ __('owner.optional') }}</span>@endif
+                                    </p>
+                                    @unless ($step['done'])<p class="text-[13px] text-mute mt-0.5">{{ __('owner.step_hint.'.$step['key']) }}</p>@endunless
+                                </div>
+                                <span class="sr-only">{{ $step['done'] ? __('owner.done') : __('owner.not_done') }}</span>
+                                @unless ($step['done'])
+                                    <a href="{{ $step['route'] }}" @class(['btn' => $onboarding['next']['key'] === $step['key'], 'text-[13px]' => $onboarding['next']['key'] !== $step['key']])>{{ $onboarding['next']['key'] === $step['key'] ? __('owner.continue') : __('owner.open') }}</a>
+                                @endunless
+                            </li>
+                        @endforeach
+                    </ol>
+                    @if (! $onboarding['next'])
+                        <p class="mt-4 text-[14px]">{{ __('owner.setup_complete') }}</p>
+                    @endif
+                </section>
+            @endif
+
+            <section aria-labelledby="recent-title">
+                <h2 id="recent-title" class="section-label border-b border-ink pb-2">{{ __('owner.recent_notifications') }}</h2>
+                @forelse ($notifications as $n)
+                    <p @class(['py-3 border-b border-rule text-[14px]', 'font-medium' => ! $n->read_at])>
+                        @include('dashboard._notification_text', ['n' => $n])
+                        <span class="block text-[12px] text-mute">{{ fmt_date($n->created_at, true, $business->timezone) }}</span>
+                    </p>
+                @empty
+                    <p class="py-3 text-[14px] text-mute">{{ __('owner.no_notifications') }}</p>
+                @endforelse
+            </section>
+        </div>
+
+        <aside class="space-y-8">
+            <section class="border-t border-ink pt-4">
+                <h2 class="section-label mb-3">{{ __('owner.your_page') }}</h2>
+                @if ($page?->published_version_id)
+                    <p class="text-[13px] text-mute">{{ __('owner.page_live') }}</p>
+                    <a href="{{ route('page.show', $business->slug) }}" target="_blank" rel="noopener" class="block mt-2 text-[14px] break-all">{{ route('page.show', $business->slug) }}</a>
+                @else
+                    <p class="text-[13px] text-mute">{{ __('owner.page_not_live') }}</p>
+                @endif
+                @can('business-permission', 'page.edit')
+                    <a href="{{ route('dashboard.page.edit') }}" class="btn btn-quiet mt-4">{{ __('owner.edit_page') }}</a>
+                @endcan
+            </section>
+            @if (auth()->user()->isOwner())
+                <section class="border-t border-rule pt-4 text-[13px] space-y-2">
+                    <a href="{{ route('dashboard.profile.edit') }}" class="block">{{ __('owner.nav_profile') }}</a>
+                    <a href="{{ route('account.security') }}" class="block">{{ __('owner.account_security') }}</a>
+                </section>
+            @endif
+        </aside>
+    </div>
+</x-layouts.owner>

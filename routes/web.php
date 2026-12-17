@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Account\SecurityController;
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Auth\InitialPasswordController;
 use App\Http\Controllers\Dashboard\HomeController as DashboardHome;
 use App\Http\Controllers\HomeRedirectController;
@@ -37,6 +38,12 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/businesses/{business}/suspend', [Admin\BusinessController::class, 'suspend'])->name('businesses.suspend');
         Route::post('/businesses/{business}/reactivate', [Admin\BusinessController::class, 'reactivate'])->name('businesses.reactivate');
         Route::post('/businesses/{business}/archive', [Admin\BusinessController::class, 'archive'])->name('businesses.archive');
+        Route::get('/businesses/{business}/page', [Admin\BusinessPageController::class, 'show'])->name('businesses.page');
+        Route::post('/businesses/{business}/page/html', [Admin\BusinessPageController::class, 'customHtml'])->name('businesses.page.html');
+        Route::post('/businesses/{business}/page/builder', [Admin\BusinessPageController::class, 'useBuilder'])->name('businesses.page.builder');
+        Route::post('/businesses/{business}/page/publish', [Admin\BusinessPageController::class, 'publish'])->name('businesses.page.publish');
+        Route::post('/businesses/{business}/page/preview', [Admin\BusinessPageController::class, 'startPreview'])->name('businesses.page.preview.start');
+        Route::get('/businesses/{business}/page/preview/{preview}', [Admin\BusinessPageController::class, 'preview'])->name('businesses.page.preview');
 
         Route::get('/accounts', [Admin\AccountController::class, 'index'])->name('accounts.index');
         Route::get('/accounts/create', [Admin\AccountController::class, 'create'])->name('accounts.create');
@@ -92,7 +99,45 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/', [App\Http\Controllers\RenewalController::class, 'store'])->middleware('throttle:public')->name('request');
     });
 
-    Route::middleware(['role:owner,staff'])->prefix('dashboard')->name('dashboard.')->group(function () {
+    /*
+    | Business dashboard (owner and staff). Tenant scope is set to the user's business before any
+    | binding. Staff reach only what their permissions allow; some screens are owner-only.
+    */
+    Route::middleware(['role:owner,staff', 'throttle:admin'])->prefix('dashboard')->name('dashboard.')->group(function () {
         Route::get('/', DashboardHome::class)->name('home');
+
+        Route::get('/notifications', [Dashboard\NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifications/read-all', [Dashboard\NotificationController::class, 'readAll'])->name('notifications.read-all');
+        Route::post('/notifications/{id}/read', [Dashboard\NotificationController::class, 'read'])->name('notifications.read');
+
+        Route::get('/bundles', [Dashboard\BundleController::class, 'index'])->name('bundles.index');
+        Route::post('/bundles/{bundle}/request', [Dashboard\BundleController::class, 'request'])->middleware('permission:owner')->name('bundles.request');
+
+        Route::get('/billing', Dashboard\BillingController::class)->middleware('permission:billing.view')->name('billing');
+
+        Route::middleware('permission:owner')->group(function () {
+            Route::get('/profile', [Dashboard\ProfileController::class, 'edit'])->name('profile.edit');
+            Route::put('/profile', [Dashboard\ProfileController::class, 'update'])->name('profile.update');
+
+            Route::get('/staff', [Dashboard\StaffController::class, 'index'])->name('staff.index');
+            Route::get('/staff/create', [Dashboard\StaffController::class, 'create'])->name('staff.create');
+            Route::post('/staff', [Dashboard\StaffController::class, 'store'])->name('staff.store');
+            Route::get('/staff/{member}/edit', [Dashboard\StaffController::class, 'edit'])->name('staff.edit');
+            Route::put('/staff/{member}', [Dashboard\StaffController::class, 'update'])->name('staff.update');
+            Route::post('/staff/{member}/suspend', [Dashboard\StaffController::class, 'suspend'])->name('staff.suspend');
+            Route::post('/staff/{member}/reactivate', [Dashboard\StaffController::class, 'reactivate'])->name('staff.reactivate');
+            Route::post('/staff/{member}/setup-link', [Dashboard\StaffController::class, 'setupLink'])->name('staff.setup-link');
+        });
+
+        Route::middleware('permission:page.edit')->prefix('page')->name('page.')->group(function () {
+            Route::get('/', [Dashboard\PageController::class, 'edit'])->name('edit');
+            Route::get('/preview', [Dashboard\PageController::class, 'preview'])->name('preview');
+            Route::put('/look', [Dashboard\PageController::class, 'updateLook'])->name('look');
+            Route::post('/images', [Dashboard\PageController::class, 'upload'])->middleware('throttle:uploads')->name('upload');
+            Route::delete('/images', [Dashboard\PageController::class, 'removeImage'])->name('image.remove');
+            Route::put('/links', [Dashboard\PageController::class, 'updateLinks'])->name('links');
+            Route::post('/publish', [Dashboard\PageController::class, 'publish'])->name('publish');
+            Route::post('/versions/{version}/restore', [Dashboard\PageController::class, 'restore'])->whereNumber('version')->name('restore');
+        });
     });
 });

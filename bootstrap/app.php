@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function () {
+            Illuminate\Support\Facades\Route::middleware([SecurityHeaders::class, 'throttle:page'])->group(base_path('routes/public.php'));
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
@@ -31,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureRole::class,
             'two_factor' => RequireTwoFactor::class,
             'feature' => \App\Http\Middleware\EnsureFeatureEnabled::class,
+            'permission' => \App\Http\Middleware\EnsureBusinessPermission::class,
         ]);
 
         // Tenant context, account checks and role (platform mode) must run before route-model
