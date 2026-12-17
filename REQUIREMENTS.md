@@ -4,6 +4,7 @@ Source: owner's Master Prompt + Initialization Update (2026-12-17). Changes only
 
 ## Accounts
 - No public sign-up. The Super Admin creates every business and owner account (owner gets a one-time password setup link). Staff are created by the Super Admin or the owner.
+- Suspending a business blocks sign-in for its owner and staff (signed out immediately if already signed in). Its data is kept.
 
 ## Locked bundles and activation
 - Every optional feature and bundle is locked by default.
