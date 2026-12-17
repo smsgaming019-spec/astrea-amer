@@ -29,11 +29,14 @@ All under `/admin`, Super Admin only, 2FA required, rate-limited (300/min). Ever
 ## Done — Branding (2026-12-17)
 - Official ASTREA artwork from the owner's brand ZIP: logo (SVG + transparent PNG), emblem, favicon (ICO/SVG/PNG). Artwork unchanged; emblem SVGs only had unused glyph data removed.
 - Shared components `<x-brand.logo>` and `<x-brand.head>` used on sign-in pages and the Super Admin dashboard. Temporary text logo removed.
-- Loading animation: the logo tile breathes softly while a form is sending (artwork itself never animated; off when reduced motion is on).
+- Logo is transparent with no box (owner request): shown directly on a black sign-in band and a black admin sidebar. Checked on desktop, phone width and Arabic.
+- Loading animation: the logo breathes softly while a form is sending (only its wrapper; off when reduced motion is on).
+- Favicon keeps the supplied dark square: a white transparent icon would be invisible in light browser tabs.
+- **Renewal-only page:** owner of a business suspended because its base plan ended can sign in to `/renewal` only and send a renewal request; Super Admin approves it in Activation requests → business reactivated. Staff and manual suspensions stay blocked.
 - Marketing website and owner dashboard will use the same component when built (Phase 3/6).
 
 ## Verified
-- **127 automated tests, all passing** (see TESTING.md).
+- **136 automated tests, all passing** (see TESTING.md).
 - Every admin route checked: guest → login, owner/staff → 403, Super Admin without 2FA → security page.
 - Browser smoke test on the real dev server: sign in + 2FA, overview, create business (reserved address error shown, then success), confirm dialog, Arabic RTL with Arabic bundle names. No server errors.
 - `npm run build` succeeds.

@@ -24,6 +24,10 @@ class LoginResponse implements LoginResponseContract, TwoFactorLoginResponse
 
     public static function homeFor($user): string
     {
-        return $user->isSuperAdmin() ? route('admin.home') : route('dashboard.home');
+        if ($user->isSuperAdmin()) {
+            return route('admin.home');
+        }
+
+        return $user->isRenewalOnly() ? route('renewal.show') : route('dashboard.home');
     }
 }

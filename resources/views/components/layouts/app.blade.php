@@ -11,11 +11,15 @@
         :root { --ink:#000; --paper:#fff; --muted:#5c5c5c; --line:#d9d9d9; --accent:#d6001c; }
         * { box-sizing: border-box; }
         body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; color:var(--ink); background:var(--paper); }
-        main { max-width: 26rem; margin: 0 auto; padding: 3rem 1rem; }
+        main { max-width: 26rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
         main.wide { max-width: 48rem; }
-        /* Official logo tile: white artwork on its original background colour (#231f20). */
-        .brand-mark { display:inline-flex; background:#231f20; padding:.85rem 1rem; }
-        .brand-mark img { display:block; width:4.25rem; height:auto; }
+        /* Official logo: transparent white artwork, shown directly on the black brand band (no box of its own). */
+        .brand-band { background:var(--ink); color:var(--paper); }
+        .brand-band-inner { max-width:26rem; margin:0 auto; padding:1.5rem 1rem; display:flex; justify-content:space-between; align-items:center; }
+        .wide-band .brand-band-inner { max-width:48rem; }
+        .brand-band button.link { color:var(--paper); }
+        .brand-mark { display:inline-flex; }
+        .brand-mark img { display:block; width:4.5rem; height:auto; }
         @keyframes brand-breathe { 0%,100% { opacity:1; } 50% { opacity:.55; } }
         html[data-busy] .brand-mark { animation: brand-breathe 1.6s cubic-bezier(.4,0,.2,1) infinite; }
         @media (prefers-reduced-motion: reduce) { html[data-busy] .brand-mark { animation:none; } }
@@ -32,19 +36,20 @@
         .status { border-inline-start: 2px solid var(--ink); padding: .5rem .75rem; margin-bottom: 1.5rem; }
         .hint { color: var(--muted); font-size: .8rem; }
         .row { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-top:1.5rem; }
-        header { display:flex; justify-content:space-between; align-items:flex-start; }
         code { font-size: .9rem; }
     </style>
 </head>
 <body>
-<main class="{{ $wide ?? false ? 'wide' : '' }}">
-    <header>
-        <x-brand.logo class="brand-mark" />
+<header class="brand-band {{ $wide ?? false ? 'wide-band' : '' }}">
+    <div class="brand-band-inner">
+        <x-brand.logo />
         <form method="POST" action="{{ route('locale', app()->getLocale() === 'ar' ? 'en' : 'ar') }}">
             @csrf
             <button type="submit" class="link" style="margin:0">{{ __('astrea.language') }}</button>
         </form>
-    </header>
+    </div>
+</header>
+<main class="{{ $wide ?? false ? 'wide' : '' }}">
 
     <h1>{{ $title ?? '' }}</h1>
     <p class="purpose">{{ $purpose ?? '' }}</p>

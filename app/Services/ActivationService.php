@@ -28,17 +28,18 @@ class ActivationService
     }
 
     /** Called by the owner dashboard (Phase 3). */
-    public function request(Business $business, Bundle $bundle, User $owner, ?string $message): ActivationRequest
+    /** $bundle null = request to renew the base plan (from the renewal-only page). */
+    public function request(Business $business, ?Bundle $bundle, User $owner, ?string $message): ActivationRequest
     {
         return $this->tenant->forBusiness($business->id, function () use ($business, $bundle, $owner, $message) {
-            if (ActivationRequest::where('bundle_id', $bundle->id)->where('status', 'pending')->exists()) {
+            if (ActivationRequest::where('bundle_id', $bundle?->id)->where('status', 'pending')->exists()) {
                 throw ValidationException::withMessages(['bundle_id' => __('admin.request_already_pending')]);
             }
 
-            $request = new ActivationRequest(['bundle_id' => $bundle->id, 'message' => $message]);
+            $request = new ActivationRequest(['bundle_id' => $bundle?->id, 'message' => $message]);
             $request->forceFill(['requested_by' => $owner->id, 'status' => 'pending'])->save();
 
-            $this->audit->log('activation.requested', $request, after: ['bundle' => $bundle->key], actor: $owner, businessId: $business->id);
+            $this->audit->log('activation.requested', $request, after: ['bundle' => $bundle?->key ?? 'base_plan'], actor: $owner, businessId: $business->id);
             Notification::send(User::where('role', Role::SuperAdmin->value)->where('status', 'active')->get(), new ActivationRequested($request));
 
             return $request;
@@ -54,7 +55,7 @@ class ActivationService
             }
 
             $business = Business::findOrFail($request->business_id);
-            $bundle = Bundle::findOrFail($request->bundle_id);
+            $bundle = $request->bundle_id ? Bundle::findOrFail($request->bundle_id) : null;
 
             $sub = $this->subscriptions->create($business, $bundle, $subscriptionData, $actor, $request->id);
 

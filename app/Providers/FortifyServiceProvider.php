@@ -42,7 +42,7 @@ class FortifyServiceProvider extends ServiceProvider
             }
 
             // Status is revealed only after a correct password.
-            if (! $user->canAccess()) {
+            if (! $user->canAccess() && ! $user->isRenewalOnly()) {
                 app(AuditLogger::class)->log('auth.login_blocked_suspended', $user, actor: $user);
 
                 throw ValidationException::withMessages(['email' => __('auth.suspended')]);

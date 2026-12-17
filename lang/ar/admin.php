@@ -328,6 +328,7 @@ return [
     'mark_all_read' => 'تعليم الكل كمقروء',
     'all_read' => 'تم تعليم كل الإشعارات كمقروءة.',
     'n_activation' => 'طلب :business فتح :bundle.',
+    'n_renewal' => 'طلب :business تجديد الخطة الأساسية (النشاط موقوف).',
     'n_stage' => [
         'warn_7d' => ':bundle لدى :business ينتهي خلال 7 أيام.',
         'warn_3d' => ':bundle لدى :business ينتهي خلال 3 أيام.',

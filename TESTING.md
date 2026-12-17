@@ -5,7 +5,7 @@
 - Every test uses `RefreshDatabase`.
 
 ## Last run — 2026-12-17
-**127 tests, all passed.**
+**136 tests, all passed.**
 
 | File | Covers |
 |---|---|
@@ -24,6 +24,7 @@
 | Admin/InvoiceTest | server-computed totals (client total ignored), at least one item, draft editable / issued frozen, sequential numbers, manual payment only when issued + validation, void needs reason, foreign subscription refused, overdue filter + overview |
 | Admin/NotificationsActivitySearchTest | activation notification + mark read, mark all read, cannot read another user's notification, activity filters + bad date, audit log immutable, search businesses/people/invoices, short query hint, wildcard escaped |
 | BrandingTest | official brand files served, SVGs contain no scripts/external links, sign-in and admin pages use the official logo + favicon, no placeholder left |
+| RenewalOnlyAccessTest | plan-suspended owner signs in to renewal page only, every other page redirected (JSON 403), sign out works, renewal request once + Super Admin notified, approval reactivates business and dashboard, staff / manual suspension / suspended account stay blocked, active owner sent away, Arabic RTL |
 | Tenancy/TenantIsolationTest | scoped reads, fail-closed without tenant, platform mode, auto business_id, cannot write for other business, cannot write without tenant, cannot move row, bulk update scoped, HTTP 404 for other business (owner + staff), policy denies cross-business, staff needs billing permission, child rows (invoice items) isolated via parent |
 
 ## Honest limits

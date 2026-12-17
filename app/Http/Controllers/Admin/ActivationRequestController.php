@@ -40,7 +40,7 @@ class ActivationRequestController extends Controller
         return view('admin.requests.show', [
             'req' => $activationRequest,
             'business' => Business::withTrashed()->findOrFail($activationRequest->business_id),
-            'bundle' => Bundle::findOrFail($activationRequest->bundle_id),
+            'bundle' => $activationRequest->bundle_id ? Bundle::findOrFail($activationRequest->bundle_id) : null,
             'prices' => Price::where('bundle_id', $activationRequest->bundle_id)->whereNull('active_to')->get(),
             'requester' => $activationRequest->requested_by ? User::withTrashed()->find($activationRequest->requested_by) : null,
             'decider' => $activationRequest->decided_by ? User::withTrashed()->find($activationRequest->decided_by) : null,

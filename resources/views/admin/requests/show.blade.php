@@ -1,9 +1,9 @@
-<x-layouts.admin :title="__('admin.request_title', ['bundle' => $bundle->label, 'business' => $business->label])" :purpose="__('admin.request_purpose')">
+<x-layouts.admin :title="__('admin.request_title', ['bundle' => $bundle?->label ?? __('admin.base_plan'), 'business' => $business->label])" :purpose="__('admin.request_purpose')">
     <div class="grid lg:grid-cols-[1fr_22rem] gap-12">
         <section>
             <x-admin.dl :items="[
                 __('admin.business') => $business->label,
-                __('admin.bundle') => $bundle->label,
+                __('admin.bundle') => $bundle?->label ?? __('admin.base_plan'),
                 __('admin.status_label') => __('admin.status.'.$req->status),
                 __('admin.requested') => fmt_date($req->created_at, true),
                 __('admin.requested_by') => $requester?->name ?? '—',
@@ -17,7 +17,7 @@
 
         @if ($req->status === 'pending')
             <div class="space-y-10">
-                <form method="POST" action="{{ route('admin.requests.approve', $req) }}" class="border-t border-ink pt-4" data-confirm="{{ __('admin.confirm_approve', ['bundle' => $bundle->label, 'business' => $business->label]) }}" novalidate>
+                <form method="POST" action="{{ route('admin.requests.approve', $req) }}" class="border-t border-ink pt-4" data-confirm="{{ __('admin.confirm_approve', ['bundle' => $bundle?->label ?? __('admin.base_plan'), 'business' => $business->label]) }}" novalidate>
                     @csrf
                     <h2 class="section-label">{{ __('admin.approve_and_unlock') }}</h2>
                     <p class="hint mb-2">{{ __('admin.approve_explainer') }}</p>

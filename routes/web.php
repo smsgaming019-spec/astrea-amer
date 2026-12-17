@@ -86,6 +86,12 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/activity', [Admin\ActivityController::class, 'index'])->name('activity.index');
     });
 
+    // Renewal-only page for an owner whose business was suspended because the base plan ended.
+    Route::middleware(['role:owner'])->prefix('renewal')->name('renewal.')->group(function () {
+        Route::get('/', [App\Http\Controllers\RenewalController::class, 'show'])->name('show');
+        Route::post('/', [App\Http\Controllers\RenewalController::class, 'store'])->middleware('throttle:public')->name('request');
+    });
+
     Route::middleware(['role:owner,staff'])->prefix('dashboard')->name('dashboard.')->group(function () {
         Route::get('/', DashboardHome::class)->name('home');
     });

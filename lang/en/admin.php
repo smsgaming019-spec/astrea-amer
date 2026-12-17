@@ -339,6 +339,7 @@ return [
     'mark_all_read' => 'Mark all read',
     'all_read' => 'All notifications marked read.',
     'n_activation' => ':business asked to unlock :bundle.',
+    'n_renewal' => ':business asked to renew its base plan (business is suspended).',
     'n_stage' => [
         'warn_7d' => ':bundle of :business ends in 7 days.',
         'warn_3d' => ':bundle of :business ends in 3 days.',

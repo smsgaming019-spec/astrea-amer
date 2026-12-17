@@ -26,7 +26,7 @@
 </head>
 <body class="min-h-screen">
 <div class="lg:grid lg:grid-cols-[13.5rem_1fr] min-h-screen">
-    <aside class="border-b lg:border-b-0 lg:border-e border-ink px-5 py-5 lg:py-7 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+    <aside class="bg-ink text-paper px-5 py-5 lg:py-7 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
         <a href="{{ route('admin.home') }}" class="no-underline inline-block" aria-label="ASTREA — {{ __('admin.nav_overview') }}">
             <x-brand.logo />
         </a>
@@ -35,7 +35,7 @@
                 @foreach ($nav as [$route, $label, $count])
                     @php $active = request()->routeIs(str_replace('.index', '', $route).'*') && ($route !== 'admin.home' || request()->routeIs('admin.home')); @endphp
                     <li>
-                        <a href="{{ route($route) }}" @class(['flex justify-between items-baseline py-1.5 no-underline text-[13px]', 'font-semibold' => $active, 'text-mute hover:text-ink' => ! $active]) @if($active) aria-current="page" @endif>
+                        <a href="{{ route($route) }}" @class(['flex justify-between items-baseline py-1.5 no-underline text-[13px]', 'font-semibold text-paper' => $active, 'text-paper/60 hover:text-paper' => ! $active]) @if($active) aria-current="page" @endif>
                             <span @class(['border-s-2 ps-2', 'border-signal' => $active, 'border-transparent' => ! $active])>{{ __('admin.'.$label) }}</span>
                             @if ($count)<span class="text-[11px] text-signal tabular-nums">{{ $count }}</span>@endif
                         </a>
@@ -44,10 +44,10 @@
             </ul>
         </nav>
         <details class="lg:hidden mt-4">
-            <summary class="text-[13px] cursor-pointer">{{ __('admin.menu') }}</summary>
+            <summary class="text-[13px] cursor-pointer text-paper">{{ __('admin.menu') }}</summary>
             <ul class="mt-2 space-y-1">
                 @foreach ($nav as [$route, $label, $count])
-                    <li><a href="{{ route($route) }}" class="text-[13px]">{{ __('admin.'.$label) }} @if($count)({{ $count }})@endif</a></li>
+                    <li><a href="{{ route($route) }}" class="text-[13px] text-paper decoration-paper/40">{{ __('admin.'.$label) }} @if($count)({{ $count }})@endif</a></li>
                 @endforeach
             </ul>
         </details>

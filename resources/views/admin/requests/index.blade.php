@@ -14,7 +14,7 @@
             @foreach ($requests as $r)
                 <tr>
                     <td><a href="{{ route('admin.requests.show', $r) }}" class="font-medium">{{ $businessNames[$r->business_id] ?? '—' }}</a></td>
-                    <td>{{ $bundleNames[$r->bundle_id] ?? '—' }}</td>
+                    <td>{{ $r->bundle_id ? ($bundleNames[$r->bundle_id] ?? '—') : __('admin.base_plan') }}</td>
                     <td><x-admin.status :value="$r->status" /></td>
                     <td class="text-mute">{{ fmt_date($r->created_at, true) }}</td>
                     <td class="text-mute">{{ fmt_date($r->decided_at, true) }}</td>

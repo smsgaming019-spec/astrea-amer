@@ -72,6 +72,25 @@ class User extends Authenticatable
     /**
      * Whether this account may use the system right now (account and its business active).
      */
+    /**
+     * Owner decision 2026-12-17: the owner of a business suspended only because its base plan ended
+     * may sign in, but sees nothing except the renewal page. Staff, manual suspensions and
+     * suspended accounts stay fully blocked.
+     */
+    public function isRenewalOnly(): bool
+    {
+        if ($this->status !== AccountStatus::Active || $this->role !== Role::Owner) {
+            return false;
+        }
+
+        $business = $this->business()->first();
+
+        return $business !== null
+            && ! $business->trashed()
+            && $business->status === BusinessStatus::Suspended
+            && $business->suspension_cause === 'base_plan_expired';
+    }
+
     public function canAccess(): bool
     {
         if ($this->status !== AccountStatus::Active) {

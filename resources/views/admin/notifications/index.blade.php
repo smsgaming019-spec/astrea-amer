@@ -20,7 +20,7 @@
                     $business = $businessNames[$d['business_id'] ?? 0] ?? '—';
                     $bundle = isset($d['bundle_id']) ? ($bundleNames[$d['bundle_id']] ?? '—') : __('admin.base_plan');
                     [$text, $href] = match ($d['kind'] ?? '') {
-                        'activation_requested' => [__('admin.n_activation', ['business' => $business, 'bundle' => $bundle]), route('admin.requests.show', $d['activation_request_id'])],
+                        'activation_requested' => [isset($d['bundle_id']) ? __('admin.n_activation', ['business' => $business, 'bundle' => $bundle]) : __('admin.n_renewal', ['business' => $business]), route('admin.requests.show', $d['activation_request_id'])],
                         'subscription_stage' => [__('admin.n_stage.'.$d['stage'], ['business' => $business, 'bundle' => $bundle]), route('admin.subscriptions.show', $d['subscription_id'])],
                         default => [__('admin.n_unknown'), null],
                     };
