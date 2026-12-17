@@ -256,7 +256,7 @@ return [
     'expires' => 'Ends',
     'expires_hint' => 'Leave empty for no end date.',
     'grace_days' => 'Grace period (days)',
-    'grace_hint' => 'Days the bundle keeps working after the end date, before it locks. 0 = locks at once.',
+    'grace_hint' => 'Days the bundle keeps working after the end date, before it locks. Default 3. 0 = locks at once.',
     'grace_ends' => 'Grace ends',
     'grace_until' => 'grace until :date',
     'timezone_note' => 'Dates are in the business’s timezone (:tz).',

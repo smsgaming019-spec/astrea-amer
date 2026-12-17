@@ -28,7 +28,7 @@ class SubscriptionRequest extends FormRequest
             'period' => ['required', Rule::in(['monthly', 'yearly', 'one_time'])],
             'starts_at' => ['required', 'date'],
             'expires_at' => ['nullable', 'date', 'after:starts_at'],
-            'grace_days' => ['required', 'integer', 'min:0', 'max:60'],
+            'grace_days' => ['nullable', 'integer', 'min:0', 'max:60'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'decision_note' => ['nullable', 'string', 'max:255'],
         ];
@@ -48,7 +48,7 @@ class SubscriptionRequest extends FormRequest
             'period' => $v['period'],
             'starts_at' => CarbonImmutable::parse($v['starts_at'], $tz)->startOfDay()->utc(),
             'expires_at' => isset($v['expires_at']) ? CarbonImmutable::parse($v['expires_at'], $tz)->endOfDay()->utc() : null,
-            'grace_days' => (int) $v['grace_days'],
+            'grace_days' => (int) ($v['grace_days'] ?? config('astrea.default_grace_days')),
             'notes' => $v['notes'] ?? null,
         ];
     }

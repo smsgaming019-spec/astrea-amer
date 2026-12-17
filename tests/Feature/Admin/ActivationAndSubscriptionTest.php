@@ -265,6 +265,19 @@ class ActivationAndSubscriptionTest extends TestCase
         $this->actingAs($this->owner)->get('/_test/loyalty')->assertOk();
     }
 
+    public function test_grace_days_default_to_three_and_can_be_changed(): void
+    {
+        $this->get('/admin/subscriptions/create?business='.$this->business->id)->assertOk()->assertSee('name="grace_days" value="3"', false);
+
+        $this->post('/admin/subscriptions', $this->subData(['business_id' => $this->business->id, 'bundle_id' => $this->loyalty->id, 'grace_days' => '']))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(3, $this->platform(fn () => Subscription::first())->grace_days);
+
+        $this->post('/admin/subscriptions', $this->subData(['business_id' => $this->business->id, 'bundle_id' => Bundle::where('key', 'marketing')->first()->id, 'grace_days' => '0']))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(0, $this->platform(fn () => Subscription::latest('id')->first())->grace_days);
+    }
+
     public function test_base_plan_subscription_unlocks_no_bundle(): void
     {
         $this->post('/admin/subscriptions', $this->subData(['business_id' => $this->business->id, 'bundle_id' => '']))->assertSessionHasNoErrors();

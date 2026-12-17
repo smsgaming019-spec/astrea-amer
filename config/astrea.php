@@ -10,6 +10,10 @@ return [
         'default' => (int) env('ASTREA_SETUP_TTL', 4320),
     ],
 
+    // Default grace period (days) after a subscription ends, before its bundle locks.
+    // Owner decision 2026-12-17: 3 days. Can still be changed per subscription.
+    'default_grace_days' => 3,
+
     // Paths a business slug may never use.
     'reserved_slugs' => [
         'admin', 'dashboard', 'login', 'logout', 'register', 'forgot-password', 'reset-password',

@@ -15,6 +15,6 @@
     <x-admin.field name="starts_at" :label="__('admin.starts')" type="date" required :value="now($tz)->toDateString()" />
     <x-admin.field name="expires_at" :label="__('admin.expires')" type="date" :hint="__('admin.expires_hint')" />
 </div>
-<x-admin.field name="grace_days" :label="__('admin.grace_days')" type="number" min="0" max="60" required :hint="__('admin.grace_hint')" />
+<x-admin.field name="grace_days" :label="__('admin.grace_days')" type="number" min="0" max="60" :value="config('astrea.default_grace_days')" :hint="__('admin.grace_hint')" />
 <x-admin.field name="notes" :label="__('admin.notes')" type="textarea" />
 <p class="hint mt-3">{{ __('admin.timezone_note', ['tz' => $tz]) }}</p>
