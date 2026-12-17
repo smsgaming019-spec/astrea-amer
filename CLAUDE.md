@@ -55,7 +55,7 @@ Read this file, PROGRESS.md and REQUIREMENTS.md before any work. REQUIREMENTS.md
 - Mobile first for everything customers see.
 
 ## 6. Branding and physical products
-- Official logo: white capital A of two sharp strokes like a peak, crossed by one thin curved blade-like stroke; "ASTREA" in wide-spaced geometric capitals beneath. Never redraw, distort, recolour or invent a replacement. Until the real SVG/PNG is supplied, use a clearly marked temporary TEXT placeholder and tell the owner. (Status: logo files NOT yet supplied.)
+- Official logo: white capital A of two sharp strokes like a peak, crossed by one thin curved blade-like stroke; "ASTREA" in wide-spaced geometric capitals beneath. Never redraw, distort, recolour or invent a replacement. (Status: official files supplied 2026-12-17 → `public/brand/` + `public/favicon.*`. Always use `<x-brand.logo />` / `<x-brand.head />`. The artwork is white: show it on its original background #231f20, never recolour it. Animate only the outer tile. Business/customer logos are never replaced by it.)
 - ASTREA NFC card: matte black plastic, credit-card size, slightly raised printing. Top-left white A logo + ASTREA. Below: red NFC-wave icon, "TAP ME", smaller "NFC". Thin vertical white line in the middle with "OR". Right: white square QR code with "SCAN ME". Exists in black and white versions.
 - Card back can carry the customer's logo (e.g. Shine and Go: matte black, cartoon mascot + logo, "CAR WASH, POLISH, DETAILING"). Customer logos on cards are never removed.
 - Stand: white matte acrylic L-shape, flat base, slightly reclined vertical panel, rounded corners. White only. The white card sits on it.

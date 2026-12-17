@@ -1,8 +1,6 @@
 <?php
 
 return [
-    'brand_placeholder' => 'ASTREA',
-    'brand_placeholder_note' => 'Temporary text logo — official logo file not supplied yet.',
     'language' => 'العربية',
     'sign_in' => 'Sign in',
     'sign_in_purpose' => 'Sign in to manage your ASTREA account.',

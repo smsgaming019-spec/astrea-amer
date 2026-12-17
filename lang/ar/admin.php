@@ -13,7 +13,6 @@ return [
     'nav_prices' => 'الأسعار',
     'nav_notifications' => 'الإشعارات',
     'nav_activity' => 'سجل النشاط',
-    'placeholder_logo' => 'شعار نصي مؤقت',
     'search' => 'بحث',
     'search_placeholder' => 'ابحث عن نشاط أو حساب أو فاتورة…',
     'please_confirm' => 'يرجى التأكيد',

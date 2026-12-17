@@ -21,15 +21,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>{{ $title }} — ASTREA</title>
+    <x-brand.head />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen">
 <div class="lg:grid lg:grid-cols-[13.5rem_1fr] min-h-screen">
     <aside class="border-b lg:border-b-0 lg:border-e border-ink px-5 py-5 lg:py-7 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
-        <a href="{{ route('admin.home') }}" class="no-underline block">
-            {{-- Temporary text logo. Official logo files not supplied yet. --}}
-            <span class="block tracking-[0.5em] font-semibold text-[13px]">ASTREA</span>
-            <span class="block text-[10px] text-mute mt-1" title="{{ __('astrea.brand_placeholder_note') }}">{{ __('admin.placeholder_logo') }}</span>
+        <a href="{{ route('admin.home') }}" class="no-underline inline-block" aria-label="ASTREA — {{ __('admin.nav_overview') }}">
+            <x-brand.logo />
         </a>
         <nav class="mt-8 hidden lg:block" aria-label="{{ __('admin.nav_label') }}">
             <ul class="space-y-0.5">

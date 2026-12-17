@@ -1,8 +1,6 @@
 <?php
 
 return [
-    'brand_placeholder' => 'ASTREA',
-    'brand_placeholder_note' => 'شعار نصي مؤقت — لم يتم تزويدنا بملف الشعار الرسمي بعد.',
     'language' => 'English',
     'sign_in' => 'تسجيل الدخول',
     'sign_in_purpose' => 'سجّل الدخول لإدارة حسابك في ASTREA.',

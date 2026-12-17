@@ -6,6 +6,8 @@
 const dialog = document.getElementById('confirm-dialog');
 
 function setLoading(form) {
+    // The official logo tile breathes softly while the request is on its way (see .brand-mark in CSS).
+    document.documentElement.dataset.busy = '1';
     form.querySelectorAll('button[type=submit]').forEach((b) => {
         b.disabled = true;
         b.dataset.label = b.textContent;
@@ -40,6 +42,7 @@ document.addEventListener('submit', (event) => {
 // Restore buttons when navigating back to a cached page.
 window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
+    delete document.documentElement.dataset.busy;
     document.querySelectorAll('button[data-label]').forEach((b) => {
         b.disabled = false;
         b.textContent = b.dataset.label;

@@ -5,7 +5,7 @@
 - Every test uses `RefreshDatabase`.
 
 ## Last run — 2026-12-17
-**124 tests, all passed.**
+**127 tests, all passed.**
 
 | File | Covers |
 |---|---|
@@ -23,6 +23,7 @@
 | Admin/ActivationAndSubscriptionTest | optional features locked by default, request notifies admin + duplicate refused, approve unlocks, end date = end of day in business timezone, double decision refused, reject needs reason, price of other bundle refused, price fills amount, validation, one open subscription per bundle, future start, 7-day/3-day warnings once each, grace then lock (data kept), zero grace, sweep command, renew, cancel, feature middleware 403 → 200, grace days default 3 and editable, base plan unlocks nothing, ended base plan suspends business after grace + renewal/new base plan reactivates, manual suspension never lifted automatically, bundle expiry never suspends, filters, tenant scope still fails closed |
 | Admin/InvoiceTest | server-computed totals (client total ignored), at least one item, draft editable / issued frozen, sequential numbers, manual payment only when issued + validation, void needs reason, foreign subscription refused, overdue filter + overview |
 | Admin/NotificationsActivitySearchTest | activation notification + mark read, mark all read, cannot read another user's notification, activity filters + bad date, audit log immutable, search businesses/people/invoices, short query hint, wildcard escaped |
+| BrandingTest | official brand files served, SVGs contain no scripts/external links, sign-in and admin pages use the official logo + favicon, no placeholder left |
 | Tenancy/TenantIsolationTest | scoped reads, fail-closed without tenant, platform mode, auto business_id, cannot write for other business, cannot write without tenant, cannot move row, bulk update scoped, HTTP 404 for other business (owner + staff), policy denies cross-business, staff needs billing permission, child rows (invoice items) isolated via parent |
 
 ## Honest limits

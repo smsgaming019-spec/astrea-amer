@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>{{ $title ?? 'ASTREA' }} — ASTREA</title>
+    <x-brand.head />
     {{-- Phase 1: functional screens only. Real design system comes in later phases. --}}
     <style>
         :root { --ink:#000; --paper:#fff; --muted:#5c5c5c; --line:#d9d9d9; --accent:#d6001c; }
@@ -12,8 +13,12 @@
         body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; color:var(--ink); background:var(--paper); }
         main { max-width: 26rem; margin: 0 auto; padding: 3rem 1rem; }
         main.wide { max-width: 48rem; }
-        .brand { letter-spacing: .5em; font-weight: 600; font-size: .9rem; }
-        .brand small { display:block; letter-spacing: normal; font-weight: 400; color: var(--muted); font-size: .7rem; margin-top: .25rem; }
+        /* Official logo tile: white artwork on its original background colour (#231f20). */
+        .brand-mark { display:inline-flex; background:#231f20; padding:.85rem 1rem; }
+        .brand-mark img { display:block; width:4.25rem; height:auto; }
+        @keyframes brand-breathe { 0%,100% { opacity:1; } 50% { opacity:.55; } }
+        html[data-busy] .brand-mark { animation: brand-breathe 1.6s cubic-bezier(.4,0,.2,1) infinite; }
+        @media (prefers-reduced-motion: reduce) { html[data-busy] .brand-mark { animation:none; } }
         h1 { font-size: 1.75rem; margin: 2.5rem 0 .25rem; }
         .purpose { color: var(--muted); margin: 0 0 2rem; }
         label { display:block; font-size:.85rem; margin: 1rem 0 .35rem; }
@@ -34,7 +39,7 @@
 <body>
 <main class="{{ $wide ?? false ? 'wide' : '' }}">
     <header>
-        <div class="brand" aria-label="ASTREA">{{ __('astrea.brand_placeholder') }}<small>{{ __('astrea.brand_placeholder_note') }}</small></div>
+        <x-brand.logo class="brand-mark" />
         <form method="POST" action="{{ route('locale', app()->getLocale() === 'ar' ? 'en' : 'ar') }}">
             @csrf
             <button type="submit" class="link" style="margin:0">{{ __('astrea.language') }}</button>
@@ -56,8 +61,10 @@
         var b = e.target.querySelector('button[type=submit]');
         if (b) { b.disabled = true; b.dataset.label = b.textContent; b.textContent = @json(__('astrea.loading')); }
         var msg = e.target.dataset.confirm;
-        if (msg && !window.confirm(msg)) { e.preventDefault(); if (b) { b.disabled = false; b.textContent = b.dataset.label; } }
+        if (msg && !window.confirm(msg)) { e.preventDefault(); if (b) { b.disabled = false; b.textContent = b.dataset.label; } return; }
+        document.documentElement.dataset.busy = '1'; // the logo tile breathes while sending
     }, true);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { delete document.documentElement.dataset.busy; } });
 </script>
 </body>
 </html>

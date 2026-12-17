@@ -26,8 +26,14 @@ All under `/admin`, Super Admin only, 2FA required, rate-limited (300/min). Ever
 - Server-side feature gate middleware `feature:<key>` ready for Phase 3/5 routes.
 - Design: Swiss grid, black/white + one red accent, self-hosted fonts (Inter, IBM Plex Sans Arabic), one motion idea (`.rise`), reduced-motion respected.
 
+## Done — Branding (2026-12-17)
+- Official ASTREA artwork from the owner's brand ZIP: logo (SVG + transparent PNG), emblem, favicon (ICO/SVG/PNG). Artwork unchanged; emblem SVGs only had unused glyph data removed.
+- Shared components `<x-brand.logo>` and `<x-brand.head>` used on sign-in pages and the Super Admin dashboard. Temporary text logo removed.
+- Loading animation: the logo tile breathes softly while a form is sending (artwork itself never animated; off when reduced motion is on).
+- Marketing website and owner dashboard will use the same component when built (Phase 3/6).
+
 ## Verified
-- **124 automated tests, all passing** (see TESTING.md).
+- **127 automated tests, all passing** (see TESTING.md).
 - Every admin route checked: guest → login, owner/staff → 403, Super Admin without 2FA → security page.
 - Browser smoke test on the real dev server: sign in + 2FA, overview, create business (reserved address error shown, then success), confirm dialog, Arabic RTL with Arabic bundle names. No server errors.
 - `npm run build` succeeds.
@@ -39,7 +45,7 @@ All under `/admin`, Super Admin only, 2FA required, rate-limited (300/min). Ever
 - Activity log shows action codes (e.g. `business.status_changed`), not translated sentences.
 
 ## Blocked
-- Official logo files not supplied (text placeholder clearly marked on every screen).
+- Nothing.
 
 ## Notes
 - Start MySQL from the XAMPP Control Panel before working.

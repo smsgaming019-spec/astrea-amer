@@ -96,3 +96,16 @@
 dialog.confirm { @apply m-auto border border-ink p-0 max-w-[26rem] w-[calc(100%-2rem)]; }
 dialog.confirm::backdrop { background: rgb(10 10 10 / 0.35); }
 dialog.confirm[open] { animation: rise 0.3s var(--ease-soft) both; }
+
+/* Official logo tile. The white artwork sits on its original background colour; sizes keep the artwork's ratio. */
+.brand-mark { display: inline-flex; align-items: center; justify-content: center; background: #231f20; }
+.brand-mark img { display: block; height: auto; }
+.brand-mark--full { padding: 0.85rem 1rem; }
+.brand-mark--full img { width: 4.25rem; }
+.brand-mark--symbol { padding: 0.4rem; }
+.brand-mark--symbol img { width: 1.25rem; }
+
+/* Loading: while a form is being sent, only the outer logo tile breathes softly. */
+@keyframes brand-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+html[data-busy] .brand-mark { animation: brand-breathe 1.6s var(--ease-soft) infinite; }
+@media (prefers-reduced-motion: reduce) { html[data-busy] .brand-mark { animation: none; } }

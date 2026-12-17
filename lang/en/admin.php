@@ -14,7 +14,6 @@ return [
     'nav_prices' => 'Prices',
     'nav_notifications' => 'Notifications',
     'nav_activity' => 'Activity log',
-    'placeholder_logo' => 'Temporary text logo',
     'search' => 'Search',
     'search_placeholder' => 'Search businesses, accounts, invoices…',
     'please_confirm' => 'Please confirm',
