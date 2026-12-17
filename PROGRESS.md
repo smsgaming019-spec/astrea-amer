@@ -3,7 +3,7 @@
 _Last updated: 2026-12-17_
 
 ## Current phase
-Phase 7 — final polish, full QA, deployment docs (in progress). **Phase 6 complete and verified**: the three bundles and their interactive demos.
+**Phase 7 complete and verified — all roadmap phases are done.** Waiting for the owner's review. Nothing is deployed (needs written approval and the decisions in DEPLOYMENT.md §0).
 
 ## Done — Phase 1 (approved)
 - Environment: PHP 8.3.37, Composer 2.11.4, Node 24.16 / npm 11.13, Git 2.55, MariaDB 10.4.32 (XAMPP). Laravel 13.48.0 + Laravel Fortify 1.45.
@@ -106,8 +106,18 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - **Isolation by construction** (replaces the earlier “demo business in the DB” plan): demos use fixed sample data rendered once and played in the browser. No request is sent, no row is read from or written to any business, nothing is stored; refreshing starts over. A test asserts no write and no business-table query on any demo page.
 - Owner dashboard → Bundles: each bundle now links to its live demo (was “coming soon”).
 
+## Done — Phase 7 (final polish, QA, deployment docs)
+- Website pages **NFC technology** (`/nfc-technology`: what happens in a tap, the chips, managed addresses, loyalty protections, honest limits, which phones work) and **Features** (`/features`: base plan + three bundles with demo links, trust, what ASTREA does not do). Footer and mobile menu list every page. All website pages of REQUIREMENTS.md now exist.
+- **Backups**: database (mysqldump → gzip) and uploaded files (zip), sha256 checksum, protected folder outside the web root. Nightly database, weekly files, retention 14 days (newest 3 always kept). Super Admin → Backups: history, run now, download (logged). Restore only from the server console (`php artisan astrea:backup:restore <n>`): checksum check, typed RESTORE, safety backup first.
+- **System health** (Super Admin): live checks of database, migrations, scheduler heartbeat, latest backup, background jobs, storage, disk space, debug mode, HTTPS, email sending; server facts.
+- **Audited dashboard preview**: Super Admin opens any business dashboard as its owner sees it, with a reason, for 30 minutes, read-only (only page views allowed; every request runs in a transaction that is always rolled back). Start and end are in the activity log. Refused for suspended businesses or owners.
+- **Performance**: bundle-permission check now one query instead of two (customer page 37 → 28 queries). Budget recorded in DEPLOYMENT.md §8.
+- **Bug fixed (older, found during QA)**: MariaDB silently made six timestamp columns update to “now” on every row change — including `subscriptions.starts_at`. Fixed by migration + regression test. Dev data checked: no subscription had been edited, nothing was damaged.
+- DEPLOYMENT.md rewritten as a full launch checklist (domain first — cards store fixed addresses — server, env, install, scheduler, updates, backups, email, security checklist, performance budget).
+
 ## Verified
-- **248 automated tests, all passing** (see TESTING.md).
+- **264 automated tests, all passing** (see TESTING.md), including a crawl that opens every screen as Super Admin, owner, staff and visitor in English and Arabic.
+- Phase 7 browser check: NFC technology and Features pages (EN desktop, AR); System health (real results: scheduler not running locally, disk 5% free, debug on, no HTTPS, mail to log — all expected locally except disk space); backup run from the web; dashboard preview of Smoke Test Café — gold bar, owner view, save attempt refused and nothing changed, End preview, start/end in the activity log. Fixed during the check: backups failed under the local dev server (Windows network variable missing for mysqldump); a misleading “check the highlighted fields” banner on backup/preview errors; owner's Sign out/account link hidden during preview; preview end time labelled UTC. Temporary test accounts locked again.
 - Demo browser check: loyalty played to the 7th visit → wheel → prize code; marketing event + campaign (Midnight theme on top, 4 offers, countdown ticking); Arabic engagement demo on a phone — survey (required rating enforced, average updated to 3.9 from 7 answers), draw entry, spin → wheel stopped on the winner; no sideways scroll; desktop layout; Demos index. Fixed during the check: an 8th stamp could be added after the 7th; inline JSON broke the page; index page missed its styles; sample entrant names were Latin in Arabic.
 - Bundle Three browser check (dev server): review link saved; phone-size page shows the feedback links and the separate draw card with prize under the Festive event theme; draw entry as a customer; three test entries → spin → wheel stops on the server's winner, name and tap-to-call number shown; Arabic survey on a phone → answer appears in the owner's results with average 4/5. Fixed during the check: hidden anti-bot field made Arabic pages scroll sideways (content off-screen); scale labels were under the wrong ends in Arabic; wheel showed first names only (ambiguous) and two dark slices touched with an odd count.
 - Bundle Two browser check (dev server): offers and an event created through the owner forms; public page at phone width with the Festive event theme, live ticking countdown, deals, offers slider auto-advancing; Arabic RTL page (slides line up exactly); theme picker; campaign created → activated (its Midnight theme on top, its offer first) → cancelled (page back to the event's look, campaign offer gone). Fixed during the check: an empty grey box for offers without a photo, serif on the small “Offers” label, deal values like “-20%” now direction-safe in Arabic.
@@ -120,7 +130,9 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - `npm run build` succeeds.
 
 ## Not done / pending
-- Phase 7: final polish, full QA, deployment docs.
+- Owner review of Phases 6–7. Launch decisions (DEPLOYMENT.md §0): final domain, sandbox subdomain, email sender, hosting.
+- This PC: disk C has only ~13 GB (5%) free — System health flags it.
+- XAMPP has OPcache off, so local pages take ~0.3 s longer; production must enable it.
 - Open owner question: how long to keep survey answers, draw entries and visit records.
 - Dev DB: “Smoke Test Café” also has a test Reviews & Engagement subscription (amount 0), a test Google review link, a test prize, three test draw entries (winner picked, not confirmed) and one test survey answer.
 - Dev DB: “Smoke Test Café” also has a test Marketing subscription (amount 0), two test offers, a Happy Hour test event (Festive theme) and a cancelled test campaign.

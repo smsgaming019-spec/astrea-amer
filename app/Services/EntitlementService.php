@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\DB;
 use App\Models\Bundle;
 use App\Models\Business;
 use App\Models\BusinessFeature;
@@ -44,20 +45,18 @@ class EntitlementService
     public function isEnabled(Business|int $business, string $featureKey): bool
     {
         $businessId = $business instanceof Business ? $business->id : $business;
-        $feature = Feature::where('key', $featureKey)->first();
 
-        if (! $feature) {
+        // One query: the feature and this business's row for it (no row = locked).
+        $row = DB::table('features')
+            ->leftJoin('business_features as bf', fn ($join) => $join->on('bf.feature_id', '=', 'features.id')->where('bf.business_id', '=', $businessId))
+            ->where('features.key', $featureKey)
+            ->first(['features.is_core', 'bf.status']);
+
+        if (! $row) {
             return false;
         }
 
-        if ($feature->is_core) {
-            return true;
-        }
-
-        return $this->tenant->asPlatform(fn () => BusinessFeature::where('business_id', $businessId)
-            ->where('feature_id', $feature->id)
-            ->whereIn('status', ['active', 'grace'])
-            ->exists());
+        return (bool) $row->is_core || in_array($row->status, ['active', 'grace'], true);
     }
 
     /** @param  'active'|'grace'  $status */

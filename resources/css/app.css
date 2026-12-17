@@ -179,3 +179,8 @@ html[data-busy] .brand-mark { animation: brand-breathe 1.6s var(--ease-soft) inf
 .winner { transition: opacity .6s ease, transform .6s ease; }
 [data-draw].is-waiting .winner { opacity: 0; transform: translateY(8px); }
 @media (prefers-reduced-motion: reduce) { .wheel-disc.is-spinning { transition: none; } .winner { transition: none; } }
+
+/* Super Admin read-only dashboard preview (Phase 7): a clear bar, and save buttons visibly inactive.
+   The server blocks every change anyway; this only makes the state obvious. */
+.preview-bar { background: var(--color-gold, #c39956); color: var(--color-ink, #231f20); }
+[data-admin-preview] main form[method="POST" i]:not([data-preview-allow]) :is(button, input[type="submit"]) { opacity: .45; pointer-events: none; }

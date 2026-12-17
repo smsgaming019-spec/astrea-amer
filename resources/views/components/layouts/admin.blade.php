@@ -13,6 +13,8 @@
         ['admin.themes.index', 'nav_themes', null],
         ['admin.notifications.index', 'nav_notifications', $navCounts['notifications'] ?? 0],
         ['admin.activity.index', 'nav_activity', null],
+        ['admin.system.health', 'nav_health', null],
+        ['admin.system.backups', 'nav_backups', null],
     ];
     $rtl = app()->getLocale() === 'ar';
 @endphp

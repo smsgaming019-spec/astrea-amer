@@ -46,4 +46,17 @@ return [
         ['key' => 'analytics.view', 'group' => 'analytics', 'en' => 'View analytics', 'ar' => 'عرض الإحصاءات'],
         ['key' => 'billing.view', 'group' => 'billing', 'en' => 'View subscriptions and invoices', 'ar' => 'عرض الاشتراكات والفواتير'],
     ],
+
+    // Backups (Phase 7). Stored outside the web root; copy them off the server regularly (see DEPLOYMENT.md).
+    'backups' => [
+        'path' => env('ASTREA_BACKUP_PATH') ?: storage_path('app/backups'),
+        'keep_days' => (int) env('ASTREA_BACKUP_KEEP_DAYS', 14),
+        'keep_min' => 3, // always keep at least this many successful backups of each type
+        'mysqldump' => env('ASTREA_MYSQLDUMP_PATH', 'mysqldump'),
+        'mysql' => env('ASTREA_MYSQL_PATH', 'mysql'),
+        // Folders included in a files backup (uploads), relative to files_root.
+        'files_root' => storage_path('app'),
+        'folders' => ['private', 'public'],
+        'stale_hours' => 26, // System health warns when the newest database backup is older than this
+    ],
 ];

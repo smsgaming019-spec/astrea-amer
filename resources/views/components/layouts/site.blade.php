@@ -3,6 +3,7 @@
     $ar = app()->getLocale() === 'ar';
     $other = $ar ? 'en' : 'ar';
     $nav = ['products' => 'site.products', 'how' => 'site.how', 'bundles' => 'site.bundles', 'demos' => 'site.demos', 'about' => 'site.about', 'faq' => 'site.faq', 'contact' => 'site.contact'];
+    $footer = ['products' => 'site.products', 'features' => 'site.features', 'nfc' => 'site.nfc', 'how' => 'site.how', 'bundles' => 'site.bundles', 'demos' => 'site.demos', 'about' => 'site.about', 'faq' => 'site.faq', 'contact' => 'site.contact'];
     $current = request()->route()?->getName();
     $switchUrl = url()->current().($other === 'ar' ? '?lang=ar' : '');
 @endphp
@@ -61,7 +62,7 @@
     </div>
     <div class="mobile-nav" id="mobile-nav" hidden data-mobile-nav>
         <ul>
-            @foreach ($nav as $key => $route)
+            @foreach ($footer as $key => $route)
                 <li><a href="{{ site_url($route) }}" @if($current === $route || ($route === 'site.demos' && $current === 'site.demo')) aria-current="page" @endif>{{ __('site.nav.'.$key) }}</a></li>
             @endforeach
             <li><a href="{{ $switchUrl }}" hreflang="{{ $other }}" lang="{{ $other }}">{{ __('site.language') }}</a></li>
@@ -80,7 +81,7 @@
             <p class="site-footer__line">{{ __('site.footer_line') }}</p>
         </div>
         <ul class="site-footer__nav">
-            @foreach ($nav as $key => $route)
+            @foreach ($footer as $key => $route)
                 <li><a href="{{ site_url($route) }}">{{ __('site.nav.'.$key) }}</a></li>
             @endforeach
             <li><a href="{{ route('login') }}">{{ __('site.sign_in') }}</a></li>

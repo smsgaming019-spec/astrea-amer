@@ -25,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
             SetLocale::class,
+            \App\Http\Middleware\AdminDashboardPreview::class,
             SetTenantContext::class,
             EnsureAccountIsActive::class,
             SecurityHeaders::class,
@@ -39,6 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Tenant context, account checks and role (platform mode) must run before route-model
         // binding, so bound records are resolved inside the correct tenant scope.
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: \App\Http\Middleware\AdminDashboardPreview::class);
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SetTenantContext::class);
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnsureAccountIsActive::class);
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnsureRole::class);

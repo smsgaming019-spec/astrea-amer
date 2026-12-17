@@ -138,6 +138,12 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/notifications/{id}/read', [Admin\NotificationController::class, 'read'])->name('notifications.read');
 
         Route::get('/activity', [Admin\ActivityController::class, 'index'])->name('activity.index');
+        Route::post('/businesses/{business}/dashboard-preview', [Admin\DashboardPreviewController::class, 'start'])->name('businesses.dashboard-preview');
+        Route::post('/dashboard-preview/end', [Admin\DashboardPreviewController::class, 'end'])->name('dashboard-preview.end');
+        Route::get('/system/health', [Admin\SystemController::class, 'health'])->name('system.health');
+        Route::get('/system/backups', [Admin\SystemController::class, 'backups'])->name('system.backups');
+        Route::post('/system/backups', [Admin\SystemController::class, 'runBackup'])->middleware('throttle:6,1')->name('system.backups.run');
+        Route::get('/system/backups/{backup}/download', [Admin\SystemController::class, 'download'])->middleware('throttle:10,1')->name('system.backups.download');
     });
 
     // Renewal-only page for an owner whose business was suspended because the base plan ended.

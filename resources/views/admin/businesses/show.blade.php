@@ -118,6 +118,11 @@
                     <x-admin.action :action="route('admin.businesses.archive', $business)" :label="__('admin.archive_business')" :confirm="__('admin.confirm_archive_business', ['name' => $business->label])" reason danger />
                 @endif
             </section>
+            <section class="border-t border-rule pt-4">
+                <h2 class="section-label mb-3">{{ __('admin.dashboard_preview') }}</h2>
+                <p class="text-[13px] text-mute mb-3">{{ __('admin.dashboard_preview_explainer') }}</p>
+                <x-admin.action :action="route('admin.businesses.dashboard-preview', $business)" :label="__('admin.dashboard_preview_open')" reason />
+            </section>
             <section class="border-t border-rule pt-4 text-[13px]">
                 <a href="{{ route('admin.businesses.page', $business) }}" class="block mb-2">{{ __('admin.manage_page') }}</a>
                 <a href="{{ route('admin.nfc.index', ['business' => $business->id]) }}" class="block mb-2">{{ __('nfc.business_cards_link') }}</a>

@@ -32,7 +32,7 @@ Bundle One → report → Bundle Two → report → Bundle Three → report. Eac
 - Bundle Three (Reviews & Engagement): DONE 2026-12-17.
 - Interactive demos of the three bundles (website `/demos`, linked from the owner Bundles screen): DONE 2026-12-17. Phase 6 complete.
 
-## Phase 7 — Final polish, full QA, deployment docs
+## Phase 7 — Final polish, full QA, deployment docs — DONE 2026-12-17 (waiting for owner review)
 Remaining website pages (Demos when bundles exist), performance budget review, full QA from Super Admin / owner / customer perspective, deployment docs. No deploy without approval.
 
 ## Later (ask first)

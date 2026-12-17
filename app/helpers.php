@@ -44,3 +44,18 @@ if (! function_exists('site_url')) {
         return route($name, $params);
     }
 }
+
+if (! function_exists('file_size')) {
+    /** Human file size without the intl extension (1 decimal, binary units). */
+    function file_size(int|float $bytes): string
+    {
+        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        $i = 0;
+        while ($bytes >= 1024 && $i < count($units) - 1) {
+            $bytes /= 1024;
+            $i++;
+        }
+
+        return ($i === 0 ? (int) $bytes : number_format($bytes, 1)).' '.$units[$i];
+    }
+}

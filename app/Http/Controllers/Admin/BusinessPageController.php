@@ -74,7 +74,7 @@ class BusinessPageController extends Controller
 
         $preview = AdminPreview::create([
             'admin_user_id' => $request->user()->id, 'business_id' => $business->id,
-            'reason' => $data['reason'], 'started_at' => now(),
+            'kind' => 'page', 'reason' => $data['reason'], 'started_at' => now(),
         ]);
         $this->audit->log('admin.preview_started', $business, after: ['preview_id' => $preview->id, 'reason' => $data['reason']], actor: $request->user(), businessId: $business->id);
 
@@ -83,7 +83,7 @@ class BusinessPageController extends Controller
 
     public function preview(Request $request, Business $business, AdminPreview $preview): Response
     {
-        abort_unless($preview->business_id === $business->id && $preview->admin_user_id === $request->user()->id, 403);
+        abort_unless($preview->business_id === $business->id && $preview->admin_user_id === $request->user()->id && $preview->kind === 'page', 403);
         abort_if($preview->ended_at !== null || $preview->started_at->lt(now()->subMinutes(30)), 403, __('admin.preview_expired'));
 
         $page = $this->pages->ensure($business, $request->user());

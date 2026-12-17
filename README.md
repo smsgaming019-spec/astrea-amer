@@ -14,5 +14,6 @@ Laravel 13.48 · PHP 8.3 · MariaDB 10.4 (XAMPP) · Blade + Livewire + Alpine + 
 4. `php artisan migrate --seed` (seeds permissions and bundle catalogue only; no users)
 5. Create the Super Admin: `php artisan astrea:create-super-admin` → open the printed one-time link, set the password, sign in, turn on two-step verification.
 6. `php artisan serve` → http://localhost:8000
+7. Backups: set `ASTREA_MYSQLDUMP_PATH` / `ASTREA_MYSQL_PATH` (XAMPP: `C:/xampp/mysql/bin/mysqldump.exe`, `mysql.exe`). `php artisan astrea:backup database|files`, restore with `php artisan astrea:backup:restore <n>`. Launch steps: DEPLOYMENT.md.
 
 Tests: see [TESTING.md](TESTING.md). Deployment: see [DEPLOYMENT.md](DEPLOYMENT.md) (not deployed; needs owner approval).

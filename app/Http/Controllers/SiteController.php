@@ -64,6 +64,16 @@ class SiteController extends Controller
         ]);
     }
 
+    public function nfc(Request $request): View
+    {
+        return $this->page($request, 'nfc');
+    }
+
+    public function features(Request $request): View
+    {
+        return $this->page($request, 'features', ['bundles' => $this->activeBundles()->keyBy('key')]);
+    }
+
     /** Interactive bundle demos: fixed sample data, played in the browser. Nothing is read from or written to any business. */
     public function demos(Request $request): View
     {

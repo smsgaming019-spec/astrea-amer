@@ -84,11 +84,13 @@ Review-link taps are stored in **link_clicks** with `link_type = google_review` 
 
 ## 9. System [P1 audit/settings, rest later]
 **audit_logs**: id, actor_user_id, actor_role, business_id, action, subject_type, subject_id, before (json), after (json), ip_hash, user_agent, created_at. Append-only (no update or delete in app code).
-**admin_previews**: id, admin_user_id, business_id, reason, started_at, ended_at. Every Super Admin preview of a business.
+**admin_previews**: id, admin_user_id, business_id, kind (`page|dashboard`), reason, started_at, ended_at. Every Super Admin preview of a business page or dashboard (Phase 7 added `kind`).
 **settings**: id, business_id (null = platform), key, value (json). Unique (business_id, key).
 **notifications**: Laravel standard (in-app).
 **idempotency_keys**: id, key (unique), scope, actor, response_code, created_at. Blocks duplicate submits on points/prizes/redemptions/entries.
-**backups**: id, type (`database|files`), path, size, checksum, status, started_at, finished_at, triggered_by, restored_at, restored_by.
+**backups** (built Phase 7): id, type (`database|files`), path (file name inside the protected backup folder), size, checksum (sha256), status (`running|done|failed`), error, started_at, finished_at, triggered_by (null = scheduler), restored_at, restored_by (console user).
+
+**Timestamp note (Phase 7):** with `explicit_defaults_for_timestamp=OFF`, MariaDB gives the first NOT NULL timestamp column of a table `ON UPDATE CURRENT_TIMESTAMP`. Migration `2026_12_23_100200` removes it from admin_previews.started_at, backups.started_at, initial_password_tokens.expires_at, link_clicks.clicked_at, page_visits.visited_at, subscriptions.starts_at; a test keeps it that way.
 **jobs**, **failed_jobs**, **cache**: Laravel standard.
 
 ## Demo isolation

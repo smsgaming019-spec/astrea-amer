@@ -41,7 +41,16 @@
     <x-brand.head />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-paper">
+<body class="min-h-screen bg-paper" @isset($adminPreview) data-admin-preview @endisset>
+@isset($adminPreview)
+    <div class="preview-bar" role="region" aria-label="{{ __('admin.dashboard_preview') }}">
+        <div class="max-w-[64rem] mx-auto px-5 py-2.5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12.5px]">
+            <span><strong>{{ __('admin.dashboard_preview') }}</strong> · {{ __('admin.dashboard_preview_bar', ['name' => $adminPreview['admin'], 'time' => $adminPreview['ends']->format('H:i').' UTC']) }}</span>
+            @if (session('preview_blocked'))<span class="text-danger font-medium" role="alert">{{ session('preview_blocked') }}</span>@endif
+            <form method="POST" action="{{ route('admin.dashboard-preview.end') }}" class="ms-auto" data-preview-allow>@csrf<button type="submit" class="linkbtn font-semibold">{{ __('admin.dashboard_preview_end') }}</button></form>
+        </div>
+    </div>
+@endisset
 <header class="bg-ink text-paper">
     <div class="max-w-[64rem] mx-auto px-5 py-4 flex items-center justify-between gap-4">
         <div class="flex items-center gap-4 min-w-0">
@@ -50,8 +59,10 @@
         </div>
         <div class="flex items-center gap-5 text-[13px] shrink-0">
             <form method="POST" action="{{ route('locale', $rtl ? 'en' : 'ar') }}">@csrf<button type="submit" class="linkbtn text-paper decoration-paper/40">{{ __('astrea.language') }}</button></form>
+            @unless (isset($adminPreview))
             <a href="{{ route('account.security') }}" class="text-paper decoration-paper/40 hidden sm:inline">{{ $user->name }}</a>
             <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="linkbtn text-paper decoration-paper/40">{{ __('astrea.sign_out') }}</button></form>
+            @endunless
         </div>
     </div>
     <nav class="max-w-[64rem] mx-auto px-5 overflow-x-auto" aria-label="{{ __('owner.nav_label') }}">
