@@ -6,6 +6,7 @@ use App\Enums\BusinessStatus;
 use App\Models\Business;
 use App\Models\Page;
 use App\Models\PageVersion;
+use App\Services\Tracking\VisitRecorder;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -37,6 +38,11 @@ class PublicPageController extends Controller
 
         $version = $this->publishedVersion($business);
         abort_if(! $version, 404);
+
+        // Visits through a card or QR code were already counted by TrackController (?src=nfc|qr).
+        if (! in_array($request->query('src'), ['nfc', 'qr'], true)) {
+            app(VisitRecorder::class)->visit($request, $business, 'direct');
+        }
 
         return response()->view('public.page', [
             'business' => $business,

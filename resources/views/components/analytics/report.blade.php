@@ -1,0 +1,76 @@
+@props(['a', 'action', 'csv'])
+{{-- Visit report: real counts only. Used by the owner dashboard and the Super Admin. --}}
+@php
+    $max = max(1, collect($a['days'])->max('total'));
+    $fmtDay = fn ($d) => \Carbon\Carbon::parse($d)->translatedFormat('j M');
+@endphp
+<form method="GET" action="{{ $action }}" class="flex flex-wrap gap-3 items-end mb-8">
+    <x-admin.field name="from" :label="__('nfc.a.from')" :value="$a['from']" type="date" class="py-1.5" />
+    <x-admin.field name="to" :label="__('nfc.a.to')" :value="$a['to']" type="date" class="py-1.5" />
+    <button type="submit" class="btn btn-quiet">{{ __('nfc.a.apply') }}</button>
+    <a href="{{ $csv }}?from={{ $a['from'] }}&to={{ $a['to'] }}" class="btn btn-quiet">{{ __('nfc.a.csv') }}</a>
+</form>
+
+<dl class="grid grid-cols-2 sm:grid-cols-5 border-t border-ink">
+    @foreach (['total' => 'visits', 'nfc' => 'nfc', 'qr' => 'qr', 'direct' => 'direct', 'clicks' => 'clicks'] as $key => $label)
+        <div class="py-4 pe-4 border-b border-rule">
+            <dt class="text-[12px] text-mute">{{ __('nfc.a.'.$label) }}</dt>
+            <dd class="text-[28px] font-semibold tabular-nums tracking-tight mt-1">{{ number_format($a[$key]) }}</dd>
+        </div>
+    @endforeach
+</dl>
+<p class="hint mt-3 max-w-prose">{{ __('nfc.a.honest') }}</p>
+
+<section class="mt-10" aria-labelledby="daily-title">
+    <h2 id="daily-title" class="section-label border-b border-ink pb-2">{{ __('nfc.a.daily') }}</h2>
+    @if ($a['total'] === 0)
+        <x-admin.empty :title="__('nfc.a.none')" :text="__('nfc.a.none_text')" />
+    @else
+        <div class="bars mt-6" aria-hidden="true" style="--n: {{ count($a['days']) }}">
+            @foreach ($a['days'] as $d)
+                <span class="bar" style="--h: {{ round($d['total'] / $max * 100, 2) }}%" data-tip="{{ $fmtDay($d['date']) }} · {{ __('nfc.a.tip', ['total' => $d['total'], 'nfc' => $d['nfc'], 'qr' => $d['qr'], 'direct' => $d['direct']]) }}"></span>
+            @endforeach
+        </div>
+        <div class="flex justify-between text-[11px] text-mute mt-2 tabular-nums" aria-hidden="true">
+            <span>{{ $fmtDay($a['from']) }}</span><span>{{ __('nfc.a.peak', ['n' => $max]) }}</span><span>{{ $fmtDay($a['to']) }}</span>
+        </div>
+
+        <details class="mt-6">
+            <summary class="text-[13px] cursor-pointer">{{ __('nfc.a.table_view') }}</summary>
+            <div class="overflow-x-auto mt-3"><table class="table">
+                <thead><tr><th>{{ __('nfc.a.date') }}</th><th class="num">{{ __('nfc.a.nfc') }}</th><th class="num">{{ __('nfc.a.qr') }}</th><th class="num">{{ __('nfc.a.direct') }}</th><th class="num">{{ __('nfc.a.visits') }}</th><th class="num">{{ __('nfc.a.unique') }}</th><th class="num">{{ __('nfc.a.clicks') }}</th></tr></thead>
+                <tbody>
+                @foreach (array_reverse($a['days']) as $d)
+                    <tr><td class="tabular-nums">{{ $d['date'] }}</td><td class="num">{{ $d['nfc'] }}</td><td class="num">{{ $d['qr'] }}</td><td class="num">{{ $d['direct'] }}</td><td class="num">{{ $d['total'] }}</td><td class="num">{{ $d['unique'] }}</td><td class="num">{{ $d['clicks'] }}</td></tr>
+                @endforeach
+                </tbody>
+            </table></div>
+            <p class="hint">{{ __('nfc.a.unique_hint') }}</p>
+        </details>
+    @endif
+</section>
+
+<div class="grid lg:grid-cols-2 gap-10 mt-12">
+    <section aria-labelledby="links-title">
+        <h2 id="links-title" class="section-label border-b border-ink pb-2">{{ __('nfc.a.top_links') }}</h2>
+        @forelse ($a['links'] as $l)
+            <div class="flex justify-between gap-4 py-2.5 border-b border-rule text-[14px]">
+                <span class="min-w-0"><span class="block">{{ __('page.link_type.'.$l->link_type) }}</span><span class="block text-[12px] text-mute truncate" dir="ltr">{{ $l->link_url }}</span></span>
+                <span class="tabular-nums font-medium">{{ $l->n }}</span>
+            </div>
+        @empty
+            <p class="py-3 text-[14px] text-mute">{{ __('nfc.a.no_clicks') }}</p>
+        @endforelse
+    </section>
+    <section aria-labelledby="sources-title">
+        <h2 id="sources-title" class="section-label border-b border-ink pb-2">{{ __('nfc.a.by_card') }}</h2>
+        @forelse ($a['sources'] as $s)
+            <div class="flex justify-between gap-4 py-2.5 border-b border-rule text-[14px]">
+                <span>{{ $s['kind'] === 'card' ? __('nfc.card') : __('nfc.qr_code') }} · {{ $s['name'] ?: strtoupper((string) $s['code']) ?: '—' }}</span>
+                <span class="tabular-nums text-[13px]">@if($s['kind'] === 'card'){{ __('nfc.a.taps_scans', ['nfc' => $s['nfc'], 'qr' => $s['qr']]) }}@else{{ __('nfc.a.scans', ['n' => $s['qr']]) }}@endif</span>
+            </div>
+        @empty
+            <p class="py-3 text-[14px] text-mute">{{ __('nfc.a.no_cards') }}</p>
+        @endforelse
+    </section>
+</div>

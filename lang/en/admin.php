@@ -75,6 +75,7 @@ return [
         'locked' => 'Locked', 'grace' => 'Grace period', 'partial' => 'Partly active', 'pending' => 'Pending',
         'approved' => 'Approved', 'rejected' => 'Rejected', 'cancelled' => 'Cancelled', 'scheduled' => 'Scheduled',
         'expired' => 'Expired', 'draft' => 'Draft', 'issued' => 'Issued', 'paid' => 'Paid', 'void' => 'Void',
+        'unassigned' => 'Not assigned', 'lost' => 'Lost',
     ],
     'role' => ['super_admin' => 'Super Admin', 'owner' => 'Owner', 'staff' => 'Staff', 'system' => 'System'],
     'period' => ['monthly' => 'month', 'yearly' => 'year', 'one_time' => 'one time'],
@@ -395,4 +396,6 @@ return [
     'confirm_publish_for' => 'Publish the current draft of :name? Customers see it immediately.',
     'recent_previews' => 'Recent previews',
     'no_previews' => 'No previews yet.',
+    // Phase 4
+    'nav_nfc' => 'NFC & QR',
 ];

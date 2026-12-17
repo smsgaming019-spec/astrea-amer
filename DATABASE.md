@@ -45,10 +45,10 @@ Database: `astrea_platform` (MariaDB 10.4, utf8mb4). Tests: `astrea_platform_tes
 **media**: id, uuid (public random ID used in URLs), business_id, purpose (`logo|background|offer|prize|theme|other`), disk, path, mime, size, width, height, checksum, uploaded_by, timestamps. Files stored outside public root, served via controlled route; type and size validated.
 
 ## 5. NFC and QR center [P4]
-**nfc_cards**: id, uid (unique public code in URL), business_id (nullable until assigned), purpose (`main_page|loyalty`), chip_type (`ntag213|ntag215|ntag424`), card_color (`black|white`), form (`card|stand`), status (`unassigned|active|inactive|lost`), destination_url (null = business page), last_chip_counter, assigned_at, notes, timestamps.
-**qr_codes**: id, code (unique), business_id, purpose (`main_page|loyalty`), destination_url, status, created_by, timestamps.
+**nfc_cards**: id, uid (unique public code in URL; chip = /t/uid, printed QR = /q/uid), business_id (nullable until assigned), purpose (`main_page|loyalty`), chip_type (`ntag213|ntag215|ntag424`), card_color (`black|white`), form (`card|stand`), status (`unassigned|active|inactive|lost`), label, destination_url (null = business page), last_chip_counter, assigned_at, notes, created_by, timestamps. Fail-closed tenant scope; only the platform creates or moves cards.
+**qr_codes**: id, code (unique, shared namespace with card uids), business_id, purpose (`main_page|loyalty`), label (null = the business's main QR), destination_url, status (`active|inactive`), created_by, timestamps.
 **page_visits**: id, business_id, source (`nfc|qr|direct`), nfc_card_id, qr_code_id, visited_at, local_date, ip_hash, device_hash, user_agent (truncated), referrer, chip_counter. Real requests only.
-**link_clicks**: id, business_id, page_link_id, page_visit_id, clicked_at.
+**link_clicks**: id, business_id, page_link_id, page_visit_id, link_type, link_url (kept because links are copied on each publish), clicked_at, local_date.
 Destination changes are recorded in **audit_logs**.
 
 ## 6. Bundle One — Loyalty [P5]

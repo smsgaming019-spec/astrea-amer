@@ -27,7 +27,7 @@ if (! function_exists('status_class')) {
     {
         return match ($status) {
             'active', 'approved', 'paid', 'issued' => 'status-on',
-            'suspended', 'grace', 'pending', 'rejected', 'partial' => 'status-alert',
+            'suspended', 'grace', 'pending', 'rejected', 'partial', 'lost' => 'status-alert',
             default => 'status-off',
         };
     }

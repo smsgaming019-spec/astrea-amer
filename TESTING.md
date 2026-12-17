@@ -5,7 +5,7 @@
 - Every test uses `RefreshDatabase`.
 
 ## Last run — 2026-12-17
-**162 tests, all passed.**
+**177 tests, all passed.**
 
 | File | Covers |
 |---|---|
@@ -27,6 +27,7 @@
 | RenewalOnlyAccessTest | plan-suspended owner signs in to renewal page only, every other page redirected (JSON 403), sign out works, renewal request once + Super Admin notified, approval reactivates business and dashboard, staff / manual suspension / suspended account stay blocked, active owner sent away, Arabic RTL |
 | Dashboard/OwnerDashboardTest | every owner screen in EN + AR, onboarding progress, staff blocked from page/billing/profile/staff/requests without permission, Super Admin and guests kept out, profile cannot change address/timezone/currency, plan bar stages + hidden for staff without billing, bundle request once + owner notified of decision, foreign notifications untouchable, owner manages only own staff |
 | Dashboard/PageEditorTest | draft saved but not public until published (audited), unreadable colours refused, links validated (javascript:/data: refused), ordered, empty rows skipped, max 12, hidden links not shown, images re-encoded to WebP + resized + private by random ID, SVG and fake images refused, restore copies into draft without going live, other business cannot restore versions, draft preview flagged |
+| NfcQrTest | NFC tap 302 + no-store + no cookies + counted once (not again as direct), local date in business timezone, IP stored only as hash, printed card QR and stand-alone QR counted as QR, robots/WhatsApp preview/prefetch/empty agent not counted, destination change audited and used on next tap, bad/looping destinations refused, stock/lost/unknown cards neutral 404 and not counted, suspended business not counted, chip counter only moves forward, loyalty cards need unlocked feature, link clicks counted + draft links unreachable, owner sees/downloads only own cards and QR (PNG/SVG/EPS), owner cannot create or move cards, analytics by source + CSV + clamped dates, analytics never mix businesses + staff permission, admin screens EN/AR, batch (max 500, unique IDs), CSV export, assign/status/return to stock audited, QR create/download/deactivate, tracking paths reserved |
 | PublicPageTest | public page sessionless (no cookies), EN/AR + RTL, unknown/unpublished/archived 404, suspended 503 neutral page, reserved paths unaffected, custom HTML only inside sandbox (CSP sandbox without same-origin, frame-ancestors), signed draft embed, Super Admin sets HTML + audited 30-minute preview with reason, owners blocked from admin page tools |
 | Tenancy/TenantIsolationTest | scoped reads, fail-closed without tenant, platform mode, auto business_id, cannot write for other business, cannot write without tenant, cannot move row, bulk update scoped, HTTP 404 for other business (owner + staff), policy denies cross-business, staff needs billing permission, child rows (invoice items) isolated via parent |
 

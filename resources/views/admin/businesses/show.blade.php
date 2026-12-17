@@ -120,6 +120,8 @@
             </section>
             <section class="border-t border-rule pt-4 text-[13px]">
                 <a href="{{ route('admin.businesses.page', $business) }}" class="block mb-2">{{ __('admin.manage_page') }}</a>
+                <a href="{{ route('admin.nfc.index', ['business' => $business->id]) }}" class="block mb-2">{{ __('nfc.business_cards_link') }}</a>
+                <a href="{{ route('admin.businesses.analytics', $business) }}" class="block mb-2">{{ __('nfc.business_analytics_link') }}</a>
                 <a href="{{ route('admin.activity.index', ['business' => $business->id]) }}">{{ __('admin.business_activity') }}</a>
             </section>
         </aside>

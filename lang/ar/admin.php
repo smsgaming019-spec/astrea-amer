@@ -73,6 +73,7 @@ return [
         'locked' => 'مقفل', 'grace' => 'فترة سماح', 'partial' => 'نشط جزئياً', 'pending' => 'بانتظار القرار',
         'approved' => 'موافق عليه', 'rejected' => 'مرفوض', 'cancelled' => 'ملغى', 'scheduled' => 'مجدول',
         'expired' => 'منتهٍ', 'draft' => 'مسودة', 'issued' => 'صادرة', 'paid' => 'مدفوعة', 'void' => 'ملغاة',
+        'unassigned' => 'غير مخصصة', 'lost' => 'مفقودة',
     ],
     'role' => ['super_admin' => 'المشرف العام', 'owner' => 'المالك', 'staff' => 'موظف', 'system' => 'النظام'],
     'period' => ['monthly' => 'شهرياً', 'yearly' => 'سنوياً', 'one_time' => 'مرة واحدة'],
@@ -382,4 +383,6 @@ return [
     'confirm_publish_for' => 'نشر المسودة الحالية لـ :name؟ يراها العملاء فوراً.',
     'recent_previews' => 'آخر المعاينات',
     'no_previews' => 'لا توجد معاينات بعد.',
+    // Phase 4
+    'nav_nfc' => 'NFC و QR',
 ];

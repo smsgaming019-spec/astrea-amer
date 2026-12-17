@@ -5,6 +5,8 @@
     $nav = array_values(array_filter([
         ['dashboard.home', 'nav_home', true, null],
         ['dashboard.page.edit', 'nav_page', $user->hasBusinessPermission('page.edit'), null],
+        ['dashboard.cards.index', 'nav_cards', $user->hasBusinessPermission('page.edit'), null],
+        ['dashboard.analytics', 'nav_analytics', $user->hasBusinessPermission('analytics.view'), null],
         ['dashboard.bundles.index', 'nav_bundles', true, null],
         ['dashboard.staff.index', 'nav_staff', $user->isOwner(), null],
         ['dashboard.billing', 'nav_billing', $user->hasBusinessPermission('billing.view'), null],

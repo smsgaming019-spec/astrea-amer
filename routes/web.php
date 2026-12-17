@@ -38,6 +38,21 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/businesses/{business}/suspend', [Admin\BusinessController::class, 'suspend'])->name('businesses.suspend');
         Route::post('/businesses/{business}/reactivate', [Admin\BusinessController::class, 'reactivate'])->name('businesses.reactivate');
         Route::post('/businesses/{business}/archive', [Admin\BusinessController::class, 'archive'])->name('businesses.archive');
+        Route::get('/nfc', [Admin\NfcController::class, 'index'])->name('nfc.index');
+        Route::get('/nfc/cards/create', [Admin\NfcController::class, 'create'])->name('nfc.create');
+        Route::post('/nfc/cards', [Admin\NfcController::class, 'store'])->name('nfc.store');
+        Route::get('/nfc/cards/export', [Admin\NfcController::class, 'export'])->name('nfc.export');
+        Route::get('/nfc/cards/{card}', [Admin\NfcController::class, 'show'])->name('nfc.show');
+        Route::put('/nfc/cards/{card}', [Admin\NfcController::class, 'update'])->name('nfc.update');
+        Route::post('/nfc/cards/{card}/assign', [Admin\NfcController::class, 'assign'])->name('nfc.assign');
+        Route::post('/nfc/cards/{card}/unassign', [Admin\NfcController::class, 'unassign'])->name('nfc.unassign');
+        Route::post('/nfc/cards/{card}/status', [Admin\NfcController::class, 'status'])->name('nfc.status');
+        Route::get('/nfc/cards/{card}/qr/{format}', [Admin\NfcController::class, 'cardQr'])->name('nfc.card-qr');
+        Route::post('/nfc/qr', [Admin\NfcController::class, 'storeQr'])->name('nfc.qr.store');
+        Route::put('/nfc/qr/{qr}', [Admin\NfcController::class, 'updateQr'])->name('nfc.qr.update');
+        Route::get('/nfc/qr/{qr}/image/{format}', [Admin\NfcController::class, 'qrImage'])->name('nfc.qr.image');
+        Route::get('/businesses/{business}/analytics', [Admin\BusinessAnalyticsController::class, 'show'])->name('businesses.analytics');
+        Route::get('/businesses/{business}/analytics.csv', [Admin\BusinessAnalyticsController::class, 'csv'])->name('businesses.analytics.csv');
         Route::get('/businesses/{business}/page', [Admin\BusinessPageController::class, 'show'])->name('businesses.page');
         Route::post('/businesses/{business}/page/html', [Admin\BusinessPageController::class, 'customHtml'])->name('businesses.page.html');
         Route::post('/businesses/{business}/page/builder', [Admin\BusinessPageController::class, 'useBuilder'])->name('businesses.page.builder');
@@ -129,6 +144,15 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/staff/{member}/setup-link', [Dashboard\StaffController::class, 'setupLink'])->name('staff.setup-link');
         });
 
+        Route::middleware('permission:page.edit')->group(function () {
+            Route::get('/cards', [Dashboard\CardsController::class, 'index'])->name('cards.index');
+            Route::get('/cards/{card}/qr/{format}', [Dashboard\CardsController::class, 'cardQr'])->name('cards.card-qr');
+            Route::get('/cards/qr/{qr}/{format}', [Dashboard\CardsController::class, 'qrImage'])->name('cards.qr-image');
+        });
+        Route::middleware('permission:analytics.view')->group(function () {
+            Route::get('/analytics', [Dashboard\AnalyticsController::class, 'show'])->name('analytics');
+            Route::get('/analytics.csv', [Dashboard\AnalyticsController::class, 'csv'])->name('analytics.csv');
+        });
         Route::middleware('permission:page.edit')->prefix('page')->name('page.')->group(function () {
             Route::get('/', [Dashboard\PageController::class, 'edit'])->name('edit');
             Route::get('/preview', [Dashboard\PageController::class, 'preview'])->name('preview');

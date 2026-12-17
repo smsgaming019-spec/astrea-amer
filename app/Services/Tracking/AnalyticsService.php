@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Services\Tracking;
+
+use App\Models\Business;
+use App\Models\LinkClick;
+use App\Models\NfcCard;
+use App\Models\PageVisit;
+use App\Models\QrCode;
+use App\Support\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonPeriod;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Real counts only, from page_visits and link_clicks, by day in the business's timezone.
+ * "Unique devices" is an estimate (same network + same browser on the same day) and is labelled so.
+ */
+class AnalyticsService
+{
+    public const MAX_DAYS = 366;
+
+    public function __construct(private TenantContext $tenant)
+    {
+    }
+
+    /** Validated date range from the request; default: the last 30 days in the business's timezone. */
+    public function range(Request $request, Business $business): array
+    {
+        $today = CarbonImmutable::now($business->timezone ?: config('app.timezone'))->startOfDay();
+        $parse = function ($v, $fallback) {
+            try {
+                return $v ? CarbonImmutable::createFromFormat('!Y-m-d', (string) $v) ?: $fallback : $fallback;
+            } catch (\Throwable) {
+                return $fallback;
+            }
+        };
+        $to = $parse($request->query('to'), $today);
+        $from = $parse($request->query('from'), $to->subDays(29));
+        if ($to->gt($today)) {
+            $to = $today;
+        }
+        if ($from->gt($to)) {
+            $from = $to;
+        }
+        if ($from->diffInDays($to) >= self::MAX_DAYS) {
+            $from = $to->subDays(self::MAX_DAYS - 1);
+        }
+
+        return [$from->toDateString(), $to->toDateString()];
+    }
+
+    public function summary(Business $business, string $from, string $to): array
+    {
+        return $this->tenant->forBusiness($business->id, function () use ($business, $from, $to) {
+            $visits = PageVisit::whereBetween('local_date', [$from, $to]);
+
+            $bySource = (clone $visits)->select('source', DB::raw('count(*) as n'))->groupBy('source')->pluck('n', 'source');
+            $daily = (clone $visits)->select('local_date', 'source', DB::raw('count(*) as n'))->groupBy('local_date', 'source')->get()
+                ->groupBy(fn ($r) => $r->local_date->toDateString());
+            $uniquePerDay = (clone $visits)->select('local_date', DB::raw('count(distinct device_hash) as n'))->groupBy('local_date')->get()
+                ->mapWithKeys(fn ($r) => [$r->local_date->toDateString() => (int) $r->n]);
+            $clicksDaily = LinkClick::whereBetween('local_date', [$from, $to])->select('local_date', DB::raw('count(*) as n'))->groupBy('local_date')->get()
+                ->mapWithKeys(fn ($r) => [$r->local_date->toDateString() => (int) $r->n]);
+
+            $days = [];
+            foreach (CarbonPeriod::create($from, $to) as $day) {
+                $d = $day->toDateString();
+                $rows = ($daily[$d] ?? collect())->pluck('n', 'source');
+                $days[] = [
+                    'date' => $d,
+                    'nfc' => (int) ($rows['nfc'] ?? 0), 'qr' => (int) ($rows['qr'] ?? 0), 'direct' => (int) ($rows['direct'] ?? 0),
+                    'total' => (int) $rows->sum(), 'unique' => $uniquePerDay[$d] ?? 0, 'clicks' => $clicksDaily[$d] ?? 0,
+                ];
+            }
+
+            $links = LinkClick::whereBetween('local_date', [$from, $to])
+                ->select('link_type', 'link_url', DB::raw('count(*) as n'))->groupBy('link_type', 'link_url')->orderByDesc('n')->limit(20)->get();
+
+            $cards = (clone $visits)->whereNotNull('nfc_card_id')->select('nfc_card_id', 'source', DB::raw('count(*) as n'))->groupBy('nfc_card_id', 'source')->get();
+            $qrs = (clone $visits)->whereNotNull('qr_code_id')->select('qr_code_id', DB::raw('count(*) as n'))->groupBy('qr_code_id')->pluck('n', 'qr_code_id');
+            $cardModels = NfcCard::whereIn('id', $cards->pluck('nfc_card_id')->unique())->get()->keyBy('id');
+            $qrModels = QrCode::whereIn('id', $qrs->keys())->get()->keyBy('id');
+
+            $sources = [];
+            foreach ($cards->groupBy('nfc_card_id') as $id => $rows) {
+                $card = $cardModels[$id] ?? null;
+                $sources[] = ['kind' => 'card', 'name' => $card?->label ?: strtoupper((string) $card?->uid), 'code' => $card?->uid,
+                    'nfc' => (int) $rows->where('source', 'nfc')->sum('n'), 'qr' => (int) $rows->where('source', 'qr')->sum('n')];
+            }
+            foreach ($qrs as $id => $n) {
+                $qr = $qrModels[$id] ?? null;
+                $sources[] = ['kind' => 'qr', 'name' => $qr?->label, 'code' => $qr?->code, 'nfc' => 0, 'qr' => (int) $n];
+            }
+            usort($sources, fn ($a, $b) => ($b['nfc'] + $b['qr']) <=> ($a['nfc'] + $a['qr']));
+
+            return [
+                'from' => $from, 'to' => $to,
+                'total' => (int) $bySource->sum(),
+                'nfc' => (int) ($bySource['nfc'] ?? 0), 'qr' => (int) ($bySource['qr'] ?? 0), 'direct' => (int) ($bySource['direct'] ?? 0),
+                'clicks' => (int) array_sum(array_column($days, 'clicks')),
+                'days' => $days, 'links' => $links, 'sources' => $sources,
+            ];
+        });
+    }
+
+    /** CSV of the daily rows, ready for a spreadsheet. */
+    public function csv(array $summary): string
+    {
+        $out = fopen('php://temp', 'w+');
+        fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so spreadsheet apps read Arabic correctly
+        fputcsv($out, ['date', 'nfc_taps', 'qr_scans', 'direct', 'total_visits', 'unique_devices_estimate', 'link_clicks']);
+        foreach ($summary['days'] as $d) {
+            fputcsv($out, [$d['date'], $d['nfc'], $d['qr'], $d['direct'], $d['total'], $d['unique'], $d['clicks']]);
+        }
+        rewind($out);
+
+        return (string) stream_get_contents($out);
+    }
+}

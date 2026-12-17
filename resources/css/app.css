@@ -108,3 +108,16 @@ dialog.confirm[open] { animation: rise 0.3s var(--ease-soft) both; }
 @keyframes brand-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 html[data-busy] .brand-mark { animation: brand-breathe 1.6s var(--ease-soft) infinite; }
 @media (prefers-reduced-motion: reduce) { html[data-busy] .brand-mark { animation: none; } }
+
+/* Daily visits: single-series bar chart in ink. 2px gaps, 4px rounded data-ends on the baseline.
+   The hover tip repeats the day's numbers; the table view below carries the same data for screen readers. */
+@layer components {
+    .bars { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; align-items: end; height: 11rem; border-bottom: 1px solid var(--color-ink); }
+    .bar { position: relative; height: max(var(--h), 1px); background: var(--color-ink); border-radius: 4px 4px 0 0; transition: background-color .25s var(--ease-soft); }
+    .bar:hover { background: var(--color-signal); }
+    .bar:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--color-ink); color: var(--color-paper); font-size: 12px; padding: 4px 8px; z-index: 5; pointer-events: none; }
+}
+@layer components {
+    .bar:nth-child(-n+4):hover::after { left: 0; transform: none; }
+    .bar:nth-last-child(-n+4):hover::after { left: auto; right: 0; transform: none; }
+}

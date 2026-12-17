@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PublicPageController;
+use App\Http\Controllers\TrackController;
+use App\Services\Tracking\CodeGenerator;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -9,6 +11,11 @@ use Illuminate\Support\Facades\Route;
 | sandbox for custom HTML. Loaded after routes/web.php, so platform paths always win; business
 | addresses can never use a reserved path anyway.
 */
+
+// Managed tracking addresses (cards, QR codes, page links). Must come before /{slug}.
+Route::get('/t/{uid}', [TrackController::class, 'nfc'])->where('uid', CodeGenerator::PATTERN)->name('track.nfc');
+Route::get('/q/{code}', [TrackController::class, 'qr'])->where('code', CodeGenerator::PATTERN)->name('track.qr');
+Route::get('/l/{link}', [TrackController::class, 'link'])->whereNumber('link')->name('track.link');
 
 Route::get('/media/{uuid}', MediaController::class)->whereUuid('uuid')->name('media.show');
 

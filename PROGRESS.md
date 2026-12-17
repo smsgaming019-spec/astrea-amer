@@ -3,7 +3,7 @@
 _Last updated: 2026-12-17_
 
 ## Current phase
-Phase 3 — Business owner dashboard and public page: **complete, waiting for owner review.** Phase 4 not started (needs permission).
+Phase 4 — NFC and QR center: **complete, waiting for owner review.** Phase 5 not started (needs permission).
 
 ## Done — Phase 1 (approved)
 - Environment: PHP 8.3.37, Composer 2.11.4, Node 24.16 / npm 11.13, Git 2.55, MariaDB 10.4.32 (XAMPP). Laravel 13.48.0 + Laravel Fortify 1.45.
@@ -50,15 +50,28 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - **Super Admin → Business → Page:** paste or upload ready-made HTML (500 KB max) into the draft, switch back to the builder, publish, and an **audited preview** (reason required, recorded in admin previews + activity log, link valid 30 minutes).
 - **Custom HTML isolation:** always shown inside a sandboxed iframe with no same-origin rights (CSP `sandbox allow-scripts allow-popups…`, opaque origin): cannot read cookies, the dashboard or other businesses. Draft HTML only through a signed short-lived address. Optional separate sandbox domain via `ASTREA_SANDBOX_URL` for production.
 
+## Done — Phase 4
+- **Managed addresses:** every card has one permanent ID. Chip → `DOMAIN/t/{id}` (NFC), QR printed on the same card → `DOMAIN/q/{id}`; stand-alone QR codes → `DOMAIN/q/{code}`; page links → `DOMAIN/l/{id}`. Always 302 + no-store, so a destination change works on the next tap without reprogramming. IDs: 10 random characters without look-alikes. `t`, `q`, `l` are reserved and can never be business addresses.
+- **Super Admin → NFC & QR:** create 1–500 card IDs (stock or straight to a business; chip NTAG213/215, colour, card/stand, use), CSV export of chip and printed-QR addresses for programming, filters, card page (addresses, usage, printed QR in PNG/SVG/EPS, settings, history), assign / move / return to stock (reason), activate / deactivate / lost, custom https destination (loops refused), stand-alone QR codes per business (label, destination, on/off, downloads). Every change audited.
+- **Loyalty cards:** can only be created/assigned when the business's loyalty card feature is unlocked. Until Phase 5, a loyalty tap shows “The loyalty card is not active yet” (honest, no fake flow).
+- **Inactive, lost, stock or unknown cards** show a neutral “This card is not active” page and are not counted.
+- **Counting (honest):** real page requests only; robots, link previews and browser prefetch are not counted; raw IPs never stored (hashes salted per day); NFC, QR and direct counted separately and never twice; suspended businesses' taps not counted. NTAG counter mirror (`?c=`) stored as a signal only.
+- **Owner → Cards & QR:** main QR code made automatically, downloads in PNG/SVG/EPS, the business's cards with last use, hardware limits explained.
+- **Owner → Visits** (owner or staff with “analytics”) and **Super Admin → Business → Visit analytics:** date range (max 366 days, business timezone), visits / NFC / QR / direct / link clicks, daily bar chart with hover details and a table view, most clicked links, by card and QR code, devices labelled as an estimate, CSV download.
+- QR images made on our own server (bacon-qr-code, already installed with Fortify; PNG drawn with GD). No external service, no cost.
+
 ## Verified
-- **162 automated tests, all passing** (see TESTING.md).
+- **177 automated tests, all passing** (see TESTING.md).
+- Browser check: a real tap and scan of a test card redirected to the page and appeared in Visits (2 taps, 1 scan, correct day), main QR code shown and downloadable, page links go through the click counter.
 - Browser check on the dev server (temporary test owner, locked again afterwards): checklist, editor save, links, confirm dialog, publish, public page at phone width in English and Arabic (RTL), no cookies on the public page, Arabic editor without sideways scroll.
 - Every admin route checked: guest → login, owner/staff → 403, Super Admin without 2FA → security page.
 - Browser smoke test on the real dev server: sign in + 2FA, overview, create business (reserved address error shown, then success), confirm dialog, Arabic RTL with Arabic bundle names. No server errors.
 - `npm run build` succeeds.
 
 ## Not done / pending
-- Phase 4–6.
+- Phase 5–6.
+- Phase 4 limits: loyalty tap flow comes with Bundle One (Phase 5); offers/campaign/loyalty analytics come with their bundles. NTAG 424 DNA can be recorded as chip type but is not verified (not approved). No automatic deletion of old visit records yet — retention period to be decided by the owner before launch.
+- Dev DB: a test card “Front counter” was added to “Smoke Test Café” with a few real test visits.
 - Phase 3 limits: bundle demos arrive with Phase 5; visit/tap analytics arrive with Phase 4. The theme library has one ASTREA base theme (owners change colours, not layouts).
 - A locked test owner `smoke-owner@astrea.test` was added to the dev DB's “Smoke Test Café” (published test page). `migrate:fresh --seed` removes it.
 - A temporary smoke-test Super Admin (`smoke-admin@astrea.test`, suspended, unknown password) and a test business "Smoke Test Café" remain in the **dev** DB `astrea_platform`. Resetting the dev DB (`php artisan migrate:fresh --seed`) removes them; it was not run automatically.

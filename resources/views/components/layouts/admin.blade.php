@@ -5,6 +5,7 @@
         ['admin.businesses.index', 'nav_businesses', null],
         ['admin.accounts.index', 'nav_accounts', null],
         ['admin.requests.index', 'nav_requests', $navCounts['requests'] ?? 0],
+        ['admin.nfc.index', 'nav_nfc', null],
         ['admin.subscriptions.index', 'nav_subscriptions', null],
         ['admin.invoices.index', 'nav_invoices', null],
         ['admin.bundles.index', 'nav_bundles', null],

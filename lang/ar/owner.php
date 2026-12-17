@@ -119,4 +119,7 @@ return [
         'unknown' => 'تم تحديث طلبك لـ :bundle.',
     ],
     'n_unknown' => 'إشعار',
+    // Phase 4
+    'nav_cards' => 'البطاقات و QR',
+    'nav_analytics' => 'الزيارات',
 ];

@@ -50,7 +50,7 @@
         @if ($links->isNotEmpty())
             <ul class="links">
                 @foreach ($links as $i => $link)
-                    <li style="--i: {{ $i }}"><a href="{{ $link->url }}" target="_blank" rel="noopener noreferrer nofollow">{{ $link->label() }}</a></li>
+                    <li style="--i: {{ $i }}"><a href="{{ $preview ? $link->url : route('track.link', $link->id) }}" target="_blank" rel="noopener noreferrer nofollow">{{ $link->label() }}</a></li>
                 @endforeach
             </ul>
         @else

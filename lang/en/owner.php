@@ -119,4 +119,7 @@ return [
         'unknown' => 'Your request for :bundle was updated.',
     ],
     'n_unknown' => 'Notification',
+    // Phase 4
+    'nav_cards' => 'Cards & QR',
+    'nav_analytics' => 'Visits',
 ];

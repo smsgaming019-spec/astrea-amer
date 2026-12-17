@@ -101,7 +101,7 @@ class PageEditorTest extends TestCase
             ['type' => 'custom', 'url' => 'https://hidden.example', 'label_en' => 'Hidden', 'is_visible' => '0'],
         ]]);
         $this->post(route('dashboard.page.publish'));
-        $this->get(route('page.show', $this->business->slug))->assertSee('https://shown.example')->assertDontSee('https://hidden.example');
+        $this->get(route('page.show', $this->business->slug))->assertSee('Shown')->assertDontSee('Hidden');
     }
 
     public function test_images_are_reencoded_and_served_privately_by_uuid(): void
