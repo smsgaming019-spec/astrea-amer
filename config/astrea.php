@@ -1,0 +1,37 @@
+<?php
+
+return [
+    // Single shared public domain for business pages (DOMAIN/slug). Never hardcode it.
+    'public_domain' => env('ASTREA_PUBLIC_DOMAIN', 'localhost'),
+
+    // Minutes a one-time initial password link stays valid.
+    'initial_password_ttl' => [
+        'super_admin' => (int) env('ASTREA_SUPER_ADMIN_SETUP_TTL', 60),
+        'default' => (int) env('ASTREA_SETUP_TTL', 4320),
+    ],
+
+    // Paths a business slug may never use.
+    'reserved_slugs' => [
+        'admin', 'dashboard', 'login', 'logout', 'register', 'forgot-password', 'reset-password',
+        'setup-password', 'two-factor-challenge', 'user', 'account', 'locale', 'home', 'api', 'up',
+        'about', 'products', 'nfc', 'nfc-technology', 'how-it-works', 'features', 'bundles', 'pricing',
+        'demos', 'demo', 'contact', 'faq', 'sign-in', 'signin', 'storage', 'build', 'assets', 'media',
+        'c', 'q', 't', 'l', 'r', 'loyalty', 'draw', 'astrea', 'support', 'help', 'privacy', 'terms',
+    ],
+
+    // Business staff permissions (owners always have all of them).
+    'permissions' => [
+        ['key' => 'customers.view', 'group' => 'loyalty', 'en' => 'View customers', 'ar' => 'عرض العملاء'],
+        ['key' => 'customers.reset_pin', 'group' => 'loyalty', 'en' => 'Reset customer PIN', 'ar' => 'إعادة تعيين رمز العميل'],
+        ['key' => 'redemptions.redeem', 'group' => 'loyalty', 'en' => 'Redeem prize codes', 'ar' => 'استرداد رموز الجوائز'],
+        ['key' => 'prizes.manage', 'group' => 'loyalty', 'en' => 'Manage prizes', 'ar' => 'إدارة الجوائز'],
+        ['key' => 'fraud.review', 'group' => 'loyalty', 'en' => 'Review suspicious activity', 'ar' => 'مراجعة النشاط المشبوه'],
+        ['key' => 'offers.manage', 'group' => 'marketing', 'en' => 'Manage offers and events', 'ar' => 'إدارة العروض والمناسبات'],
+        ['key' => 'campaigns.manage', 'group' => 'marketing', 'en' => 'Manage campaigns', 'ar' => 'إدارة الحملات'],
+        ['key' => 'page.edit', 'group' => 'page', 'en' => 'Edit public page', 'ar' => 'تعديل الصفحة العامة'],
+        ['key' => 'draw.manage', 'group' => 'engagement', 'en' => 'Manage monthly draw', 'ar' => 'إدارة السحب الشهري'],
+        ['key' => 'survey.view', 'group' => 'engagement', 'en' => 'View survey results', 'ar' => 'عرض نتائج الاستبيان'],
+        ['key' => 'analytics.view', 'group' => 'analytics', 'en' => 'View analytics', 'ar' => 'عرض الإحصاءات'],
+        ['key' => 'billing.view', 'group' => 'billing', 'en' => 'View subscriptions and invoices', 'ar' => 'عرض الاشتراكات والفواتير'],
+    ],
+];

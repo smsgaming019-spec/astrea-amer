@@ -86,3 +86,5 @@ Read this file, PROGRESS.md and REQUIREMENTS.md before any work. REQUIREMENTS.md
 - **Coupons:** NOT approved yet. Ask before building.
 - **Postponed (do not build):** AI assistant, WhatsApp messaging, SMS, payment gateways, owner 3D logo preview (ask after dashboard phase), deployment.
 - **Password reset mail:** `log` mail driver locally; real free SMTP chosen at deployment.
+- **Schema (2026-12-17):** DATABASE.md approved incl. A1 loyalty customers per business, A2 counter restarts after reward, A3 optional "no prize" entry / hide game when all out of stock, A4 grace days per subscription, A5 base plan possible, A6 currency per business.
+- **Auth (Phase 1):** Laravel Fortify. Public registration, passkeys and profile-update routes disabled. Super Admin cannot turn off 2FA. Accounts of a suspended business cannot sign in. Tenant middleware runs before route-model binding (do not change this order).

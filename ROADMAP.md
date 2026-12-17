@@ -2,16 +2,16 @@
 
 One phase at a time. Each phase must be finished, tested and approved by the owner before the next starts. Every phase starts by reading CLAUDE.md and PROGRESS.md.
 
-## Phase 1 — Foundation (in progress)
+## Phase 1 — Foundation (done, awaiting owner review)
 1. Inspect environment, Git checkpoint. ✅
 2. Locate previous ASTREA projects (do not read or change). ✅
 3. New database + env config. ✅
 4. Documentation files with real state. ✅
-5. Full schema for all phases in DATABASE.md → owner approval before migrations. ⏳ awaiting approval
-6. Auth and roles: login, logout, remember me, password reset, rate limiting, suspended accounts, role-based redirect, secure initial password setup, optional 2FA (required for Super Admin), Super Admin via secure artisan command.
-7. Strict tenant isolation (scopes, policies, middleware).
-8. Tests: login ok, wrong credentials, expired session, suspended account, password reset, unauthorized access, role restrictions, tenant isolation.
-9. Update PROGRESS.md, Git checkpoint, short report. Stop.
+5. Full schema for all phases in DATABASE.md → approved. ✅
+6. Auth and roles: login, logout, remember me, password reset, rate limiting, suspended accounts, role-based redirect, secure initial password setup, 2FA (required for Super Admin, optional others), Super Admin via secure artisan command. ✅
+7. Strict tenant isolation (scopes, policies, middleware). ✅
+8. Tests (55 passing). ✅
+9. PROGRESS.md, Git checkpoint, report. ✅
 
 ## Phase 2 — Super Admin dashboard
 Overview, business management, accounts, staff permissions, feature store and bundle management (locked by default), activation requests and manual unlock, subscriptions and prices, invoices and manual payment confirmation, notifications, activity log, global search. All UI states + destructive confirmations. Test every button and form.

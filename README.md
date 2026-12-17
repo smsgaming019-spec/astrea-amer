@@ -11,7 +11,8 @@ Laravel 13.48 · PHP 8.3 · MariaDB 10.4 (XAMPP) · Blade + Livewire + Alpine + 
 1. Start MySQL in the XAMPP Control Panel.
 2. `composer install` and `npm install`
 3. Copy `.env.example` to `.env`, set `DB_*` (database `astrea_platform`, user `astrea_app`), run `php artisan key:generate`.
-4. `php artisan migrate`
-5. `php artisan serve` → http://localhost:8000
+4. `php artisan migrate --seed` (seeds permissions and bundle catalogue only; no users)
+5. Create the Super Admin: `php artisan astrea:create-super-admin` → open the printed one-time link, set the password, sign in, turn on two-step verification.
+6. `php artisan serve` → http://localhost:8000
 
 Tests: see [TESTING.md](TESTING.md). Deployment: see [DEPLOYMENT.md](DEPLOYMENT.md) (not deployed; needs owner approval).

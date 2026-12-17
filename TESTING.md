@@ -1,12 +1,22 @@
 # TESTING.md
 
-- Framework: PHPUnit via `php artisan test`.
-- Tests run against MySQL database `astrea_platform_test` (configured in `phpunit.xml` and `.env.testing`). `pdo_sqlite` is not installed in XAMPP PHP, so SQLite is not used.
-- MySQL (XAMPP) must be running.
-- Each test uses `RefreshDatabase`.
+- Run: `php artisan test` (MySQL from XAMPP must be running).
+- Tests use database `astrea_platform_test` (`phpunit.xml`, `.env.testing`). `pdo_sqlite` is not installed in XAMPP PHP, so SQLite is not used.
+- Every test uses `RefreshDatabase`.
 
-## Required coverage (Phase 1)
-Successful login, wrong credentials, expired session, suspended account, password reset, unauthorized access, role restrictions, tenant isolation.
+## Last run — 2026-12-17
+**55 tests, 184 assertions, all passed.**
 
-## Status
-No project tests written yet. Results will be recorded here honestly after each run.
+| File | Covers |
+|---|---|
+| Auth/LoginTest | EN/AR login page + RTL, owner/staff/super admin role redirect, 2FA challenge (valid + wrong code), intended URL of another role ignored, wrong password, unknown email (same message), rate limit (429), remember-me cookie, logout, registration disabled |
+| Auth/SuspendedAccountTest | suspended user blocked, status hidden on wrong password, suspended mid-session → logged out, suspended business blocks owner, business suspended mid-session logs staff out |
+| Auth/SessionExpiryTest | guests redirected, invalidated session → login, session store discards sessions after lifetime, stale CSRF token → login with "session expired" |
+| Auth/PasswordResetTest | link sent, unknown email neutral + no mail, reset with valid token, invalid token, weak password |
+| Auth/InitialPasswordSetupTest | Super Admin command (no usable password, audited), duplicate/invalid email rejected, link works once, expired link, unknown token, tokens stored hashed |
+| Auth/RoleAccessTest | owner/staff blocked from /admin, super admin blocked from /dashboard, 2FA required for super admin, super admin cannot disable 2FA, owner optional 2FA, security page needs password confirm, staff permissions, owner manages only own staff, only super admin creates/suspends businesses |
+| Tenancy/TenantIsolationTest | scoped reads, fail-closed without tenant, platform mode, auto business_id, cannot write for other business, cannot write without tenant, cannot move row, bulk update scoped, HTTP 404 for other business (owner + staff), policy denies cross-business, staff needs billing permission, child rows (invoice items) isolated via parent |
+
+## Honest limits
+- Session expiry is tested at the session-store level (sessions older than `SESSION_LIFETIME` are discarded) and by invalidating the session; Laravel's test client cannot fully simulate a browser waiting 2 hours.
+- Screens are tested for content and behaviour, not visual design.

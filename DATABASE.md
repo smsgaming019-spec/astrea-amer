@@ -1,6 +1,6 @@
 # DATABASE.md — ASTREA schema (all phases)
 
-Status: **DRAFT — awaiting owner approval. No migrations created yet.**
+Status: **Approved by owner 2026-12-17 (including assumptions A1–A6).** Phase 1 tables created: sections 1, 2, 3 and 9 (backups table comes with the backup system). Other sections are created in their phases.
 Database: `astrea_platform` (MariaDB 10.4, utf8mb4). Tests: `astrea_platform_test`.
 
 ## Conventions
@@ -87,7 +87,7 @@ Campaigns never overwrite base page settings: the public page is computed as *ba
 ## Demo isolation
 Demo data lives in businesses with `is_demo = true`, seeded by a demo seeder. Analytics and billing exclude demo businesses. Locked-feature demos use these demo businesses, never real data.
 
-## Assumptions pending owner answers
+## Assumptions (approved 2026-12-17)
 - **A1:** loyalty customers are separate per business (one registration per business).
 - **A2:** after the 7th visit and reward, the counter restarts (cycle_no + 1).
 - **A3:** owner may add a "no prize / thank you" entry; if every prize is out of stock, the game is not shown and the owner is alerted.

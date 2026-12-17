@@ -33,7 +33,7 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            'serve' => false, // Files are served only through ASTREA's controlled routes.
             'throw' => false,
             'report' => false,
         ],
