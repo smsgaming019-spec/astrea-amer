@@ -2,6 +2,9 @@
 
 Source: owner's Master Prompt + Initialization Update (2026-12-17). Changes only with owner approval.
 
+## Accounts
+- No public sign-up. The Super Admin creates every business and owner account (owner gets a one-time password setup link). Staff are created by the Super Admin or the owner.
+
 ## Locked bundles and activation
 - Every optional feature and bundle is locked by default.
 - Owner sees it in the dashboard with a lock, short description, price, and a live demo using sample data isolated from real data.
