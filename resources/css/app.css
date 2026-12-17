@@ -163,3 +163,19 @@ html[data-busy] .brand-mark { animation: brand-breathe 1.6s var(--ease-soft) inf
 .auth .row button { margin-top: 0; }
 .auth code { font-size: .9rem; }
 @media (prefers-reduced-motion: reduce) { .auth-lines line, .auth-arc path { animation: none; stroke-dashoffset: 0; } }
+
+/* Monthly draw wheel (owner). The winner is chosen on the server; the wheel only shows it. One motion: one calm spin. */
+.wheel { position: relative; width: 100%; max-width: 320px; aspect-ratio: 1; }
+.wheel-disc { width: 100%; height: 100%; display: block; transform: rotate(var(--turn, 0deg)); }
+.wheel-disc.is-spinning { transition: transform 4.6s cubic-bezier(.15,.75,.15,1); }
+.wheel .seg-a { fill: var(--color-ink); }
+.wheel .seg-b { fill: var(--color-ivory); }
+.wheel .seg-t { font: 600 7px/1 var(--font-sans); }
+.wheel .seg-ta { fill: #fff; }
+.wheel .seg-tb, .wheel .seg-tc { fill: var(--color-ink); }
+.wheel .seg-c { fill: var(--color-stone); }
+.wheel .hub { fill: var(--color-gold); }
+.wheel-pin { position: absolute; top: -6px; left: 50%; width: 0; height: 0; transform: translateX(-50%); border: 9px solid transparent; border-top: 16px solid var(--color-gold); }
+.winner { transition: opacity .6s ease, transform .6s ease; }
+[data-draw].is-waiting .winner { opacity: 0; transform: translateY(8px); }
+@media (prefers-reduced-motion: reduce) { .wheel-disc.is-spinning { transition: none; } .winner { transition: none; } }

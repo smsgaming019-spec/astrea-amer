@@ -109,3 +109,20 @@ h1 { font-size: 1.85rem; line-height: 1.15; letter-spacing: -0.02em; font-weight
 .offer-text { border-top: 2px solid var(--ac); padding-top: .25rem; }
 .offer-text h3 { font-size: 1.35rem; }
 .offers-title, .font-serif .offers-title { font-family: inherit; }
+
+/* Bundle Three: feedback links (review, survey) and the separate monthly draw card. */
+.feedback { margin: 2.5rem 0 0; }
+.card-link { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem .25rem; border-top: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); text-decoration: none; transition: transform .35s cubic-bezier(.22,.61,.36,1); }
+.card-link:last-child { border-bottom: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); }
+.card-link::after { content: '→'; color: var(--ac); }
+[dir=rtl] .card-link::after { content: '←'; }
+.card-link:hover, .card-link:focus-visible { transform: translateX(4px); }
+[dir=rtl] .card-link:hover, [dir=rtl] .card-link:focus-visible { transform: translateX(-4px); }
+.card-link strong { display: block; font-weight: 600; }
+.card-link small { display: block; font-size: 13px; opacity: .7; margin-top: .15rem; }
+.draw-card { margin: 2.5rem 0 0; padding: 1.25rem; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.draw-card h2 { margin: .35rem 0 0; font-size: 1.25rem; font-weight: 600; }
+.draw-cta { display: block; margin-top: 1rem; padding: .9rem 1rem; text-align: center; text-decoration: none; font-weight: 600; background: var(--fg); color: var(--bg); transition: opacity .25s; }
+.draw-cta:hover { opacity: .88; }
+.draw-fine { margin: .7rem 0 0; font-size: 12px; opacity: .65; }
+@media (prefers-reduced-motion: reduce) { .card-link { transition: none; } .card-link:hover, .card-link:focus-visible { transform: none; } }

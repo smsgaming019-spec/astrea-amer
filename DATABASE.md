@@ -75,10 +75,12 @@ Campaigns never overwrite base page settings: the public page is computed as *ba
 **coupons**, **coupon_redemptions**: reserved. **Not created until coupons are approved.**
 
 ## 8. Bundle Three — Reviews and engagement [P5]
-**surveys**: id, business_id, questions (json), is_active, timestamps.
-**survey_responses**: id, business_id, survey_id, answers (json), rating, device_hash, submitted_at. Visible to owner only.
-**draws**: id, business_id, month (`YYYY-MM`), status (`open|closed|drawn`), winner_entry_id, drawn_by, drawn_at, confirmed_by, confirmed_at.
-**draw_entries**: id, business_id, draw_id, name, phone, device_hash, created_at. Unique (draw_id, phone). No link to reviews.
+**engagement_settings**: business_id (PK), google_review_url, show_review_card, show_survey_card, show_draw_card, timestamps.
+**surveys**: id, business_id (unique), questions (json: id, type `rating|choice|text`, text_en/ar, options_en/ar, required; max 5), is_active, timestamps.
+**survey_responses**: id, business_id, survey_id, answers (json, each with a copy of its question), rating (first 1–5 answer), device_hash (HMAC, hidden), local_date, submitted_at. Unique (survey_id, device_hash, local_date). Visible to the business only.
+**draws**: id, business_id, month (`YYYY-MM`, business timezone), prize_en/ar, status (`open|drawn|confirmed`), winner_entry_id, entries_at_draw, drawn_by, drawn_at, confirmed_by, confirmed_at, timestamps. Unique (business_id, month).
+**draw_entries**: id, business_id, draw_id, name, phone (normalised), device_hash (HMAC, hidden), passed_over_at, created_at. Unique (draw_id, phone). No link to reviews or surveys.
+Review-link taps are stored in **link_clicks** with `link_type = google_review` and no page_link_id.
 
 ## 9. System [P1 audit/settings, rest later]
 **audit_logs**: id, actor_user_id, actor_role, business_id, action, subject_type, subject_id, before (json), after (json), ip_hash, user_agent, created_at. Append-only (no update or delete in app code).

@@ -122,6 +122,7 @@ return [
     // Phase 4
     'nav_cards' => 'البطاقات و QR',
     'nav_marketing' => 'التسويق',
+    'nav_engagement' => 'التقييمات والسحب',
     'nav_loyalty' => 'الولاء',
     'nav_analytics' => 'الزيارات',
 ];

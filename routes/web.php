@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\InitialPasswordController;
 use App\Http\Controllers\Dashboard\HomeController as DashboardHome;
 use App\Http\Controllers\HomeRedirectController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\EngagementController;
 use App\Http\Controllers\LoyaltyController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,18 @@ Route::post('/locale/{locale}', LocaleController::class)->middleware('throttle:p
 | Loyalty card, customer side (Bundle One). Needs the session: the tap token is bound to it.
 | Reached from /t/{uid} or /q/{code} of a loyalty card; 404 unless the business has the feature.
 */
+/*
+| Reviews and engagement, customer side (Bundle Three). 404 unless the business has the feature.
+| The draw and the review link are separate routes with nothing connecting them.
+*/
+Route::middleware('throttle:engagement')->name('engagement.')->group(function () {
+    Route::get('/r/{slug}', [EngagementController::class, 'review'])->name('review');
+    Route::get('/survey/{slug}', [EngagementController::class, 'survey'])->name('survey');
+    Route::post('/survey/{slug}', [EngagementController::class, 'submitSurvey'])->middleware('throttle:engagement-post')->name('survey.submit');
+    Route::get('/draw/{slug}', [EngagementController::class, 'draw'])->name('draw');
+    Route::post('/draw/{slug}', [EngagementController::class, 'enterDraw'])->middleware('throttle:engagement-post')->name('draw.enter');
+});
+
 Route::middleware('throttle:loyalty')->prefix('loyalty')->name('loyalty.')->group(function () {
     Route::get('/tap/{token}', [LoyaltyController::class, 'tap'])->where('token', '[A-Za-z0-9]{40}')->name('tap');
     Route::get('/{slug}', [LoyaltyController::class, 'show'])->name('show');
@@ -223,6 +236,24 @@ Route::middleware(['auth'])->group(function () {
                 Route::delete('/campaigns/{campaign}', [Dashboard\MarketingController::class, 'deleteCampaign'])->whereNumber('campaign')->name('campaigns.destroy');
                 Route::post('/campaigns/{campaign}/{action}', [Dashboard\MarketingController::class, 'campaignAction'])->whereNumber('campaign')->whereIn('action', ['activate', 'pause', 'resume', 'cancel'])->name('campaigns.action');
                 Route::get('/campaigns/{campaign}/preview', [Dashboard\MarketingController::class, 'preview'])->whereNumber('campaign')->name('campaigns.preview');
+            });
+        });
+        // Bundle Three — reviews and engagement. Each part needs its own unlocked feature and permission.
+        Route::prefix('engagement')->name('engagement.')->group(function () {
+            Route::middleware(['feature:google_review', 'permission:page.edit'])->group(function () {
+                Route::get('/reviews', [Dashboard\EngagementController::class, 'reviews'])->name('reviews');
+                Route::put('/reviews', [Dashboard\EngagementController::class, 'saveReviews'])->name('reviews.update');
+            });
+            Route::middleware('feature:survey')->group(function () {
+                Route::get('/survey', [Dashboard\EngagementController::class, 'survey'])->middleware('permission:survey.view')->name('survey');
+                Route::get('/survey/questions', [Dashboard\EngagementController::class, 'surveyForm'])->middleware('permission:owner')->name('survey.edit');
+                Route::put('/survey/questions', [Dashboard\EngagementController::class, 'saveSurvey'])->middleware('permission:owner')->name('survey.update');
+            });
+            Route::middleware(['feature:monthly_draw', 'permission:draw.manage'])->group(function () {
+                Route::get('/draw', [Dashboard\EngagementController::class, 'draw'])->name('draw');
+                Route::get('/draw/{draw}', [Dashboard\EngagementController::class, 'drawMonth'])->whereNumber('draw')->name('draw.month');
+                Route::put('/draw/{draw}', [Dashboard\EngagementController::class, 'saveDrawSettings'])->whereNumber('draw')->name('draw.update');
+                Route::post('/draw/{draw}/{action}', [Dashboard\EngagementController::class, 'drawAction'])->whereNumber('draw')->whereIn('action', ['pick', 'again', 'confirm'])->name('draw.action');
             });
         });
         Route::middleware('permission:analytics.view')->group(function () {

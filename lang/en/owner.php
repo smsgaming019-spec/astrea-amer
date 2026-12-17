@@ -122,6 +122,7 @@ return [
     // Phase 4
     'nav_cards' => 'Cards & QR',
     'nav_marketing' => 'Marketing',
+    'nav_engagement' => 'Reviews & draw',
     'nav_loyalty' => 'Loyalty',
     'nav_analytics' => 'Visits',
 ];

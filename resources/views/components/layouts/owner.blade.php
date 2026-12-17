@@ -10,6 +10,12 @@
         ['dashboard.marketing.events', 'events', 'offers.manage'],
         ['dashboard.marketing.campaigns', 'campaigns', 'campaigns.manage'],
     ])->first(fn ($m) => $ent->isEnabled($business, $m[1]) && $user->hasBusinessPermission($m[2]))[0] ?? null;
+    // Reviews & engagement (Bundle Three): first section this user may open.
+    $engagementRoute = collect([
+        ['dashboard.engagement.reviews', 'google_review', 'page.edit'],
+        ['dashboard.engagement.survey', 'survey', 'survey.view'],
+        ['dashboard.engagement.draw', 'monthly_draw', 'draw.manage'],
+    ])->first(fn ($m) => $ent->isEnabled($business, $m[1]) && $user->hasBusinessPermission($m[2]))[0] ?? null;
     $nav = array_values(array_filter([
         ['dashboard.home', 'nav_home', true, null],
         ['dashboard.page.edit', 'nav_page', $user->hasBusinessPermission('page.edit'), null],
@@ -17,6 +23,7 @@
         ['dashboard.analytics', 'nav_analytics', $user->hasBusinessPermission('analytics.view'), null],
         ['dashboard.loyalty.index', 'nav_loyalty', $loyaltyOn && ($user->isOwner() || collect(['customers.view', 'customers.reset_pin', 'redemptions.redeem', 'prizes.manage', 'fraud.review'])->contains(fn ($p) => $user->hasBusinessPermission($p))), null],
         [$marketingRoute ?? 'dashboard.home', 'nav_marketing', $marketingRoute !== null, null],
+        [$engagementRoute ?? 'dashboard.home', 'nav_engagement', $engagementRoute !== null, null],
         ['dashboard.bundles.index', 'nav_bundles', true, null],
         ['dashboard.staff.index', 'nav_staff', $user->isOwner(), null],
         ['dashboard.billing', 'nav_billing', $user->hasBusinessPermission('billing.view'), null],
@@ -50,7 +57,7 @@
     <nav class="max-w-[64rem] mx-auto px-5 overflow-x-auto" aria-label="{{ __('owner.nav_label') }}">
         <ul class="flex gap-6 text-[13px] whitespace-nowrap">
             @foreach ($nav as [$route, $label, $show, $count])
-                @php $active = request()->routeIs(preg_replace('/\.(index|edit|offers|events|campaigns)$/', '', $route).'*') && ($route !== 'dashboard.home' || request()->routeIs('dashboard.home')); @endphp
+                @php $active = request()->routeIs(preg_replace('/\.(index|edit|offers|events|campaigns|reviews|survey|draw)$/', '', $route).'*') && ($route !== 'dashboard.home' || request()->routeIs('dashboard.home')); @endphp
                 <li>
                     <a href="{{ route($route) }}" @class(['block py-3 no-underline border-b-2', 'border-gold text-paper font-semibold' => $active, 'border-transparent text-paper/60 hover:text-paper' => ! $active]) @if($active) aria-current="page" @endif>
                         {{ __('owner.'.$label) }}@if($count) <span class="text-gold tabular-nums">{{ $count }}</span>@endif

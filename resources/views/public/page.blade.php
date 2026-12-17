@@ -7,6 +7,9 @@
     $c = $look['colors'];
     $offers = $composed['offers'] ?? collect();
     $event = $composed['event'] ?? null;
+    // Bundle Three cards (review link, survey, monthly draw). The draw card is kept apart from the review card.
+    $eng = $embedUrl ? null : app(\App\Services\Engagement\EngagementService::class)->publicCards($business);
+    $langQ = '?lang='.app()->getLocale();
     $tz = $business->timezone;
     $pick = fn ($en, $arv) => $ar ? (filled($arv) ? $arv : $en) : (filled($en) ? $en : $arv);
     $headline = $pick($s['headline_en'] ?? null, $s['headline_ar'] ?? null) ?: $business->label;
@@ -105,6 +108,32 @@
                         @foreach ($offers as $i => $offer)<button type="button" data-dot="{{ $i }}" aria-label="{{ $i + 1 }} / {{ $offers->count() }}" @if($i === 0) aria-current="true" @endif></button>@endforeach
                     </div>
                 @endif
+            </section>
+        @endif
+
+        @if ($eng && ($eng['review'] || $eng['survey']))
+            <section class="feedback" aria-labelledby="fb-title">
+                <h2 id="fb-title" class="offers-title">{{ __('engagement.public.feedback') }}</h2>
+                @if ($eng['review'])
+                    <a class="card-link" href="{{ $preview ? '#' : route('engagement.review', $business->slug) }}" target="_blank" rel="noopener noreferrer nofollow">
+                        <span><strong>{{ __('engagement.public.review_title') }}</strong><small>{{ __('engagement.public.review_text') }}</small></span>
+                    </a>
+                @endif
+                @if ($eng['survey'])
+                    <a class="card-link" href="{{ route('engagement.survey', $business->slug).$langQ }}">
+                        <span><strong>{{ __('engagement.public.survey_card') }}</strong><small>{{ __('engagement.public.survey_card_text') }}</small></span>
+                    </a>
+                @endif
+            </section>
+        @endif
+
+        @if ($eng && $eng['draw'])
+            <section class="draw-card" aria-labelledby="draw-title">
+                <p class="event-type">{{ __('engagement.public.draw_eyebrow') }}</p>
+                <h2 id="draw-title">{{ __('engagement.public.draw_card') }}</h2>
+                @if ($eng['prize'])<p class="event-text">{{ $eng['prize'] }}</p>@endif
+                <a class="draw-cta" href="{{ route('engagement.draw', $business->slug).$langQ }}">{{ __('engagement.public.join') }}</a>
+                <p class="draw-fine">{{ __('engagement.public.draw_card_fine') }}</p>
             </section>
         @endif
 

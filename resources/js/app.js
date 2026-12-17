@@ -60,3 +60,26 @@ document.addEventListener('click', (event) => {
     button.dataset.move === 'up' ? sibling.before(row) : sibling.after(row);
     button.focus();
 });
+
+// 4. Monthly draw wheel. The server already picked the winner; this turns the wheel so the winner's segment
+//    stops under the pin, then reveals the name. Without motion (or JS) the result is simply shown.
+document.querySelectorAll('[data-wheel]').forEach((wheel) => {
+    const count = Number(wheel.dataset.count);
+    const index = Number(wheel.dataset.index);
+    const final = -(360 / count) * (index + 0.5);
+    const section = wheel.closest('[data-draw]');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!section?.hasAttribute('data-spin') || reduce) {
+        wheel.style.setProperty('--turn', `${final}deg`);
+        return;
+    }
+    section.classList.add('is-waiting');
+    wheel.style.setProperty('--turn', '0deg');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        wheel.classList.add('is-spinning');
+        wheel.style.setProperty('--turn', `${final - 360 * 6}deg`);
+    }));
+    const reveal = () => section.classList.remove('is-waiting');
+    wheel.addEventListener('transitionend', reveal, { once: true });
+    setTimeout(reveal, 5200);
+});

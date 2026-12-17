@@ -1,5 +1,5 @@
-{{-- Customer loyalty screens. The business's own logo and colours; the ASTREA name stays small at the bottom. --}}
-@props(['business', 'colors', 'logo' => null, 'title'])
+{{-- Customer screens (loyalty, survey, draw). The business's own logo and colours; the ASTREA name stays small at the bottom. --}}
+@props(['business', 'colors', 'logo' => null, 'title', 'js' => true])
 @php $ar = app()->getLocale() === 'ar'; @endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $ar ? 'rtl' : 'ltr' }}">
@@ -11,7 +11,7 @@
     <title>{{ $title }} — {{ $business->label }}</title>
     <meta name="theme-color" content="{{ $colors['background'] }}">
     <link rel="icon" href="{{ $logo ? route('media.show', $logo) : asset('favicon.ico') }}">
-    @vite(['resources/css/loyalty.css', 'resources/js/loyalty.js'])
+    @vite($js ? ['resources/css/loyalty.css', 'resources/js/loyalty.js'] : ['resources/css/loyalty.css'])
     <style>:root { --bg: {{ $colors['background'] }}; --fg: {{ $colors['text'] }}; --ac: {{ $colors['accent'] }}; }</style>
 </head>
 <body>

@@ -76,6 +76,24 @@ class VisitRecorder
         });
     }
 
+    /** A click on a link that is not a page link (e.g. the Google review card). */
+    public function clickUrl(Request $request, Business $business, string $type, string $url): void
+    {
+        if (! $this->shouldCount($request)) {
+            return;
+        }
+
+        $this->safely(function () use ($business, $type, $url) {
+            $now = now();
+            $click = new LinkClick;
+            $click->forceFill([
+                'business_id' => $business->id, 'page_link_id' => null, 'link_type' => $type, 'link_url' => mb_substr($url, 0, 500),
+                'clicked_at' => $now, 'local_date' => $now->copy()->setTimezone($business->timezone ?: config('app.timezone'))->toDateString(),
+            ]);
+            $this->tenant->forBusiness($business->id, fn () => $click->save());
+        });
+    }
+
     /** Counting must never stop a customer from reaching the page. */
     private function safely(callable $callback): void
     {
