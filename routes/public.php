@@ -21,6 +21,8 @@ Route::get('/bundles', [SiteController::class, 'bundles'])->name('site.bundles')
 Route::get('/about', [SiteController::class, 'about'])->name('site.about');
 Route::get('/faq', [SiteController::class, 'faq'])->name('site.faq');
 Route::get('/contact', [SiteController::class, 'contact'])->name('site.contact');
+Route::get('/demos', [SiteController::class, 'demos'])->name('site.demos');
+Route::get('/demos/{bundle}', [SiteController::class, 'demo'])->whereIn('bundle', \App\Support\Demo\DemoData::BUNDLES)->name('site.demo');
 Route::permanentRedirect('/pricing', '/bundles#pricing');
 
 // Managed tracking addresses (cards, QR codes, page links). Must come before /{slug}.

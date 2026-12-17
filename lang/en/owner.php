@@ -66,7 +66,8 @@ return [
 
     'bundles_purpose' => 'Extra features for your page. Locked bundles can be unlocked by ASTREA after payment.',
     'bundle_no_description' => 'Description coming soon.',
-    'demo_soon' => 'A live demo with sample data will be available here soon.',
+    'demo_link' => 'Try the live demo',
+    'demo_note' => 'Sample data only — the demo never touches your business.',
     'price_on_request' => 'Price on request',
     'bundle_active_note' => 'Included in your plan.',
     'bundle_already_active' => 'This bundle is already active.',

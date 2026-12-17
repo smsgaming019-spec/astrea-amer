@@ -2,7 +2,7 @@
 @php
     $ar = app()->getLocale() === 'ar';
     $other = $ar ? 'en' : 'ar';
-    $nav = ['products' => 'site.products', 'how' => 'site.how', 'bundles' => 'site.bundles', 'about' => 'site.about', 'faq' => 'site.faq', 'contact' => 'site.contact'];
+    $nav = ['products' => 'site.products', 'how' => 'site.how', 'bundles' => 'site.bundles', 'demos' => 'site.demos', 'about' => 'site.about', 'faq' => 'site.faq', 'contact' => 'site.contact'];
     $current = request()->route()?->getName();
     $switchUrl = url()->current().($other === 'ar' ? '?lang=ar' : '');
 @endphp
@@ -23,6 +23,7 @@
     <x-brand.head />
     <script>document.documentElement.classList.replace('no-js', 'js');try{if(sessionStorage.getItem('astrea-intro')==='1')document.documentElement.classList.add('intro-seen')}catch(e){}</script>
     @vite(['resources/css/site.css', 'resources/js/site.js'])
+    @stack('head')
 </head>
 <body data-page="{{ $page }}">
 <a href="#main" class="skip">{{ __('site.skip') }}</a>
@@ -46,7 +47,7 @@
         <nav class="site-nav" aria-label="{{ __('site.nav_label') }}" data-nav>
             <ul>
                 @foreach ($nav as $key => $route)
-                    <li><a href="{{ site_url($route) }}" class="site-nav__link" @if($current === $route) aria-current="page" @endif>{{ __('site.nav.'.$key) }}</a></li>
+                    <li><a href="{{ site_url($route) }}" class="site-nav__link" @if($current === $route || ($route === 'site.demos' && $current === 'site.demo')) aria-current="page" @endif>{{ __('site.nav.'.$key) }}</a></li>
                 @endforeach
             </ul>
         </nav>
@@ -61,7 +62,7 @@
     <div class="mobile-nav" id="mobile-nav" hidden data-mobile-nav>
         <ul>
             @foreach ($nav as $key => $route)
-                <li><a href="{{ site_url($route) }}" @if($current === $route) aria-current="page" @endif>{{ __('site.nav.'.$key) }}</a></li>
+                <li><a href="{{ site_url($route) }}" @if($current === $route || ($route === 'site.demos' && $current === 'site.demo')) aria-current="page" @endif>{{ __('site.nav.'.$key) }}</a></li>
             @endforeach
             <li><a href="{{ $switchUrl }}" hreflang="{{ $other }}" lang="{{ $other }}">{{ __('site.language') }}</a></li>
         </ul>

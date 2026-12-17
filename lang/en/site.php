@@ -8,6 +8,7 @@ return [
         'products' => 'Products',
         'how' => 'How it works',
         'bundles' => 'Bundles & pricing',
+        'demos' => 'Demos',
         'about' => 'About',
         'faq' => 'FAQ',
         'contact' => 'Contact',

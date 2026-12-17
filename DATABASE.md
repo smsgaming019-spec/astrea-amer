@@ -92,7 +92,7 @@ Review-link taps are stored in **link_clicks** with `link_type = google_review` 
 **jobs**, **failed_jobs**, **cache**: Laravel standard.
 
 ## Demo isolation
-Demo data lives in businesses with `is_demo = true`, seeded by a demo seeder. Analytics and billing exclude demo businesses. Locked-feature demos use these demo businesses, never real data.
+Bundle demos (Phase 6) use no database at all: fixed sample data (`App\Support\Demo\DemoData`) is rendered once and played in the visitor's browser, so a demo can never read or change a business. The `is_demo` flag stays available; Super Admin lists, analytics and billing already exclude `is_demo` businesses.
 
 ## Assumptions (approved 2026-12-17)
 - **A1:** loyalty customers are separate per business (one registration per business).

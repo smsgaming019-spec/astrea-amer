@@ -64,6 +64,20 @@ class SiteController extends Controller
         ]);
     }
 
+    /** Interactive bundle demos: fixed sample data, played in the browser. Nothing is read from or written to any business. */
+    public function demos(Request $request): View
+    {
+        return $this->page($request, 'demos', ['bundles' => $this->activeBundles()->keyBy('key')]);
+    }
+
+    public function demo(Request $request, string $bundle): View
+    {
+        $view = $this->page($request, 'demo', ['bundle' => $bundle]);
+
+        return $view->with('demo', \App\Support\Demo\DemoData::forBundle($bundle))
+            ->with('bundleModel', $this->activeBundles()->firstWhere('key', $bundle));
+    }
+
     private function page(Request $request, string $view, array $data = []): View
     {
         app()->setLocale($request->query('lang') === 'ar' ? 'ar' : 'en');
