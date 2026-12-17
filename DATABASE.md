@@ -1,0 +1,96 @@
+# DATABASE.md — ASTREA schema (all phases)
+
+Status: **DRAFT — awaiting owner approval. No migrations created yet.**
+Database: `astrea_platform` (MariaDB 10.4, utf8mb4). Tests: `astrea_platform_test`.
+
+## Conventions
+- Every tenant table has `business_id` (FK, indexed). Models use a `BelongsToBusiness` trait with a global scope; policies check `business_id` again. Super Admin bypasses the scope only through explicit, audited calls.
+- All times stored in UTC. "Calendar day" rules use the business's `timezone` and are stored as `local_date`.
+- Money: `decimal(12,2)` + `currency` (ISO 4217, 3 chars).
+- Bilingual text: `*_en` / `*_ar` columns.
+- Secrets (PIN, tokens, 2FA) are stored hashed or encrypted, never plain.
+- IPs and device fingerprints are stored as salted hashes (privacy).
+- Phases noted as [P1]…[P5]. Tables are created in the phase that needs them.
+
+## 1. Accounts and access [P1]
+**users**: id, business_id (null for Super Admin), name, email (unique), password, role (`super_admin|owner|staff`), locale (`en|ar`), status (`active|suspended`), suspended_at, suspended_reason, must_set_password, password_set_at, two_factor_secret (encrypted), two_factor_recovery_codes (encrypted), two_factor_confirmed_at, last_login_at, last_login_ip_hash, remember_token, timestamps, soft deletes.
+**password_reset_tokens**, **sessions**: Laravel standard.
+**permissions**: id, key (unique, e.g. `customers.view`, `prizes.manage`), label_en, label_ar, group. Seeded from code.
+**user_permissions**: user_id, permission_id. Only for staff; owners have all business permissions.
+**initial_password_tokens**: user_id, token_hash, expires_at, used_at. One-time link for first password setup.
+
+## 2. Businesses [P1]
+**businesses**: id, uuid, slug (unique, not in reserved list), name_en, name_ar, category, timezone (e.g. `Asia/Beirut`), default_locale, currency, status (`active|suspended|archived`), is_demo, contact_phone, contact_email, address, latitude, longitude, created_by, timestamps, soft deletes.
+
+## 3. Catalogue, subscriptions and billing [P1 tables, P2 UI]
+**bundles**: id, key (`loyalty|marketing|engagement`), name_en/ar, description_en/ar, is_active, sort.
+**features**: id, key (e.g. `loyalty_card`, `spin_wheel`, `scratch_win`, `offers`, `events`, `themes`, `campaigns`, `google_review`, `survey`, `monthly_draw`), name_en/ar, description_en/ar, is_core (core = always on, e.g. public page), sort.
+**bundle_features**: bundle_id, feature_id. Super Admin edits bundle contents here.
+**prices**: id, bundle_id (null = base plan), period (`monthly|yearly|one_time`), amount, currency, active_from, active_to.
+**activation_requests**: id, business_id, bundle_id, requested_by, status (`pending|approved|rejected|cancelled`), message, decided_by, decided_at, decision_note, timestamps.
+**subscriptions**: id, business_id, bundle_id (null = base plan), price_id, amount, currency, period, starts_at, expires_at, grace_days, grace_ends_at, status (`active|grace|expired|cancelled`), warned_7d_at, warned_3d_at, warned_expired_at, created_by, timestamps.
+**business_features**: id, business_id, feature_id, subscription_id, status (`locked|active|grace|expired`), unlocked_by, unlocked_at, locked_at. **The single server-side source of truth for "is this feature on?"** Default for every optional feature = `locked`.
+**invoices**: id, business_id, subscription_id, number (unique), issue_date, due_date, subtotal, tax, total, currency, status (`draft|issued|paid|void`), paid_at, payment_method (free text: cash, bank transfer…), payment_reference, confirmed_by, notes, timestamps.
+**invoice_items**: id, invoice_id, description, quantity, unit_price, total.
+
+## 4. Public page and themes [P3]
+**themes**: id, key, name_en/ar, is_system, tokens (json: colours, fonts, spacing), adjustable (json: which tokens owners may change and limits), custom_html_path (optional, Super Admin only), is_active, created_by, timestamps.
+**pages**: id, business_id (unique), theme_id, draft_version_id, published_version_id.
+**page_versions**: id, business_id, page_id, version_no, status (`draft|published|archived`), mode (`builder|custom_html`), settings (json: logo, background, colours, layout), custom_html_path, created_by, published_by, published_at, timestamps.
+**page_links**: id, business_id, page_version_id, type (`instagram|facebook|tiktok|google_review|whatsapp|maps|menu|custom`), url, label_en/ar, sort, is_visible.
+**media**: id, business_id, purpose (`logo|background|offer|prize|theme|other`), disk, path, mime, size, width, height, checksum, uploaded_by, timestamps. Files stored outside public root, served via controlled route; type and size validated.
+
+## 5. NFC and QR center [P4]
+**nfc_cards**: id, uid (unique public code in URL), business_id (nullable until assigned), purpose (`main_page|loyalty`), chip_type (`ntag213|ntag215|ntag424`), card_color (`black|white`), form (`card|stand`), status (`unassigned|active|inactive|lost`), destination_url (null = business page), last_chip_counter, assigned_at, notes, timestamps.
+**qr_codes**: id, code (unique), business_id, purpose (`main_page|loyalty`), destination_url, status, created_by, timestamps.
+**page_visits**: id, business_id, source (`nfc|qr|direct`), nfc_card_id, qr_code_id, visited_at, local_date, ip_hash, device_hash, user_agent (truncated), referrer, chip_counter. Real requests only.
+**link_clicks**: id, business_id, page_link_id, page_visit_id, clicked_at.
+Destination changes are recorded in **audit_logs**.
+
+## 6. Bundle One — Loyalty [P5]
+**loyalty_settings**: business_id (PK), strictness (`relaxed|normal|strict`), token_ttl_seconds (30–60), location_check (bool), latitude, longitude, radius_m, pin_lock_minutes, max_accounts_per_device.
+**loyalty_customers**: id, business_id, name, phone (E.164), pin_hash, pin_is_temporary, failed_pin_attempts, locked_until, status (`active|blocked`), registered_at, last_visit_at, timestamps. Unique (business_id, phone). *(Assumption A1)*
+**devices**: id, business_id, device_hash, first_seen_at, last_seen_at.
+**loyalty_customer_devices**: loyalty_customer_id, device_id, first_seen_at.
+**tap_tokens**: id, business_id, nfc_card_id, token_hash (unique), session_hash, chip_counter, issued_at, expires_at, used_at, ip_hash, device_id. Redeemed with an atomic `UPDATE … WHERE used_at IS NULL AND expires_at > now()`.
+**verifiers**: verification strategy is code (`StaticUrlVerifier` now, `Ntag424Verifier` later), chosen per card by `chip_type`. No table needed.
+**loyalty_visits**: id, business_id, loyalty_customer_id, tap_token_id, local_date, visited_at, cycle_no, visit_no (1–7), latitude, longitude, accuracy_m, device_id, signals (json). **Unique (business_id, loyalty_customer_id, local_date)** = one point per day enforced by the database.
+**prizes**: id, business_id, name_en/ar, media_id, probability_bp (basis points; active prizes must total exactly 10000 = 100%), stock_total, stock_remaining (null = unlimited), is_active, sort, timestamps. *(Assumption A3)*
+**loyalty_rewards**: id, business_id, loyalty_customer_id, cycle_no, earned_at, game (`wheel|scratch`), prize_id, decided_at, status (`awaiting_choice|awarded|redeemed|void`). Unique (loyalty_customer_id, cycle_no). Prize chosen server-side in a transaction with stock row lock.
+**redemption_codes**: id, business_id, loyalty_reward_id, code (unique, random), status (`issued|redeemed|void`), redeemed_at, redeemed_by.
+**fraud_flags**: id, business_id, loyalty_customer_id, device_id, type (`multi_account_device|rapid_repeat|location_mismatch|counter_replay|token_reuse|odd_pattern`), details (json), status (`open|dismissed|confirmed`), reviewed_by, reviewed_at, timestamps.
+
+## 7. Bundle Two — Offers and marketing [P5]
+**offers**: id, business_id, name_en/ar, media_id, old_price, new_price, currency, starts_at, ends_at, is_active, sort, timestamps.
+**events**: id, business_id, name_en/ar, type (`happy_hour|black_friday|holiday|anniversary|custom`), starts_at, ends_at, theme_id, banner_en/ar, status, timestamps.
+**event_offers**: id, event_id, kind (`discount|free_item|special_price`), offer_id, value, description_en/ar.
+**campaigns**: id, business_id, name, starts_at, ends_at, theme_id, status (`draft|scheduled|active|paused|cancelled|completed`), activated_by, activated_at, paused_at, cancelled_at, timestamps.
+**campaign_items**: id, campaign_id, item_type (`offer|event`), item_id.
+Campaigns never overwrite base page settings: the public page is computed as *base + active campaign overlays*, so pausing or cancelling a campaign removes only its own overlay. Conflicts (overlapping dates with competing themes) are detected on save.
+**coupons**, **coupon_redemptions**: reserved. **Not created until coupons are approved.**
+
+## 8. Bundle Three — Reviews and engagement [P5]
+**surveys**: id, business_id, questions (json), is_active, timestamps.
+**survey_responses**: id, business_id, survey_id, answers (json), rating, device_hash, submitted_at. Visible to owner only.
+**draws**: id, business_id, month (`YYYY-MM`), status (`open|closed|drawn`), winner_entry_id, drawn_by, drawn_at, confirmed_by, confirmed_at.
+**draw_entries**: id, business_id, draw_id, name, phone, device_hash, created_at. Unique (draw_id, phone). No link to reviews.
+
+## 9. System [P1 audit/settings, rest later]
+**audit_logs**: id, actor_user_id, actor_role, business_id, action, subject_type, subject_id, before (json), after (json), ip_hash, user_agent, created_at. Append-only (no update or delete in app code).
+**admin_previews**: id, admin_user_id, business_id, reason, started_at, ended_at. Every Super Admin preview of a business.
+**settings**: id, business_id (null = platform), key, value (json). Unique (business_id, key).
+**notifications**: Laravel standard (in-app).
+**idempotency_keys**: id, key (unique), scope, actor, response_code, created_at. Blocks duplicate submits on points/prizes/redemptions/entries.
+**backups**: id, type (`database|files`), path, size, checksum, status, started_at, finished_at, triggered_by, restored_at, restored_by.
+**jobs**, **failed_jobs**, **cache**: Laravel standard.
+
+## Demo isolation
+Demo data lives in businesses with `is_demo = true`, seeded by a demo seeder. Analytics and billing exclude demo businesses. Locked-feature demos use these demo businesses, never real data.
+
+## Assumptions pending owner answers
+- **A1:** loyalty customers are separate per business (one registration per business).
+- **A2:** after the 7th visit and reward, the counter restarts (cycle_no + 1).
+- **A3:** owner may add a "no prize / thank you" entry; if every prize is out of stock, the game is not shown and the owner is alerted.
+- **A4:** grace period is stored per subscription (`grace_days`); default to be decided.
+- **A5:** a base plan (page + dashboard) is possible via `bundle_id = null`.
+- **A6:** each business has its own currency.

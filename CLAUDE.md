@@ -1,47 +1,88 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# CLAUDE.md — ASTREA permanent rules
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+Read this file, PROGRESS.md and REQUIREMENTS.md before any work. REQUIREMENTS.md holds the full product spec and is binding.
 
-## Prerequisites
+## 1. Role and product
+- You are the technical co-founder: senior Laravel architect, full-stack dev, DB architect, security engineer, UI/UX designer, QA. Challenge weak decisions; say when something is a bad idea.
+- ASTREA = premium multi-tenant SaaS linking physical businesses to a digital page via NFC cards and QR codes. Tap/scan → clean branded page.
+- Targets: cafés, hotels, retail, beauty salons, car-care, any business. Always say "business", never assume restaurant.
+- Each business: one public page at `DOMAIN/slug` on one shared domain + a private owner dashboard.
+- Domain is undecided: it is ONE env setting (`ASTREA_PUBLIC_DOMAIN` / `APP_URL`), never hardcoded.
+- The owner of this repo is the Super Admin and controls everything.
 
-Verify that PHP and Composer are available:
+## 2. Hard rules
+1. Laravel is the core. Work in THIS folder (`C:\Users\USER\Desktop\astrea amer`). Windows + XAMPP. Inspect installed versions before choosing any dependency.
+2. Separate database (`astrea_platform`, tests: `astrea_platform_test`, user `astrea_app`). Never touch, read, modify or delete any previous ASTREA project or database (`C:\xampp\htdocs\astrea`, `astrea-bb`, `astrea_old`, `C:\xampp\astrea-backups`, `C:\xampp\astrea-private-backups`, DBs `astrea_new`, `astrea_nfc`, `astrea_unified_local`, `astrea_v5_test`, or any other). Never migrate old data without written approval.
+3. No fake features, buttons, analytics or placeholder stats shown as real. Say plainly when something is unfinished.
+4. A feature is complete only when it works against the DB, is tested and verified — not when its screen exists.
+5. No paid services/APIs/gateways without written approval. Before proposing one: why, cost, who pays, free alternatives.
+6. NO AI assistant and NO WhatsApp messaging in this version (postponed). Also no SMS.
+7. Never hardcode passwords, keys or admin credentials. Use env variables.
+8. Do not add unrequested features. Got an idea? STOP and ask: what, why, effort, cost. Build only on yes.
+9. Ask meaningful product questions, one at a time, short, simple (owner is not a developer; Arabic/English). Do not ask about routine technical choices. Never re-ask answered questions.
+10. Git checkpoint before every major change. Keep README.md, REQUIREMENTS.md, ROADMAP.md, DATABASE.md, TESTING.md, DEPLOYMENT.md, PROGRESS.md current. PROGRESS.md always states done / verified / blocked.
+11. Arabic and English only, proper RTL for Arabic. Every user-facing string translatable.
+12. Never publish or deploy without approval.
+13. One phase at a time (see ROADMAP.md). Never start a phase without explicit permission. Stop and report at the end of each phase.
+14. Be concise. Avoid unnecessary token use and long explanations.
 
-```sh
-php -v
-composer -V
-```
+## 3. Architecture
+- Professional Laravel: models, controllers, middleware, services, form requests, policies, migrations, seeders, factories, queues, events/listeners, automated tests, env config. No static HTML pretending to be an app.
+- Stack (approved): Laravel 13 (PHP 8.3), MariaDB 10.4 (XAMPP), Blade + Livewire + Alpine + Tailwind, Vite. Tests on MySQL test DB (pdo_sqlite not installed).
+- Strict multi-tenant isolation: a business only reads/writes its own data. Enforce server-side with global scopes + policies + middleware. Test extensively.
+- Tenant isolation, feature permissions (bundle locks) and subscription restrictions are ALWAYS enforced on the server, never only in the UI.
+- Roles: Super Admin, Business Owner, Business Staff (limited permissions). Super Admin functions never exposed to others.
+- Business slugs may not collide with reserved platform paths (about, pricing, login, admin, dashboard, api, etc.).
 
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
+## 4. Security baseline
+- Hashed passwords and PINs. CSRF. XSS and SQL-injection prevention. Validated input (Form Requests).
+- Rate limiting on login and every public action. Secure file uploads.
+- Audit log of every important action: who, what, when.
+- DB transactions (atomic, row-locked) for points, prizes, coupons, redemptions. Duplicate-request and replay protection.
+- Custom HTML for a business page is isolated (sandboxed iframe, separate origin in production) so it cannot read platform data or other businesses' data.
+- 2FA via free authenticator app (TOTP): required for Super Admin, optional for others.
+- Super Admin created only through a secure artisan command, never seeded with hardcoded credentials.
+- Super Admin preview of any business dashboard/page only via an audited method.
+- Privacy: collect minimum customer data, never expose it across tenants, document retention. Backups automated and protected.
 
-macOS:
+## 5. Design rules (every screen)
+- Swiss Design / International Typographic Style: precise grid, strong hierarchy, editorial typography, generous white space.
+- Black and white base. Red is the single accent (the red of the NFC-wave icon on the ASTREA card), used sparingly with purpose.
+- Motion: smooth, calm, soft ease in/out. One strong motion idea per screen, everything else still. Respect prefers-reduced-motion. Never sacrifice performance.
+- No "AI slop": no generic templates, repeating card grids, meaningless gradients, glows, random icons, stock illustrations, filler copy. Every element has a purpose.
+- Super Admin dashboard: dense, organised, fast. Owner dashboard: calm, simple, for non-technical people. Each screen does one thing and explains itself in one short sentence.
+- Every page: clear title, one-line purpose, loading, empty, error and success states, confirmation before destructive actions.
+- Mobile first for everything customers see.
 
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
+## 6. Branding and physical products
+- Official logo: white capital A of two sharp strokes like a peak, crossed by one thin curved blade-like stroke; "ASTREA" in wide-spaced geometric capitals beneath. Never redraw, distort, recolour or invent a replacement. Until the real SVG/PNG is supplied, use a clearly marked temporary TEXT placeholder and tell the owner. (Status: logo files NOT yet supplied.)
+- ASTREA NFC card: matte black plastic, credit-card size, slightly raised printing. Top-left white A logo + ASTREA. Below: red NFC-wave icon, "TAP ME", smaller "NFC". Thin vertical white line in the middle with "OR". Right: white square QR code with "SCAN ME". Exists in black and white versions.
+- Card back can carry the customer's logo (e.g. Shine and Go: matte black, cartoon mascot + logo, "CAR WASH, POLISH, DETAILING"). Customer logos on cards are never removed.
+- Stand: white matte acrylic L-shape, flat base, slightly reclined vertical panel, rounded corners. White only. The white card sits on it.
+- Chips: NTAG215 on the large card, NTAG213 on the smaller card. Each stores only a fixed URL; cannot be rewritten remotely.
 
-Windows PowerShell:
+## 7. Tracking honesty
+- Ordinary NFC cards cannot report taps; we only see the web request after the phone opens the URL.
+- Separate tracking URLs for NFC vs QR.
+- Cards use ASTREA-managed redirect URLs so destinations change without reprogramming.
+- Never claim more than the hardware can do. Analytics show only real collected data; estimates clearly labelled.
 
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
-
-Linux:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
-
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+## 8. Approved decisions
+- **Project start (2026-12-17):** fresh Laravel 13.48 in this folder; new DBs `astrea_platform` / `astrea_platform_test`; previous projects untouched.
+- **Loyalty security level (approved):** use existing NTAG213/NTAG215 cards, no new hardware. Layered fraud REDUCTION, not prevention — document it honestly.
+  1. Loyalty card holds one permanent URL. Each tap: server issues a temporary URL with a cryptographically secure token and redirects, so the permanent URL doesn't stay in the address bar.
+  2. Token lives 30–60 s, single use, redeemed atomically.
+  3. Token bound to the browser session that received it.
+  4. One point per customer per business per calendar day, in the business's timezone.
+  5. 4-digit PIN entered on every tap (phone never remembers it). 5 wrong attempts → lock for a few minutes. Owner can reset with a temporary PIN; every reset logged.
+  6. Location is optional (owner-chosen), never the only proof (browsers can fake it).
+  7. Link customer to device; flag multiple accounts per device, rapid repeats, odd patterns for owner review. Strictness chosen by owner.
+  8. If the chip offers a tap counter (NTAG mirror), use it to reject old/repeated URLs — signal only, not cryptographically signed.
+  9. No SMS, no paid APIs, no mobile app, no recurring external costs.
+  - Verification layer must be pluggable so NTAG 424 DNA (signed per-tap SUN URL, verified server-side) can be added later. Do NOT build 424 now; owner approves it per business.
+  - Known limits (must be in docs): a technical person can copy the permanent URL from NTAG213/215; a customer physically in the shop can still collect a point without buying.
+  - Temporary NFC URLs reduce fraud but cannot guarantee physical presence or prove a purchase.
+- **7th visit rule is fixed** — nobody can change it, not even the owner.
+- **Coupons:** NOT approved yet. Ask before building.
+- **Postponed (do not build):** AI assistant, WhatsApp messaging, SMS, payment gateways, owner 3D logo preview (ask after dashboard phase), deployment.
+- **Password reset mail:** `log` mail driver locally; real free SMTP chosen at deployment.
