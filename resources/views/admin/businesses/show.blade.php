@@ -108,6 +108,9 @@
                     <p class="text-[13px] text-mute mb-3">{{ __('admin.suspend_explainer') }}</p>
                     <x-admin.action :action="route('admin.businesses.suspend', $business)" :label="__('admin.suspend_business')" :confirm="__('admin.confirm_suspend_business', ['name' => $business->label])" reason danger />
                 @else
+                    @if ($business->suspension_cause === 'base_plan_expired')
+                        <p class="text-[13px] text-signal mb-3">{{ __('admin.suspended_base_plan') }}</p>
+                    @endif
                     <x-admin.action :action="route('admin.businesses.reactivate', $business)" :label="__('admin.reactivate_business')" :confirm="__('admin.confirm_reactivate_business', ['name' => $business->label])" />
                 @endif
                 @if ($business->status->value !== 'archived')

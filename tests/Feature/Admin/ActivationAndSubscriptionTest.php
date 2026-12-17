@@ -286,6 +286,73 @@ class ActivationAndSubscriptionTest extends TestCase
         $this->assertFalse($this->enabled());
     }
 
+    private function basePlan(array $over = []): Subscription
+    {
+        return app(SubscriptionService::class)->create($this->business, null, array_merge([
+            'amount' => 30, 'currency' => 'USD', 'period' => 'monthly', 'starts_at' => now()->subMonth(), 'expires_at' => now()->addHour(), 'grace_days' => 3,
+        ], $over), $this->admin);
+    }
+
+    public function test_ended_base_plan_suspends_business_after_grace_and_renewal_reactivates(): void
+    {
+        Notification::fake();
+        $sub = $this->basePlan();
+        $service = app(SubscriptionService::class);
+
+        $this->travel(2)->hours();
+        $service->sweep();
+        $this->assertSame('grace', $this->platform(fn () => $sub->fresh())->status);
+        $this->assertTrue($this->owner->fresh()->canAccess()); // still running during grace
+
+        $this->travel(3)->days();
+        $service->sweep();
+        $business = $this->business->fresh();
+        $this->assertSame(\App\Enums\BusinessStatus::Suspended, $business->status);
+        $this->assertSame('base_plan_expired', $business->suspension_cause);
+        $this->assertFalse($this->owner->fresh()->canAccess());
+        $this->assertSame(1, User::whereKey($this->owner->id)->count()); // data kept
+        Notification::assertSentTo($this->admin, SubscriptionStage::class, fn ($n) => $n->toArray($this->admin)['stage'] === 'suspended');
+        $this->get("/admin/businesses/{$this->business->id}")->assertSee(__('admin.suspended_base_plan'));
+
+        $this->post("/admin/subscriptions/{$sub->id}/renew", ['expires_at' => now()->addMonth()->toDateString()])->assertSessionHas('success');
+        $business = $this->business->fresh();
+        $this->assertSame(\App\Enums\BusinessStatus::Active, $business->status);
+        $this->assertNull($business->suspension_cause);
+        $this->assertTrue($this->owner->fresh()->canAccess());
+    }
+
+    public function test_base_plan_never_lifts_a_manual_suspension(): void
+    {
+        Notification::fake();
+        $sub = $this->basePlan(['grace_days' => 0]);
+        $this->post("/admin/businesses/{$this->business->id}/suspend", ['reason' => 'Fraud check']);
+        $this->assertSame('manual', $this->business->fresh()->suspension_cause);
+
+        $this->travel(2)->hours();
+        app(SubscriptionService::class)->sweep();
+        $this->assertSame('manual', $this->business->fresh()->suspension_cause);
+
+        $this->post("/admin/subscriptions/{$sub->id}/renew", ['expires_at' => now()->addMonth()->toDateString()]);
+        $this->assertSame(\App\Enums\BusinessStatus::Suspended, $this->business->fresh()->status);
+    }
+
+    public function test_new_base_plan_reactivates_auto_suspended_business_but_bundle_expiry_does_not_suspend(): void
+    {
+        Notification::fake();
+        app(SubscriptionService::class)->create($this->business, $this->loyalty, [
+            'amount' => 10, 'currency' => 'USD', 'period' => 'monthly', 'starts_at' => now()->subMonth(), 'expires_at' => now()->addHour(), 'grace_days' => 0,
+        ], $this->admin);
+        $this->basePlan(['grace_days' => 0]);
+
+        $this->travel(2)->hours();
+        app(SubscriptionService::class)->sweep();
+        $this->assertSame('base_plan_expired', $this->business->fresh()->suspension_cause);
+
+        $this->post('/admin/subscriptions', $this->subData(['business_id' => $this->business->id, 'bundle_id' => '']))->assertSessionHasNoErrors();
+        $this->assertSame(\App\Enums\BusinessStatus::Active, $this->business->fresh()->status);
+        $this->assertFalse($this->enabled()); // the expired bundle stays locked
+    }
+
     public function test_subscription_list_filters(): void
     {
         app(SubscriptionService::class)->create($this->business, $this->loyalty, [

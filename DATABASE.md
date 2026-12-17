@@ -30,6 +30,8 @@ Database: `astrea_platform` (MariaDB 10.4, utf8mb4). Tests: `astrea_platform_tes
 **activation_requests**: id, business_id, bundle_id, requested_by, status (`pending|approved|rejected|cancelled`), message, decided_by, decided_at, decision_note, timestamps.
 **subscriptions**: id, business_id, bundle_id (null = base plan), price_id, amount, currency, period, starts_at, expires_at, grace_days, grace_ends_at, status (`scheduled|active|grace|expired|cancelled`), warned_7d_at, warned_3d_at, warned_expired_at, activation_request_id, cancelled_at, cancel_reason, notes, created_by, timestamps. Rule (service-enforced, row-locked): at most one open (scheduled/active/grace) subscription per business + bundle. [P2]
 **business_features**: id, business_id, feature_id, subscription_id, status (`locked|active|grace|expired`), unlocked_by, unlocked_at, locked_at. **The single server-side source of truth for "is this feature on?"** Default for every optional feature = `locked`.
+**businesses.suspension_cause** [P2]: null | `manual` | `base_plan_expired`.
+
 **invoices**: id, business_id, subscription_id, number (unique, null while draft, `INV-YYYY-####` given at issue), issued_at, voided_at, void_reason, issue_date, due_date, subtotal, tax, total, currency, status (`draft|issued|paid|void`), paid_at, payment_method (free text: cash, bank transfer…), payment_reference, confirmed_by, notes, timestamps.
 **invoice_items**: id, invoice_id, description, quantity, unit_price, total.
 

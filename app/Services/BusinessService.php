@@ -42,7 +42,10 @@ class BusinessService
     public function changeStatus(Business $business, BusinessStatus $status, User $actor, ?string $reason = null): Business
     {
         $before = $business->status->value;
-        $business->forceFill(['status' => $status])->save();
+        $business->forceFill([
+            'status' => $status,
+            'suspension_cause' => $status === BusinessStatus::Suspended ? 'manual' : null,
+        ])->save();
 
         $this->audit->log('business.status_changed', $business, before: ['status' => $before], after: ['status' => $status->value, 'reason' => $reason], actor: $actor, businessId: $business->id);
 

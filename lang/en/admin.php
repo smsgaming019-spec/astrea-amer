@@ -285,7 +285,8 @@ return [
     'subscription_not_open' => 'This subscription is already closed.',
     'subscription_mismatch' => 'This subscription belongs to another business.',
     'price_mismatch' => 'This price belongs to another bundle.',
-    'stages_explainer' => 'Owners are warned 7 days and 3 days before the end date, and again when it ends. After the grace period the bundle locks. Data is never deleted.',
+    'stages_explainer' => 'Owners are warned 7 days and 3 days before the end date, and again when it ends. After the grace period the bundle locks; for the base plan, the business’s page and dashboard are suspended until renewal. Data is never deleted.',
+    'suspended_base_plan' => 'Suspended automatically: the base plan ended. Renewing the base plan reactivates it.',
 
     // Invoices
     'invoices' => 'Invoices',
@@ -344,6 +345,7 @@ return [
         'warn_3d' => ':bundle of :business ends in 3 days.',
         'grace' => ':bundle of :business has ended and is in its grace period.',
         'expired' => ':bundle of :business has ended and is now locked.',
+        'suspended' => 'The base plan of :business has ended. Its page and dashboard are suspended until it is renewed.',
     ],
     'n_unknown' => 'Notification',
 

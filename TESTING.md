@@ -5,7 +5,7 @@
 - Every test uses `RefreshDatabase`.
 
 ## Last run — 2026-12-17
-**121 tests, all passed.**
+**124 tests, all passed.**
 
 | File | Covers |
 |---|---|
@@ -20,7 +20,7 @@
 | Admin/BusinessManagementTest | create (all features locked, slug lower-cased), reserved/duplicate/malformed slugs, validation, update with before/after audit, suspend (reason required, accounts blocked) / reactivate, archive keeps data, filters, 404 |
 | Admin/AccountManagementTest | create owner (setup link once, no password, mail sent, audited), staff with ticked permissions only, role super_admin refused, duplicate email, edit permissions, business/role immutable, suspend kills sessions + rotates remember token, new setup link invalidates old, other Super Admins protected, filters |
 | Admin/CatalogueTest | seeded bundles/features, bundle edit (core features excluded), names required, new features locked for existing businesses, feature edit, prices add/validate/end/history |
-| Admin/ActivationAndSubscriptionTest | optional features locked by default, request notifies admin + duplicate refused, approve unlocks, end date = end of day in business timezone, double decision refused, reject needs reason, price of other bundle refused, price fills amount, validation, one open subscription per bundle, future start, 7-day/3-day warnings once each, grace then lock (data kept), zero grace, sweep command, renew, cancel, feature middleware 403 → 200, grace days default 3 and editable, base plan unlocks nothing, filters, tenant scope still fails closed |
+| Admin/ActivationAndSubscriptionTest | optional features locked by default, request notifies admin + duplicate refused, approve unlocks, end date = end of day in business timezone, double decision refused, reject needs reason, price of other bundle refused, price fills amount, validation, one open subscription per bundle, future start, 7-day/3-day warnings once each, grace then lock (data kept), zero grace, sweep command, renew, cancel, feature middleware 403 → 200, grace days default 3 and editable, base plan unlocks nothing, ended base plan suspends business after grace + renewal/new base plan reactivates, manual suspension never lifted automatically, bundle expiry never suspends, filters, tenant scope still fails closed |
 | Admin/InvoiceTest | server-computed totals (client total ignored), at least one item, draft editable / issued frozen, sequential numbers, manual payment only when issued + validation, void needs reason, foreign subscription refused, overdue filter + overview |
 | Admin/NotificationsActivitySearchTest | activation notification + mark read, mark all read, cannot read another user's notification, activity filters + bad date, audit log immutable, search businesses/people/invoices, short query hint, wildcard escaped |
 | Tenancy/TenantIsolationTest | scoped reads, fail-closed without tenant, platform mode, auto business_id, cannot write for other business, cannot write without tenant, cannot move row, bulk update scoped, HTTP 404 for other business (owner + staff), policy denies cross-business, staff needs billing permission, child rows (invoice items) isolated via parent |

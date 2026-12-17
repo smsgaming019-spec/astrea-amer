@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\BusinessStatus;
 use App\Enums\Role;
 use App\Models\Bundle;
 use App\Models\Business;
@@ -65,6 +66,7 @@ class SubscriptionService
             if ($bundle && $sub->status === 'active') {
                 $this->entitlements->unlockBundle($business, $bundle, $sub, $actor);
             }
+            $this->reactivateAfterBasePlan($sub, $actor);
 
             $this->audit->log('subscription.created', $sub, after: $sub->only(['bundle_id', 'amount', 'currency', 'starts_at', 'expires_at', 'grace_days', 'status']), actor: $actor);
 
@@ -96,6 +98,7 @@ class SubscriptionService
             if ($sub->status === 'active' && ($bundle = $this->bundleOf($sub))) {
                 $this->entitlements->unlockBundle($this->businessOf($sub), $bundle, $sub, $actor);
             }
+            $this->reactivateAfterBasePlan($sub, $actor);
 
             $this->audit->log('subscription.renewed', $sub, before: $before, after: $sub->only(['status', 'expires_at']), actor: $actor);
 
@@ -140,6 +143,7 @@ class SubscriptionService
                 if ($bundle = $this->bundleOf($sub)) {
                     $this->entitlements->unlockBundle($this->businessOf($sub), $bundle, $sub, null);
                 }
+                $this->reactivateAfterBasePlan($sub, null);
                 $this->audit->log('subscription.started', $sub);
                 $counts['started']++;
             });
@@ -201,7 +205,41 @@ class SubscriptionService
             $this->entitlements->lockBundle($this->businessOf($sub), $bundle, null, 'subscription_expired');
         }
         $this->audit->log('subscription.expired', $sub);
+
+        if ($bundle === null) {
+            // Owner decision 2026-12-17: an ended base plan suspends the page and dashboard. Data is kept.
+            $this->suspendForBasePlan($this->businessOf($sub));
+            $this->notify($sub, 'suspended');
+
+            return;
+        }
+
         $this->notify($sub, 'expired');
+    }
+
+    private function suspendForBasePlan(Business $business): void
+    {
+        $locked = Business::whereKey($business->id)->lockForUpdate()->first();
+        if ($locked->status !== BusinessStatus::Active) {
+            return; // already suspended by hand or archived: leave the Super Admin's decision alone
+        }
+
+        $locked->forceFill(['status' => BusinessStatus::Suspended, 'suspension_cause' => 'base_plan_expired'])->save();
+        $this->audit->log('business.status_changed', $locked, before: ['status' => 'active'], after: ['status' => 'suspended', 'reason' => 'base_plan_expired'], businessId: $locked->id);
+    }
+
+    /** A base plan became active again: lift only a suspension that the system made itself. */
+    private function reactivateAfterBasePlan(Subscription $sub, ?User $actor): void
+    {
+        if ($sub->bundle_id !== null || $sub->status !== 'active') {
+            return;
+        }
+
+        $locked = Business::whereKey($sub->business_id)->lockForUpdate()->first();
+        if ($locked->status === BusinessStatus::Suspended && $locked->suspension_cause === 'base_plan_expired') {
+            $locked->forceFill(['status' => BusinessStatus::Active, 'suspension_cause' => null])->save();
+            $this->audit->log('business.status_changed', $locked, before: ['status' => 'suspended'], after: ['status' => 'active', 'reason' => 'base_plan_renewed'], actor: $actor, businessId: $locked->id);
+        }
     }
 
     private function notify(Subscription $sub, string $stage): void

@@ -27,7 +27,7 @@ All under `/admin`, Super Admin only, 2FA required, rate-limited (300/min). Ever
 - Design: Swiss grid, black/white + one red accent, self-hosted fonts (Inter, IBM Plex Sans Arabic), one motion idea (`.rise`), reduced-motion respected.
 
 ## Verified
-- **121 automated tests, all passing** (see TESTING.md).
+- **124 automated tests, all passing** (see TESTING.md).
 - Every admin route checked: guest → login, owner/staff → 403, Super Admin without 2FA → security page.
 - Browser smoke test on the real dev server: sign in + 2FA, overview, create business (reserved address error shown, then success), confirm dialog, Arabic RTL with Arabic bundle names. No server errors.
 - `npm run build` succeeds.
@@ -35,7 +35,7 @@ All under `/admin`, Super Admin only, 2FA required, rate-limited (300/min). Ever
 ## Not done / pending
 - Phase 3–6.
 - A temporary smoke-test Super Admin (`smoke-admin@astrea.test`, suspended, unknown password) and a test business "Smoke Test Café" remain in the **dev** DB `astrea_platform`. Resetting the dev DB (`php artisan migrate:fresh --seed`) removes them; it was not run automatically.
-- Base-plan subscription (no bundle) only tracks dates and warnings; it locks nothing on expiry (behaviour not decided).
+- Base plan expiry: business suspended automatically after grace; renewal reactivates it (manual suspensions untouched).
 - Activity log shows action codes (e.g. `business.status_changed`), not translated sentences.
 
 ## Blocked
