@@ -20,7 +20,7 @@
         <form method="POST" action="{{ route('renewal.request') }}" novalidate>
             @csrf
             <label for="message">{{ __('renewal.message') }}</label>
-            <textarea id="message" name="message" rows="3" maxlength="1000" style="width:100%;padding:.7rem;border:1px solid var(--ink);border-radius:0;font:inherit">{{ old('message') }}</textarea>
+            <textarea id="message" name="message" rows="3" maxlength="1000">{{ old('message') }}</textarea>
             <p class="hint">{{ __('renewal.message_hint') }}</p>
             @error('message')<p class="error">{{ $message }}</p>@enderror
             @error('bundle_id')<p class="error">{{ $message }}</p>@enderror

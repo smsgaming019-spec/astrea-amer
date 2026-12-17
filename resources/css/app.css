@@ -1,37 +1,26 @@
 @import '@fontsource-variable/inter';
+@import '@fontsource/montserrat/500.css';
+@import '@fontsource/montserrat/600.css';
 @import '@fontsource/ibm-plex-sans-arabic/400.css';
 @import '@fontsource/ibm-plex-sans-arabic/500.css';
 @import '@fontsource/ibm-plex-sans-arabic/600.css';
 @import 'tailwindcss';
+@import './tokens.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../views/**/*.blade.php';
 
-/*
- * ASTREA design tokens — Swiss / International Typographic Style.
- * Black and white base, one red accent (NFC-wave red; exact value to be matched to the
- * official artwork when the brand files are supplied).
- */
-@theme {
-    --font-sans: 'Inter Variable', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
-    --color-ink: #0a0a0a;
-    --color-paper: #ffffff;
-    --color-mute: #6b6b6b;
-    --color-rule: #e4e4e4;
-    --color-wash: #f6f6f6;
-    --color-signal: #d6001c;
-    --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-:root[dir='rtl'] { --font-sans: 'IBM Plex Sans Arabic', 'Inter Variable', ui-sans-serif, system-ui, sans-serif; }
+/* Brand tokens: resources/css/tokens.css (shared with the website). */
 
 @layer base {
     html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
     body { @apply bg-paper text-ink font-sans text-[14px] leading-[1.45]; font-feature-settings: 'tnum' 1, 'cv11' 1; }
     a { @apply underline decoration-rule underline-offset-[3px] transition-[text-decoration-color] duration-300; }
     a:hover { @apply decoration-ink; }
-    :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--color-gold-deep); outline-offset: 2px; }
+    h1, h2, h3, .font-display { font-family: var(--font-display); }
+    ::selection { background: var(--color-gold); color: var(--color-ink); }
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
@@ -39,27 +28,31 @@
 
 @layer components {
     /* Page header: title + one-line purpose */
-    .page-title { @apply text-[28px] font-semibold tracking-[-0.02em] leading-tight; }
-    .page-purpose { @apply text-mute mt-1 max-w-[60ch]; }
-    .section-label { @apply text-[11px] uppercase tracking-[0.14em] text-mute font-medium; }
+    .page-title { @apply text-[30px] font-semibold tracking-[-0.02em] leading-[1.1]; font-family: var(--font-display); }
+    .page-purpose { @apply text-mute mt-2 max-w-[60ch] text-[14px] leading-[1.55]; }
+    .section-label { @apply text-[11px] uppercase tracking-[0.24em] text-graphite font-semibold; font-family: var(--font-display); }
+    :root[dir='rtl'] .section-label { @apply tracking-normal text-[12px]; }
 
     /* Forms */
     .field { @apply block mt-5; }
     .field > label { @apply block text-[12px] font-medium mb-1.5; }
     .input { @apply w-full border border-ink/80 bg-paper px-3 py-2 text-[14px] rounded-none transition-colors duration-200; }
     .input:focus { @apply border-ink outline-none ring-0; box-shadow: inset 0 0 0 1px var(--color-ink); }
-    .input[aria-invalid='true'] { @apply border-signal; }
+    .input[aria-invalid='true'] { @apply border-danger; }
     .input[type=color] { @apply h-10 p-1 cursor-pointer; }
     .hint { @apply text-[12px] text-mute mt-1; }
-    .error { @apply text-[12px] text-signal mt-1; }
+    .error { @apply text-[12px] text-danger mt-1; }
 
     /* Buttons */
-    .btn { @apply inline-flex items-center gap-2 px-4 py-2 text-[13px] font-medium border border-ink bg-ink text-paper no-underline cursor-pointer transition-[background-color,color] duration-200; }
-    .btn:hover { @apply bg-paper text-ink; }
-    .btn-quiet { @apply bg-paper text-ink; }
-    .btn-quiet:hover { @apply bg-ink text-paper; }
-    .btn-danger { @apply bg-paper text-signal border-signal; }
-    .btn-danger:hover { @apply bg-signal text-paper; }
+    /* Primary buttons carry the Brand Book cut corner (36°) on the inline-end top corner. */
+    .btn { @apply inline-flex items-center gap-2 px-4 py-2 text-[13px] font-medium border border-ink bg-ink text-paper no-underline cursor-pointer transition-[background-color,color,border-color] duration-300;
+        clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% calc(var(--cut) * 0.7265), 100% 100%, 0 100%); }
+    :root[dir='rtl'] .btn { clip-path: polygon(0 calc(var(--cut) * 0.7265), var(--cut) 0, 100% 0, 100% 100%, 0 100%); }
+    .btn:hover { @apply bg-graphite border-graphite; }
+    .btn-quiet { @apply bg-paper text-ink; clip-path: none; }
+    .btn-quiet:hover { @apply bg-ivory text-ink border-ink; }
+    .btn-danger { @apply bg-paper text-danger border-danger; clip-path: none; }
+    .btn-danger:hover { @apply bg-danger text-paper border-danger; }
     .btn[disabled] { @apply opacity-50 cursor-wait; }
     .linkbtn { @apply underline underline-offset-[3px] decoration-rule hover:decoration-ink cursor-pointer bg-transparent border-0 p-0 text-[13px]; }
 
@@ -74,19 +67,21 @@
     .status { @apply inline-block text-[11px] uppercase tracking-[0.1em] font-medium ps-2 border-s-2; }
     .status-on { @apply border-ink; }
     .status-off { @apply border-rule text-mute; }
-    .status-alert { @apply border-signal text-signal; }
+    .status-alert { @apply border-gold-deep text-gold-deep; }
+    .status-danger { @apply border-danger text-danger; }
 
     /* Flash messages */
     .flash { @apply border-s-2 ps-3 py-2 mb-6 text-[13px]; animation: rise 0.5s var(--ease-soft) both; }
     .flash-success { @apply border-ink; }
-    .flash-error { @apply border-signal text-signal; }
+    .flash-success { @apply border-gold; }
+    .flash-error { @apply border-danger text-danger; }
 
     /* Empty states */
     .empty { @apply border-t border-ink py-10 text-mute; }
     .empty strong { @apply block text-ink font-medium mb-1; }
 
     /* Key figures on the overview */
-    .figure { @apply text-[40px] leading-none font-semibold tracking-[-0.03em] tabular-nums; }
+    .figure { @apply text-[40px] leading-none font-semibold tracking-[-0.03em] tabular-nums; font-family: var(--font-display); }
 }
 
 /* The one motion idea of the admin: content rises softly into place on page load. */
@@ -95,14 +90,15 @@
 
 /* Confirmation dialog */
 dialog.confirm { @apply m-auto border border-ink p-0 max-w-[26rem] w-[calc(100%-2rem)]; }
-dialog.confirm::backdrop { background: rgb(10 10 10 / 0.35); }
+dialog.confirm::backdrop { background: rgb(35 31 32 / 0.45); backdrop-filter: blur(2px); }
 dialog.confirm[open] { animation: rise 0.3s var(--ease-soft) both; }
 
-/* Official logo: transparent white artwork, no box of its own. Placed only on dark surfaces. Width only, so the ratio is kept. */
+/* Official logo: transparent artwork in a Brand Book colourway, no box of its own. Width only, so the ratio is kept.
+   Minimum sizes from the Brand Book: 56 px standard, 32 px mark-only. */
 .brand-mark { display: inline-flex; }
 .brand-mark img { display: block; height: auto; }
 .brand-mark--full img { width: 4.5rem; }
-.brand-mark--symbol img { width: 1.5rem; }
+.brand-mark--symbol img { width: 2.25rem; }
 
 /* Loading: while a form is being sent, only the logo's outer wrapper breathes softly. */
 @keyframes brand-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
@@ -121,3 +117,49 @@ html[data-busy] .brand-mark { animation: brand-breathe 1.6s var(--ease-soft) inf
     .bar:nth-child(-n+4):hover::after { left: 0; transform: none; }
     .bar:nth-last-child(-n+4):hover::after { left: auto; right: 0; transform: none; }
 }
+
+/* ───────────── Sign-in, password and renewal screens ─────────────
+   Plain elements (label, input, button) are styled here so every auth view stays simple. */
+.auth { @apply bg-paper text-ink text-[15px] leading-[1.55]; }
+.auth-grid { min-height: 100dvh; display: grid; grid-template-columns: 1fr; }
+@media (min-width: 960px) { .auth-grid { grid-template-columns: minmax(22rem, 0.85fr) 1fr; } }
+.auth-panel { position: relative; overflow: hidden; background: var(--color-ink); color: var(--color-paper); display: none; padding: 3.5rem; }
+@media (min-width: 960px) { .auth-panel { display: flex; flex-direction: column; justify-content: space-between; } }
+.auth-logo img { width: 7rem; }
+.auth-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.auth-lines line { stroke: var(--color-graphite); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 720; stroke-dashoffset: 720; animation: draw 1.8s var(--ease-soft) forwards; animation-delay: var(--d); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.auth-statement { position: relative; max-width: 22rem; }
+.auth-statement p { font-family: var(--font-display); font-weight: 600; font-size: 1.65rem; line-height: 1.2; letter-spacing: -0.015em; margin-top: 1.25rem; }
+.auth-arc { width: 12rem; height: 2rem; overflow: visible; }
+.auth-arc path { fill: none; stroke: var(--color-gold); stroke-width: 1.5; stroke-dasharray: 260; stroke-dashoffset: 260; animation: draw 1.6s 0.5s var(--ease-soft) forwards; }
+.auth-arc line { stroke: var(--color-stone); stroke-width: 1; }
+.auth-main { display: flex; flex-direction: column; min-height: 100dvh; }
+.auth-top { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.5rem; }
+@media (min-width: 960px) { .auth-top { padding: 2rem 3.5rem; } .auth-top-logo { visibility: hidden; } }
+.auth-top-logo img { width: 2.25rem; }
+.auth-content { width: 100%; max-width: 26rem; margin: auto; padding: 1.5rem 1.5rem 4rem; animation: rise 0.7s var(--ease-soft) both; }
+.auth-content--wide { max-width: 44rem; }
+.auth h1 { font-family: var(--font-display); font-weight: 600; font-size: 2rem; letter-spacing: -0.02em; line-height: 1.1; margin: 0.75rem 0 0.4rem; }
+.auth .purpose { color: var(--color-mute); margin: 0 0 2rem; }
+.auth label { display: block; font-size: 12px; font-weight: 500; margin: 1.1rem 0 0.4rem; }
+.auth input[type=email], .auth input[type=password], .auth input[type=text], .auth textarea {
+    width: 100%; padding: 0.8rem 0.9rem; border: 1px solid var(--color-stone); background: var(--color-paper); font: inherit; border-radius: 0;
+    transition: border-color .25s var(--ease-soft), box-shadow .25s var(--ease-soft); }
+.auth input:focus, .auth textarea:focus { outline: none; border-color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
+.auth .check { display: flex; gap: 0.6rem; align-items: center; margin-top: 1.1rem; font-weight: 400; font-size: 14px; }
+.auth .check input { accent-color: var(--color-ink); width: 1rem; height: 1rem; }
+.auth button { margin-top: 1.6rem; padding: 0.85rem 1.5rem; background: var(--color-ink); color: var(--color-paper); border: 0; font: 500 14px/1 var(--font-sans); cursor: pointer;
+    clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% calc(var(--cut) * 0.7265), 100% 100%, 0 100%); transition: background-color .3s var(--ease-soft); }
+:root[dir='rtl'] .auth button { clip-path: polygon(0 calc(var(--cut) * 0.7265), var(--cut) 0, 100% 0, 100% 100%, 0 100%); }
+.auth button:hover { background: var(--color-graphite); }
+.auth button.link { background: none; color: var(--color-ink); padding: 0; margin: 0; clip-path: none; text-decoration: underline; text-decoration-color: var(--color-stone); text-underline-offset: 3px; font-size: 13px; }
+.auth button[disabled] { opacity: .55; cursor: wait; }
+.auth a { color: var(--color-ink); font-size: 14px; }
+.auth .error { color: var(--color-danger); font-size: 13px; margin: .4rem 0 0; }
+.auth .status { border-inline-start: 2px solid var(--color-gold); background: var(--color-wash); padding: .7rem .9rem; margin-bottom: 1.5rem; font-size: 14px; }
+.auth .hint { color: var(--color-mute); font-size: 13px; }
+.auth .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.6rem; flex-wrap: wrap; }
+.auth .row button { margin-top: 0; }
+.auth code { font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { .auth-lines line, .auth-arc path { animation: none; stroke-dashoffset: 0; } }

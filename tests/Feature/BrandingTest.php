@@ -12,13 +12,13 @@ class BrandingTest extends TestCase
 
     public function test_official_brand_files_are_served(): void
     {
-        foreach (['brand/astrea-logo.svg', 'brand/astrea-logo.png', 'brand/astrea-symbol.svg', 'brand/astrea-symbol.png', 'favicon.ico', 'favicon.svg', 'favicon.png'] as $file) {
+        foreach (['brand/astrea-logo-gold.svg', 'brand/astrea-logo.png', 'brand/astrea-symbol.svg', 'brand/astrea-symbol.png', 'favicon.ico', 'favicon.svg', 'favicon.png'] as $file) {
             $this->assertFileExists(public_path($file));
             $this->assertGreaterThan(0, filesize(public_path($file)), $file);
         }
 
         // Shapes only: no scripts or external references inside the artwork.
-        foreach (['brand/astrea-logo.svg', 'brand/astrea-symbol.svg', 'favicon.svg'] as $svg) {
+        foreach (['brand/astrea-logo-gold.svg', 'brand/astrea-symbol.svg', 'favicon.svg'] as $svg) {
             $content = file_get_contents(public_path($svg));
             $this->assertStringNotContainsStringIgnoringCase('<script', $content);
             $this->assertStringNotContainsString('http://www.w3.org/1999/xlink" href="http', $content);
@@ -29,7 +29,7 @@ class BrandingTest extends TestCase
     {
         foreach (['/login', '/forgot-password'] as $page) {
             $this->get($page)->assertOk()
-                ->assertSee('brand/astrea-logo.svg', false)
+                ->assertSee('brand/astrea-logo-gold.svg', false)
                 ->assertSee('alt="ASTREA"', false)
                 ->assertSee('favicon.svg', false)
                 ->assertDontSee('Temporary text logo');
@@ -42,7 +42,7 @@ class BrandingTest extends TestCase
         $this->signInAdmin();
 
         $this->get('/admin')->assertOk()
-            ->assertSee('brand/astrea-logo.svg', false)
+            ->assertSee('brand/astrea-logo-gold.svg', false)
             ->assertSee('favicon.ico', false)
             ->assertDontSee('Temporary text logo');
     }

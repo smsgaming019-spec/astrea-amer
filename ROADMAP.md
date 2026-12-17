@@ -19,14 +19,17 @@ Overview, business management, accounts, staff permissions, feature store and bu
 ## Phase 3 — Business owner dashboard and public page — DONE
 Onboarding checklist (progress, resume), profile, logo/media, social/contact/menu links, page editor with live preview, draft/published versions, locked bundles with demo + request activation, permanent subscription bar with 3-stage warnings, notifications, sandboxed paste/upload HTML. Arabic/English with RTL.
 
-## Phase 4 — NFC and QR center — DONE (waiting for owner review)
+## Phase 4 — NFC and QR center — DONE
 Per REQUIREMENTS.md and tracking honesty rules. Separate loyalty-card link per business. Real analytics only.
 
-## Phase 5 — The three bundles
+## Phase 5 — Premium UI/UX, motion and brand identity (owner instruction 2026-12-17)
+Brand Book applied everywhere; premium design system for sign-in, renewal and both dashboards; marketing website with cinematic opening, interactive 3D card / stand / phone, scroll story, page transitions, magnetic buttons; lightweight fallbacks, reduced motion, RTL. (Replaces the former Phase 6 website work; the owner's instruction replaced the “three visual directions” step.)
+
+## Phase 6 — The three bundles
 Bundle One → report → Bundle Two → report → Bundle Three → report. Each with isolated interactive demo. Points, prizes, coupons, redemptions server-side and atomic.
 
-## Phase 6 — Marketing website, 3D, final polish
-Multi-page Swiss marketing site, hero 3D card, scroll story (Three.js, GSAP, Lenis), mobile/WebGL/reduced-motion fallbacks, three visual directions first, full QA from Super Admin / owner / customer perspective, deployment docs. No deploy without approval.
+## Phase 7 — Final polish, full QA, deployment docs
+Remaining website pages (Demos when bundles exist), performance budget review, full QA from Super Admin / owner / customer perspective, deployment docs. No deploy without approval.
 
 ## Later (ask first)
 Owner 3D logo preview in card-ordering flow. NTAG 424 DNA verification per business.

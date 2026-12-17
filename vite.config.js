@@ -6,11 +6,13 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/css/page.css', 'resources/js/app.js'],
+            input: ['resources/css/app.css', 'resources/css/page.css', 'resources/js/app.js', 'resources/css/site.css', 'resources/js/site.js'],
             refresh: true,
         }),
         tailwindcss(),
     ],
+    // three.js is one lazy chunk (~146 kB gzip), loaded only on capable devices when a 3D stage is near.
+    build: { chunkSizeWarningLimit: 650 },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

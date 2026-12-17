@@ -34,7 +34,7 @@
                         <td class="tabular-nums">{{ $i->number }}</td>
                         <td><x-admin.status :value="$i->status" /></td>
                         <td>{{ fmt_date($i->issue_date) }}</td>
-                        <td>{{ fmt_date($i->due_date) }}@if($i->status === 'issued' && $i->due_date?->isPast())<span class="block text-[12px] text-signal">{{ __('admin.overdue') }}</span>@endif</td>
+                        <td>{{ fmt_date($i->due_date) }}@if($i->status === 'issued' && $i->due_date?->isPast())<span class="block text-[12px] text-danger">{{ __('admin.overdue') }}</span>@endif</td>
                         <td class="text-end tabular-nums">{{ fmt_money($i->total, $i->currency) }}</td>
                     </tr>
                 @endforeach

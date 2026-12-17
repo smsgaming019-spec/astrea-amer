@@ -32,3 +32,15 @@ if (! function_exists('status_class')) {
         };
     }
 }
+
+if (! function_exists('site_url')) {
+    /** A marketing-site address in the current language (Arabic carries ?lang=ar; the site has no session). */
+    function site_url(string $name, array $params = []): string
+    {
+        if (app()->getLocale() === 'ar') {
+            $params['lang'] = 'ar';
+        }
+
+        return route($name, $params);
+    }
+}

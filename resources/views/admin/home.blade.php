@@ -22,7 +22,7 @@
                 <x-admin.empty :title="__('admin.no_unpaid')" />
             @endforelse
             @if ($overdue)
-                <p class="mt-2 text-[13px]"><a href="{{ route('admin.invoices.index', ['filter' => 'overdue']) }}" class="text-signal">{{ trans_choice('admin.n_overdue', $overdue, ['n' => $overdue]) }}</a></p>
+                <p class="mt-2 text-[13px]"><a href="{{ route('admin.invoices.index', ['filter' => 'overdue']) }}" class="text-danger">{{ trans_choice('admin.n_overdue', $overdue, ['n' => $overdue]) }}</a></p>
             @endif
             <p class="mt-4 text-[12px] text-mute">{{ __('admin.suspended_businesses_count', ['n' => $businessesSuspended]) }}</p>
         </section>

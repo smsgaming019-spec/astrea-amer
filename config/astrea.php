@@ -8,6 +8,10 @@ return [
     // recommended in production. Empty = same host, still isolated by the CSP sandbox.
     'sandbox_url' => env('ASTREA_SANDBOX_URL'),
 
+    // Public contact details shown on the marketing website. Empty = not shown.
+    'contact_email' => env('ASTREA_CONTACT_EMAIL'),
+    'contact_phone' => env('ASTREA_CONTACT_PHONE'),
+
     // Minutes a one-time initial password link stays valid.
     'initial_password_ttl' => [
         'super_admin' => (int) env('ASTREA_SUPER_ADMIN_SETUP_TTL', 60),

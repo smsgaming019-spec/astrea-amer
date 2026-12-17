@@ -9,8 +9,6 @@ use App\Http\Controllers\HomeRedirectController;
 use App\Http\Controllers\LocaleController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('login'));
-
 Route::post('/locale/{locale}', LocaleController::class)->middleware('throttle:public')->name('locale');
 
 Route::middleware(['guest', 'throttle:public'])->group(function () {

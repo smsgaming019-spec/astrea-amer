@@ -9,7 +9,7 @@
             <tr>
                 <td><a href="{{ route('admin.invoices.show', $inv) }}" class="font-medium">{{ $inv->number ?? __('admin.draft_number', ['id' => $inv->id]) }}</a></td>
                 @if ($businessNames)<td>{{ $businessNames[$inv->business_id] ?? '—' }}</td>@endif
-                <td><x-admin.status :value="$inv->status" />@if($overdue)<span class="block text-signal text-[11px]">{{ __('admin.overdue') }}</span>@endif</td>
+                <td><x-admin.status :value="$inv->status" />@if($overdue)<span class="block text-danger text-[11px]">{{ __('admin.overdue') }}</span>@endif</td>
                 <td class="num">{{ fmt_money($inv->total, $inv->currency) }}</td>
                 <td>{{ fmt_date($inv->due_date) }}</td>
                 <td>{{ fmt_date($inv->paid_at) }}</td>

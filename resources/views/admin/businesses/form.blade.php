@@ -8,7 +8,7 @@
             <x-admin.field name="name_en" :label="__('admin.name_en')" :value="$business->name_en" required />
             <x-admin.field name="name_ar" :label="__('admin.name_ar')" :value="$business->name_ar" dir="rtl" />
         </div>
-        <x-admin.field name="slug" :label="__('admin.page_path')" :value="$business->slug" required :hint="__('admin.slug_hint', ['domain' => config('astrea.public_domain')])" pattern="[a-z0-9-]+" />
+        <x-admin.field name="slug" :label="__('admin.page_path')" :value="$business->slug" required :hint="__('admin.slug_hint', ['domain' => config('astrea.public_domain')])" pattern="[a-z0-9\-]+" />
         <div class="grid sm:grid-cols-2 gap-x-6">
             <x-admin.field name="category" :label="__('admin.category')" :value="$business->category" :hint="__('admin.category_hint')" />
             <x-admin.field name="timezone" :label="__('admin.timezone')" :value="$business->timezone" required :options="array_combine(timezone_identifiers_list(), timezone_identifiers_list())" :hint="__('admin.timezone_hint')" />

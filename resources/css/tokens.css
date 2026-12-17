@@ -1,0 +1,26 @@
+/*
+ * ASTREA design tokens — from the ASTREA Brand Book (binding).
+ * Ink Black + White carry the layout. Champagne Gold is the accent (10–15%), used flat, never as a gradient,
+ * and never as small text on white (use Deep Gold there). Ivory is warm paper. Danger is functional only
+ * (errors, destructive actions) and is not a brand colour.
+ */
+@theme {
+    --font-sans: 'Inter Variable', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Montserrat', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+    --color-ink: #231f20;
+    --color-graphite: #4a4547;
+    --color-stone: #a39d94;
+    --color-paper: #ffffff;
+    --color-ivory: #f4efe6;
+    --color-gold: #c39956;
+    --color-gold-deep: #8a6a32;
+    --color-mute: #6b6560;
+    --color-rule: #e6e0d7;
+    --color-wash: #f9f6f1;
+    --color-signal: #8a6a32;
+    --color-danger: #a3261f;
+    --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+    --cut: 10px; /* Brand Book cut corner: 36° (height = width × tan 36°) */
+}
+
+:root[dir='rtl'] { --font-sans: 'IBM Plex Sans Arabic', 'Inter Variable', ui-sans-serif, system-ui, sans-serif; --font-display: 'IBM Plex Sans Arabic', 'Montserrat', ui-sans-serif, system-ui, sans-serif; }

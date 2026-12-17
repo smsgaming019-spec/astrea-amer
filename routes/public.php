@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PublicPageController;
+use App\Http\Controllers\SiteController;
 use App\Http\Controllers\TrackController;
 use App\Services\Tracking\CodeGenerator;
 use Illuminate\Support\Facades\Route;
@@ -11,6 +12,16 @@ use Illuminate\Support\Facades\Route;
 | sandbox for custom HTML. Loaded after routes/web.php, so platform paths always win; business
 | addresses can never use a reserved path anyway.
 */
+
+// Marketing website (sessionless, cacheable, ?lang=ar for Arabic). Must come before /{slug}.
+Route::get('/', [SiteController::class, 'home'])->name('site.home');
+Route::get('/products', [SiteController::class, 'products'])->name('site.products');
+Route::get('/how-it-works', [SiteController::class, 'how'])->name('site.how');
+Route::get('/bundles', [SiteController::class, 'bundles'])->name('site.bundles');
+Route::get('/about', [SiteController::class, 'about'])->name('site.about');
+Route::get('/faq', [SiteController::class, 'faq'])->name('site.faq');
+Route::get('/contact', [SiteController::class, 'contact'])->name('site.contact');
+Route::permanentRedirect('/pricing', '/bundles#pricing');
 
 // Managed tracking addresses (cards, QR codes, page links). Must come before /{slug}.
 Route::get('/t/{uid}', [TrackController::class, 'nfc'])->where('uid', CodeGenerator::PATTERN)->name('track.nfc');

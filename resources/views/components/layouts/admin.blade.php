@@ -37,8 +37,8 @@
                     @php $active = request()->routeIs(str_replace('.index', '', $route).'*') && ($route !== 'admin.home' || request()->routeIs('admin.home')); @endphp
                     <li>
                         <a href="{{ route($route) }}" @class(['flex justify-between items-baseline py-1.5 no-underline text-[13px]', 'font-semibold text-paper' => $active, 'text-paper/60 hover:text-paper' => ! $active]) @if($active) aria-current="page" @endif>
-                            <span @class(['border-s-2 ps-2', 'border-signal' => $active, 'border-transparent' => ! $active])>{{ __('admin.'.$label) }}</span>
-                            @if ($count)<span class="text-[11px] text-signal tabular-nums">{{ $count }}</span>@endif
+                            <span @class(['border-s-2 ps-2', 'border-gold' => $active, 'border-transparent' => ! $active])>{{ __('admin.'.$label) }}</span>
+                            @if ($count)<span class="text-[11px] text-gold tabular-nums">{{ $count }}</span>@endif
                         </a>
                     </li>
                 @endforeach

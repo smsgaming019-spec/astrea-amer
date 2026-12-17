@@ -42,8 +42,8 @@
             @foreach ($nav as [$route, $label, $show, $count])
                 @php $active = request()->routeIs(preg_replace('/\.(index|edit)$/', '', $route).'*') && ($route !== 'dashboard.home' || request()->routeIs('dashboard.home')); @endphp
                 <li>
-                    <a href="{{ route($route) }}" @class(['block py-3 no-underline border-b-2', 'border-signal text-paper font-semibold' => $active, 'border-transparent text-paper/60 hover:text-paper' => ! $active]) @if($active) aria-current="page" @endif>
-                        {{ __('owner.'.$label) }}@if($count) <span class="text-signal tabular-nums">{{ $count }}</span>@endif
+                    <a href="{{ route($route) }}" @class(['block py-3 no-underline border-b-2', 'border-gold text-paper font-semibold' => $active, 'border-transparent text-paper/60 hover:text-paper' => ! $active]) @if($active) aria-current="page" @endif>
+                        {{ __('owner.'.$label) }}@if($count) <span class="text-gold tabular-nums">{{ $count }}</span>@endif
                     </a>
                 </li>
             @endforeach

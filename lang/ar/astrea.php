@@ -2,6 +2,7 @@
 
 return [
     'language' => 'English',
+    'auth_statement' => 'مشكلة أقل عليك حلّها. نشاطك على بُعد نقرة.',
     'sign_in' => 'تسجيل الدخول',
     'sign_in_purpose' => 'سجّل الدخول لإدارة حسابك في ASTREA.',
     'email' => 'البريد الإلكتروني',

@@ -2,6 +2,7 @@
 
 return [
     'language' => 'العربية',
+    'auth_statement' => 'One less problem to solve. Your business, one tap away.',
     'sign_in' => 'Sign in',
     'sign_in_purpose' => 'Sign in to manage your ASTREA account.',
     'email' => 'Email',
