@@ -1,7 +1,13 @@
 @php
     $s = $version->settings ?? [];
     $ar = app()->getLocale() === 'ar';
-    $c = ($s['colors'] ?? []) + \App\Services\PageService::DEFAULT_COLORS;
+    // Base settings + live overlays (offers, event, campaign theme). Nothing here changes the saved page.
+    $composed = $embedUrl ? null : app(\App\Services\Marketing\PageComposer::class)->compose($business, $s, $previewCampaign ?? null);
+    $look = $composed['look'] ?? ['colors' => ($s['colors'] ?? []) + \App\Services\PageService::DEFAULT_COLORS, 'font' => 'sans', 'links' => 'line'];
+    $c = $look['colors'];
+    $offers = $composed['offers'] ?? collect();
+    $event = $composed['event'] ?? null;
+    $tz = $business->timezone;
     $pick = fn ($en, $arv) => $ar ? (filled($arv) ? $arv : $en) : (filled($en) ? $en : $arv);
     $headline = $pick($s['headline_en'] ?? null, $s['headline_ar'] ?? null) ?: $business->label;
     $intro = $pick($s['intro_en'] ?? null, $s['intro_ar'] ?? null);
@@ -20,11 +26,11 @@
     @if ($intro)<meta name="description" content="{{ \Illuminate\Support\Str::limit($intro, 155) }}">@endif
     <meta name="theme-color" content="{{ $c['background'] }}">
     <link rel="icon" href="{{ !empty($s['logo']) ? route('media.show', $s['logo']) : asset('favicon.ico') }}">
-    @vite(['resources/css/page.css'])
+    @vite($offers->isNotEmpty() || $event ? ['resources/css/page.css', 'resources/js/page.js'] : ['resources/css/page.css'])
     <style>:root { --bg: {{ $c['background'] }}; --fg: {{ $c['text'] }}; --ac: {{ $c['accent'] }}; }</style>
 </head>
-<body>
-@if ($preview)<div class="preview-flag" role="status">{{ __('page.public.preview_flag') }}</div>@endif
+<body class="font-{{ $look['font'] }} links-{{ $look['links'] }}">
+@if ($preview)<div class="preview-flag" role="status">{{ isset($previewCampaign) ? __('marketing.public.campaign_preview_flag', ['name' => $previewCampaign->name]) : __('page.public.preview_flag') }}</div>@endif
 
 @if ($embedUrl)
     {{-- Custom HTML runs only in this sandbox: no same-origin access, so it cannot read the platform or other businesses. --}}
@@ -47,6 +53,23 @@
         @if ($intro)<p class="intro">{{ $intro }}</p>@endif
         <div class="rule" aria-hidden="true"></div>
 
+        @if ($event)
+            @php $left = max(0, (int) now()->diffInSeconds($event->ends_at, false)); @endphp
+            <section class="event" aria-labelledby="event-title" data-ends="{{ $event->ends_at->toIso8601String() }}">
+                <p class="event-type">{{ __('marketing.type.'.$event->type) }}</p>
+                <h2 id="event-title">{{ $event->label }}</h2>
+                @if ($event->banner)<p class="event-text">{{ $event->banner }}</p>@endif
+                @if ($event->items->isNotEmpty())
+                    <ul class="event-items">
+                        @foreach ($event->items as $item)
+                            <li><span class="event-value"><bdi>{{ $item->value ?: __('marketing.kind.'.$item->kind) }}</bdi></span> {{ $item->description ?: $item->offer?->label }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+                <p class="countdown">{{ __('marketing.public.ends_in') }} <span data-countdown data-days-label="{{ __('marketing.public.days_short') }}" dir="ltr">{{ \App\Support\Countdown::format($left, __('marketing.public.days_short')) }}</span></p>
+            </section>
+        @endif
+
         @if ($links->isNotEmpty())
             <ul class="links">
                 @foreach ($links as $i => $link)
@@ -55,6 +78,34 @@
             </ul>
         @else
             <p class="empty">{{ __('page.public.no_links') }}</p>
+        @endif
+
+        @if ($offers->isNotEmpty())
+            <section class="offers" aria-roledescription="{{ __('marketing.public.carousel') }}" aria-labelledby="offers-title">
+                <h2 id="offers-title" class="offers-title">{{ __('marketing.public.offers') }}</h2>
+                <div class="offers-track" data-slider tabindex="0">
+                    @foreach ($offers as $i => $offer)
+                        <article @class(['offer', 'offer-text' => ! $offer->media]) aria-roledescription="{{ __('marketing.public.slide') }}" aria-label="{{ $i + 1 }} / {{ $offers->count() }}">
+                            @if ($offer->media)
+                                <img src="{{ route('media.show', $offer->media->uuid) }}" alt="{{ $offer->label }}" width="{{ $offer->media->width }}" height="{{ $offer->media->height }}" loading="lazy" decoding="async">
+                            @endif
+                            <h3>{{ $offer->label }}</h3>
+                            @if ($offer->new_price !== null)
+                                <p class="price">
+                                    @if ($offer->old_price !== null)<s><span class="sr">{{ __('marketing.public.was') }}</span> {{ fmt_money($offer->old_price, $offer->currency) }}</s>@endif
+                                    <strong>@if ($offer->old_price !== null)<span class="sr">{{ __('marketing.public.now') }}</span> @endif{{ fmt_money($offer->new_price, $offer->currency) }}</strong>
+                                </p>
+                            @endif
+                            @if ($offer->ends_at)<p class="until">{{ __('marketing.public.until', ['date' => fmt_date($offer->ends_at, true, $tz)]) }}</p>@endif
+                        </article>
+                    @endforeach
+                </div>
+                @if ($offers->count() > 1)
+                    <div class="dots" role="group" aria-label="{{ __('marketing.public.choose_slide') }}">
+                        @foreach ($offers as $i => $offer)<button type="button" data-dot="{{ $i }}" aria-label="{{ $i + 1 }} / {{ $offers->count() }}" @if($i === 0) aria-current="true" @endif></button>@endforeach
+                    </div>
+                @endif
+            </section>
         @endif
 
         @if (($s['show_contact'] ?? true) && ($phone || $business->contact_email || $business->address))

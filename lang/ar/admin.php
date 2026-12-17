@@ -10,6 +10,7 @@ return [
     'nav_subscriptions' => 'الاشتراكات',
     'nav_invoices' => 'الفواتير',
     'nav_bundles' => 'الباقات',
+    'nav_themes' => 'السمات',
     'nav_prices' => 'الأسعار',
     'nav_notifications' => 'الإشعارات',
     'nav_activity' => 'سجل النشاط',

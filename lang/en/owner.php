@@ -121,6 +121,7 @@ return [
     'n_unknown' => 'Notification',
     // Phase 4
     'nav_cards' => 'Cards & QR',
+    'nav_marketing' => 'Marketing',
     'nav_loyalty' => 'Loyalty',
     'nav_analytics' => 'Visits',
 ];

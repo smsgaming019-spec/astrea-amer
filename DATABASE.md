@@ -65,11 +65,12 @@ Destination changes are recorded in **audit_logs**.
 **fraud_flags**: id, business_id, loyalty_customer_id, device_id, type (`multi_account_device|rapid_repeat|location_mismatch|counter_replay|token_reuse|qr_scan|odd_pattern`), details (json), status (`open|dismissed|confirmed`), reviewed_by, reviewed_at, timestamps.
 
 ## 7. Bundle Two — Offers and marketing [P5]
-**offers**: id, business_id, name_en/ar, media_id, old_price, new_price, currency, starts_at, ends_at, is_active, sort, timestamps.
-**events**: id, business_id, name_en/ar, type (`happy_hour|black_friday|holiday|anniversary|custom`), starts_at, ends_at, theme_id, banner_en/ar, status, timestamps.
-**event_offers**: id, event_id, kind (`discount|free_item|special_price`), offer_id, value, description_en/ar.
-**campaigns**: id, business_id, name, starts_at, ends_at, theme_id, status (`draft|scheduled|active|paused|cancelled|completed`), activated_by, activated_at, paused_at, cancelled_at, timestamps.
-**campaign_items**: id, campaign_id, item_type (`offer|event`), item_id.
+**offers**: id, business_id, name_en/ar, media_id, old_price, new_price (both optional; old must be higher), currency (copied from the business), starts_at, ends_at (null = open), is_active, sort, timestamps. Max 30 per business.
+**events**: id, business_id, name_en/ar, type (`happy_hour|black_friday|holiday|anniversary|custom`), starts_at, ends_at, theme_id, banner_en/ar, status (`active|paused`), timestamps.
+**event_offers**: id, business_id, event_id, sort, kind (`discount|free_item|special_price`), offer_id, value, description_en/ar.
+**campaigns**: id, business_id, name, starts_at, ends_at, theme_id, status stored as `draft|active|paused|cancelled` (scheduled / live / completed are computed from the dates), activated_by, activated_at, paused_at, cancelled_at, timestamps.
+**campaign_items**: id, business_id, campaign_id, item_type (`offer|event`), item_id. Unique (campaign_id, item_type, item_id). An item in any campaign is shown only while one of its campaigns is live.
+**themes.tokens**: `colors` {background, text, accent}, `font` (`sans|serif`), `links` (`line|block|outline`). The page's draft/published settings keep the chosen `theme` key.
 Campaigns never overwrite base page settings: the public page is computed as *base + active campaign overlays*, so pausing or cancelling a campaign removes only its own overlay. Conflicts (overlapping dates with competing themes) are detected on save.
 **coupons**, **coupon_redemptions**: reserved. **Not created until coupons are approved.**
 

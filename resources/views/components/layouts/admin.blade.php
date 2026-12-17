@@ -10,6 +10,7 @@
         ['admin.invoices.index', 'nav_invoices', null],
         ['admin.bundles.index', 'nav_bundles', null],
         ['admin.prices.index', 'nav_prices', null],
+        ['admin.themes.index', 'nav_themes', null],
         ['admin.notifications.index', 'nav_notifications', $navCounts['notifications'] ?? 0],
         ['admin.activity.index', 'nav_activity', null],
     ];

@@ -74,6 +74,26 @@ class PageController extends Controller
         return redirect()->to(route('dashboard.page.edit').'#look')->with('success', __('page.draft_saved'));
     }
 
+    /**
+     * Bundle Two — Themes: use a ready-made theme. Sets its font and link style and starts the colours from the
+     * theme's; the owner can still adjust the colours under "Look". Goes into the draft like every other change.
+     */
+    public function applyTheme(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['theme' => ['required', 'string', 'max:50']]);
+        $theme = \App\Models\Theme::where('key', $data['theme'])->where('is_active', true)->first();
+        if (! $theme) {
+            throw ValidationException::withMessages(['theme' => __('marketing.theme_unknown')]);
+        }
+
+        $this->pages->updateDraft($this->page($request), [
+            'theme' => $theme->key,
+            'colors' => array_map('strtolower', ($theme->tokens['colors'] ?? []) + \App\Services\PageService::DEFAULT_COLORS),
+        ], $request->user());
+
+        return redirect()->to(route('dashboard.page.edit').'#theme')->with('success', __('marketing.theme_applied', ['name' => $theme->label]));
+    }
+
     public function upload(Request $request, MediaService $media): RedirectResponse
     {
         $data = $request->validate([

@@ -11,6 +11,7 @@ return [
     'nav_subscriptions' => 'Subscriptions',
     'nav_invoices' => 'Invoices',
     'nav_bundles' => 'Bundles',
+    'nav_themes' => 'Themes',
     'nav_prices' => 'Prices',
     'nav_notifications' => 'Notifications',
     'nav_activity' => 'Activity log',

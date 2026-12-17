@@ -56,3 +56,56 @@ h1 { font-size: 1.85rem; line-height: 1.15; letter-spacing: -0.02em; font-weight
     .links li { animation: none; }
     .links a, .links a::after { transition: none; }
 }
+
+/* ───── Bundle Two: themes, event banner, offers slider ───── */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Theme type: serif themes use a book face for headings and prices; Arabic keeps IBM Plex Sans Arabic. */
+.font-serif h1, .font-serif h2, .font-serif h3, .font-serif .price strong { font-family: Georgia, 'Times New Roman', 'IBM Plex Sans Arabic', serif; letter-spacing: -0.01em; }
+[dir=rtl] .font-serif h1, [dir=rtl] .font-serif h2, [dir=rtl] .font-serif h3 { font-family: 'IBM Plex Sans Arabic', serif; }
+
+/* Theme link styles: line (default), block, outline. */
+.links-block .links { border-top: 0; display: grid; gap: .5rem; }
+.links-block .links li { border-bottom: 0; }
+.links-block .links a { background: var(--ac); color: var(--bg); padding: 1rem 1.1rem; }
+.links-block .links a::after { color: var(--bg); }
+.links-outline .links { border-top: 0; display: grid; gap: .6rem; }
+.links-outline .links li { border-bottom: 0; }
+.links-outline .links a { border: 1px solid var(--fg); padding: 1rem 1.1rem; }
+
+/* Event banner: one strong block, live countdown. */
+.event { margin: 1.75rem 0 0; padding: 1.25rem 1.25rem 1.1rem; border: 2px solid var(--ac); }
+.event-type { margin: 0; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ac); font-weight: 600; }
+.event h2 { margin: .35rem 0 0; font-size: 1.35rem; line-height: 1.2; font-weight: 600; }
+.event-text { margin: .5rem 0 0; opacity: .85; }
+.event-items { list-style: none; padding: 0; margin: .9rem 0 0; display: grid; gap: .35rem; font-size: 15px; }
+.event-value { font-weight: 700; color: var(--ac); margin-inline-end: .35rem; }
+.countdown { margin: 1rem 0 0; font-size: 13px; opacity: .8; }
+.countdown [data-countdown] { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; opacity: 1; }
+.event.is-over { display: none; }
+
+/* Offers slider: native scroll-snap (swipe works everywhere); page.js adds auto-advance and dots. */
+.offers { margin: 2.5rem 0 0; }
+.offers-title { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; margin: 0 0 .9rem; opacity: .7; }
+.offers-track { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; scroll-behavior: smooth; }
+.offers-track::-webkit-scrollbar { display: none; }
+.offers-track:focus-visible { outline-offset: 4px; }
+.offer { scroll-snap-align: start; padding-inline-end: 1px; }
+.offer img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.offer h3 { margin: .9rem 0 0; font-size: 1.1rem; font-weight: 600; line-height: 1.25; }
+.price { margin: .4rem 0 0; display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.price s { opacity: .55; font-size: 15px; }
+.price strong { font-size: 1.75rem; line-height: 1.1; color: var(--ac); font-weight: 700; font-variant-numeric: tabular-nums; }
+.until { margin: .35rem 0 0; font-size: 12px; opacity: .6; }
+.dots { display: flex; gap: .45rem; margin-top: 1rem; }
+.dots button { width: 1.5rem; height: 3px; padding: 0; border: 0; background: color-mix(in srgb, var(--fg) 22%, transparent); cursor: pointer; transition: background .3s, width .3s; }
+.dots button[aria-current=true] { background: var(--ac); width: 2.5rem; }
+.dots button::before { content: ''; display: block; height: 24px; margin-top: -10px; } /* bigger touch target */
+
+@media (prefers-reduced-motion: reduce) {
+    .offers-track { scroll-behavior: auto; }
+    .dots button { transition: none; }
+}
+.offer-text { border-top: 2px solid var(--ac); padding-top: .25rem; }
+.offer-text h3 { font-size: 1.35rem; }
+.offers-title, .font-serif .offers-title { font-family: inherit; }

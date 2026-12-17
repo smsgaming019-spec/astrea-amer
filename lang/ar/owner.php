@@ -121,6 +121,7 @@ return [
     'n_unknown' => 'إشعار',
     // Phase 4
     'nav_cards' => 'البطاقات و QR',
+    'nav_marketing' => 'التسويق',
     'nav_loyalty' => 'الولاء',
     'nav_analytics' => 'الزيارات',
 ];

@@ -92,6 +92,11 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/prices', [Admin\PriceController::class, 'index'])->name('prices.index');
         Route::post('/prices', [Admin\PriceController::class, 'store'])->name('prices.store');
         Route::post('/prices/{price}/end', [Admin\PriceController::class, 'end'])->name('prices.end');
+        Route::get('/themes', [Admin\ThemeController::class, 'index'])->name('themes.index');
+        Route::get('/themes/new', [Admin\ThemeController::class, 'form'])->name('themes.create');
+        Route::post('/themes', [Admin\ThemeController::class, 'save'])->name('themes.store');
+        Route::get('/themes/{theme}', [Admin\ThemeController::class, 'form'])->whereNumber('theme')->name('themes.edit');
+        Route::put('/themes/{theme}', [Admin\ThemeController::class, 'save'])->whereNumber('theme')->name('themes.update');
 
         Route::get('/requests', [Admin\ActivationRequestController::class, 'index'])->name('requests.index');
         Route::get('/requests/{activationRequest}', [Admin\ActivationRequestController::class, 'show'])->name('requests.show');
@@ -191,6 +196,35 @@ Route::middleware(['auth'])->group(function () {
             });
         });
 
+        // Bundle Two — offers, events, campaigns. Each part needs its own unlocked feature and permission.
+        Route::prefix('marketing')->name('marketing.')->group(function () {
+            Route::middleware(['feature:offers', 'permission:offers.manage'])->group(function () {
+                Route::get('/offers', [Dashboard\MarketingController::class, 'offers'])->name('offers');
+                Route::get('/offers/new', [Dashboard\MarketingController::class, 'offerForm'])->name('offers.create');
+                Route::post('/offers', [Dashboard\MarketingController::class, 'saveOffer'])->middleware('throttle:uploads')->name('offers.store');
+                Route::get('/offers/{offer}', [Dashboard\MarketingController::class, 'offerForm'])->whereNumber('offer')->name('offers.edit');
+                Route::post('/offers/{offer}', [Dashboard\MarketingController::class, 'saveOffer'])->whereNumber('offer')->middleware('throttle:uploads')->name('offers.update');
+                Route::delete('/offers/{offer}', [Dashboard\MarketingController::class, 'deleteOffer'])->whereNumber('offer')->name('offers.destroy');
+            });
+            Route::middleware(['feature:events', 'permission:offers.manage'])->group(function () {
+                Route::get('/events', [Dashboard\MarketingController::class, 'events'])->name('events');
+                Route::get('/events/new', [Dashboard\MarketingController::class, 'eventForm'])->name('events.create');
+                Route::post('/events', [Dashboard\MarketingController::class, 'saveEvent'])->name('events.store');
+                Route::get('/events/{event}', [Dashboard\MarketingController::class, 'eventForm'])->whereNumber('event')->name('events.edit');
+                Route::put('/events/{event}', [Dashboard\MarketingController::class, 'saveEvent'])->whereNumber('event')->name('events.update');
+                Route::delete('/events/{event}', [Dashboard\MarketingController::class, 'deleteEvent'])->whereNumber('event')->name('events.destroy');
+            });
+            Route::middleware(['feature:campaigns', 'permission:campaigns.manage'])->group(function () {
+                Route::get('/campaigns', [Dashboard\MarketingController::class, 'campaigns'])->name('campaigns');
+                Route::get('/campaigns/new', [Dashboard\MarketingController::class, 'campaignForm'])->name('campaigns.create');
+                Route::post('/campaigns', [Dashboard\MarketingController::class, 'saveCampaign'])->name('campaigns.store');
+                Route::get('/campaigns/{campaign}', [Dashboard\MarketingController::class, 'campaignForm'])->whereNumber('campaign')->name('campaigns.edit');
+                Route::put('/campaigns/{campaign}', [Dashboard\MarketingController::class, 'saveCampaign'])->whereNumber('campaign')->name('campaigns.update');
+                Route::delete('/campaigns/{campaign}', [Dashboard\MarketingController::class, 'deleteCampaign'])->whereNumber('campaign')->name('campaigns.destroy');
+                Route::post('/campaigns/{campaign}/{action}', [Dashboard\MarketingController::class, 'campaignAction'])->whereNumber('campaign')->whereIn('action', ['activate', 'pause', 'resume', 'cancel'])->name('campaigns.action');
+                Route::get('/campaigns/{campaign}/preview', [Dashboard\MarketingController::class, 'preview'])->whereNumber('campaign')->name('campaigns.preview');
+            });
+        });
         Route::middleware('permission:analytics.view')->group(function () {
             Route::get('/analytics', [Dashboard\AnalyticsController::class, 'show'])->name('analytics');
             Route::get('/analytics.csv', [Dashboard\AnalyticsController::class, 'csv'])->name('analytics.csv');
@@ -199,6 +233,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/', [Dashboard\PageController::class, 'edit'])->name('edit');
             Route::get('/preview', [Dashboard\PageController::class, 'preview'])->name('preview');
             Route::put('/look', [Dashboard\PageController::class, 'updateLook'])->name('look');
+            Route::put('/theme', [Dashboard\PageController::class, 'applyTheme'])->middleware('feature:themes')->name('theme');
             Route::post('/images', [Dashboard\PageController::class, 'upload'])->middleware('throttle:uploads')->name('upload');
             Route::delete('/images', [Dashboard\PageController::class, 'removeImage'])->name('image.remove');
             Route::put('/links', [Dashboard\PageController::class, 'updateLinks'])->name('links');

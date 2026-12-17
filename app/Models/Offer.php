@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\BelongsToBusiness;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/** A product or service offer shown in the page's slider between its start and end. */
+class Offer extends Model
+{
+    use BelongsToBusiness;
+
+    public const MAX = 30;
+
+    protected $guarded = ['*'];
+
+    protected function casts(): array
+    {
+        return ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'is_active' => 'boolean', 'old_price' => 'decimal:2', 'new_price' => 'decimal:2'];
+    }
+
+    public function media(): BelongsTo
+    {
+        return $this->belongsTo(Media::class);
+    }
+
+    public function getLabelAttribute(): string
+    {
+        $ar = app()->getLocale() === 'ar';
+
+        return (string) ($ar ? ($this->name_ar ?: $this->name_en) : ($this->name_en ?: $this->name_ar));
+    }
+
+    /** Within its own dates and switched on (campaign control is applied by PageComposer). */
+    public function isInWindow(?\DateTimeInterface $at = null): bool
+    {
+        $at ??= now();
+
+        return $this->is_active && (! $this->starts_at || $this->starts_at <= $at) && (! $this->ends_at || $this->ends_at > $at);
+    }
+}

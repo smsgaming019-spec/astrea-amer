@@ -80,4 +80,12 @@ class MediaService
             return $media;
         });
     }
+
+    /** Remove an image that nothing uses any more (file and row). Only for images that are not part of a page version. */
+    public function discard(Media $media, User $actor): void
+    {
+        Storage::disk($media->disk)->delete($media->path);
+        $this->audit->log('media.deleted', $media, before: ['purpose' => $media->purpose], actor: $actor, businessId: $media->business_id);
+        $media->delete();
+    }
 }

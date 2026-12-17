@@ -3,7 +3,7 @@
 _Last updated: 2026-12-17_
 
 ## Current phase
-Phase 6 — the three bundles. **Bundle One (Loyalty) complete and verified** (its interactive demo still to build). Next: Bundle Two.
+Phase 6 — the three bundles. **Bundle One (Loyalty) and Bundle Two (Offers & Smart Marketing) complete and verified** (their interactive demos still to build). Next: Bundle Three.
 
 ## Done — Phase 1 (approved)
 - Environment: PHP 8.3.37, Composer 2.11.4, Node 24.16 / npm 11.13, Git 2.55, MariaDB 10.4.32 (XAMPP). Laravel 13.48.0 + Laravel Fortify 1.45.
@@ -82,8 +82,17 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - Staff need the matching permission for each screen (customers.view, customers.reset_pin, redemptions.redeem, prizes.manage, fraud.review); settings are owner-only. All locked if the bundle is not active. Every important action is in the audit log.
 - Known limits (also on the owner's Loyalty page): a technical person can copy the permanent link from an NTAG213/215 card; someone standing in the shop can collect a point without buying; browsers can fake location. NTAG 424 DNA not built (pluggable later, needs approval).
 
+## Done — Phase 6, Bundle Two (Offers & Smart Marketing) — no coupons (owner decision 2026-12-17)
+- **Offers** (Dashboard → Marketing → Offers): name EN/AR, optional photo (re-encoded, hidden data removed), old price struck through, new price large, start/end in the business's timezone. Shown in a slider at the bottom of the page: swipe (native scroll-snap), dots, calm auto-advance that pauses on touch/hover/focus, off with reduced motion. Each offer disappears by itself when it ends. Up to 30.
+- **Events** (Happy Hour, Black Friday, holiday, anniversary, special): dates, banner text, up to 6 deals (discount / free item / special price, optionally linked to an offer), optional theme while live. While live the page shows the banner with a live countdown; it disappears at the end and the page returns to its own look.
+- **Themes**: 7 designed themes (ASTREA Base, Ink & Gold, Ivory Editorial, Midnight, Garden, Happy Hour, Festive) — colours, heading type (modern/editorial) and link style (lines/solid/outlined); all pass readable-contrast checks. Owner picks one in My page → Theme (goes into the draft, then publish) and can still fine-tune colours. Super Admin → Themes: edit and add themes (contrast enforced; base theme always on).
+- **Smart Campaigns**: dates + chosen offers/events + optional theme → preview → activate → pause / resume / cancel. A campaign is an overlay computed on every request; it never writes to the page, so pausing/cancelling removes only its own items and theme. Items in a campaign appear only while that campaign is live. Conflicts refused on save and on activation: two overlapping campaigns with a theme, or the same offer/event in two overlapping campaigns. Theme order: page → live event → live campaign.
+- Server-side everywhere: each part needs its own unlocked feature (offers, events, themes, campaigns) and permission (offers.manage for offers/events, campaigns.manage, page.edit for themes); a locked feature also hides its content on the public page. Every change is in the audit log.
+- Limit: offers, events and campaign themes appear only on builder pages, not on a page that uses custom HTML (that page runs sandboxed). Offer/campaign analytics (views, clicks) not built yet.
+
 ## Verified
-- **210 automated tests, all passing** (see TESTING.md).
+- **229 automated tests, all passing** (see TESTING.md).
+- Bundle Two browser check (dev server): offers and an event created through the owner forms; public page at phone width with the Festive event theme, live ticking countdown, deals, offers slider auto-advancing; Arabic RTL page (slides line up exactly); theme picker; campaign created → activated (its Midnight theme on top, its offer first) → cancelled (page back to the event's look, campaign offer gone). Fixed during the check: an empty grey box for offers without a photo, serif on the small “Offers” label, deal values like “-20%” now direction-safe in Arabic.
 - Bundle One browser check (dev server, phone width): tap → clean PIN page with countdown, registration with two PIN pads, first point, remembered phone, 7th visit → wheel stopped on the server's result, owner Loyalty screens in English and Arabic (RTL), unknown-code message. Found and fixed during the check: a crash when the phone was remembered, decimals in the countdown, scroll arrows in the sub-menu, success notes in the business's accent colour (now ink), “no prize” labelled as collected.
 - Phase 5 browser check (dev server): home at 1440 px — opening, 3D hero, all four story chapters, 60 FPS with 3D running, no console errors; products viewer (black card, stand); Arabic home RTL; mobile 375 px — no sideways scroll, no WebGL loaded, CSS story fallback; Arabic bundles page on mobile; sign-in on mobile; owner dashboard home, visits, billing in English and Arabic (temporary test owner, locked again afterwards).
 - Browser check: a real tap and scan of a test card redirected to the page and appeared in Visits (2 taps, 1 scan, correct day), main QR code shown and downloadable, page links go through the click counter.
@@ -93,7 +102,8 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - `npm run build` succeeds.
 
 ## Not done / pending
-- Phase 6: Bundle One interactive demo (isolated demo business); Bundle Two; Bundle Three. Phase 7.
+- Phase 6: interactive demos for Bundles One and Two (isolated demo business); Bundle Three. Phase 7.
+- Dev DB: “Smoke Test Café” also has a test Marketing subscription (amount 0), two test offers, a Happy Hour test event (Festive theme) and a cancelled test campaign.
 - Dev DB: “Smoke Test Café” now has a test Loyalty subscription (amount 0, note “Dev smoke test only”), one white loyalty card, three test prizes and one test loyalty customer.
 - Phase 5 limits: the 3D objects are illustrations built in code from the product description — colours/finish to be confirmed against a physical sample. The colourway logo files were derived from the supplied artwork (fill colour only). The former “three visual directions” step was replaced by the owner's Brand Book instruction. Demos page waits for the bundles (Phase 6/7). Website contact details are empty until set in `.env`.
 - Phase 4 limits: offers/campaign/loyalty analytics come with their bundles. NTAG 424 DNA can be recorded as chip type but is not verified (not approved). No automatic deletion of old visit records yet — retention period to be decided by the owner before launch.

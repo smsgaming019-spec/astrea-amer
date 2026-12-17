@@ -13,6 +13,34 @@
                 <div class="border-s-2 border-signal ps-4 py-2 text-[14px]">{{ __('page.custom_html_note') }}</div>
             @endif
 
+            {{-- Themes (Bundle Two). Only with the Themes feature; the chosen theme goes into the draft. --}}
+            @if (app(\App\Services\EntitlementService::class)->isEnabled($business, 'themes') && $draft->mode !== 'custom_html')
+                @php $current = $s['theme'] ?? 'astrea-base'; @endphp
+                <section id="theme" aria-labelledby="theme-title" class="scroll-mt-6">
+                    <h2 id="theme-title" class="section-label border-b border-ink pb-2">{{ __('marketing.theme_title') }}</h2>
+                    <p class="text-[14px] text-mute mt-3">{{ __('marketing.theme_text') }}</p>
+                    @error('theme')<p class="error mt-2">{{ $message }}</p>@enderror
+                    <ul class="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-5">
+                        @foreach (\App\Models\Theme::where('is_active', true)->orderBy('id')->get() as $t)
+                            @php $tc = $t->tokens['colors'] ?? []; @endphp
+                            <li>
+                                <form method="POST" action="{{ route('dashboard.page.theme') }}">
+                                    @csrf @method('PUT')
+                                    <input type="hidden" name="theme" value="{{ $t->key }}">
+                                    <button type="submit" @class(['block w-full text-start border p-0 bg-transparent cursor-pointer', 'border-ink border-2' => $current === $t->key, 'border-rule hover:border-ink' => $current !== $t->key]) @if($current === $t->key) aria-current="true" @endif>
+                                        <span class="block h-20 px-3 pt-3" style="background: {{ $tc['background'] ?? '#fff' }}; color: {{ $tc['text'] ?? '#000' }}; font-family: {{ ($t->tokens['font'] ?? 'sans') === 'serif' ? 'Georgia, \'Times New Roman\', serif' : 'inherit' }}">
+                                            <span class="block text-[15px] font-semibold">Aa</span>
+                                            <span class="block mt-2 h-[3px] w-8" style="background: {{ $tc['accent'] ?? '#000' }}"></span>
+                                        </span>
+                                        <span class="block px-3 py-2 text-[13px]">{{ $t->label }}@if ($current === $t->key) <span class="text-mute">· {{ __('marketing.theme_current') }}</span>@endif</span>
+                                    </button>
+                                </form>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <p class="hint">{{ __('marketing.theme_hint') }}</p>
+                </section>
+            @endif
             {{-- 1. Look --}}
             <section id="look" aria-labelledby="look-title" class="scroll-mt-6">
                 <h2 id="look-title" class="section-label border-b border-ink pb-2">{{ __('page.section_look') }}</h2>
