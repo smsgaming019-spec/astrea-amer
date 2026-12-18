@@ -10,10 +10,21 @@ class ActivationRequest extends Model
 {
     use BelongsToBusiness, HasFactory;
 
-    protected $fillable = ['bundle_id', 'message'];
+    protected $fillable = ['bundle_id', 'message', 'payment_amount', 'payment_currency', 'payment_reference'];
 
     protected function casts(): array
     {
-        return ['decided_at' => 'datetime'];
+        return ['decided_at' => 'datetime', 'payment_verified_at' => 'datetime', 'payment_amount' => 'decimal:2'];
+    }
+
+    /** The owner told ASTREA they paid (amount or reference given). A claim only. */
+    public function paymentReported(): bool
+    {
+        return $this->payment_amount !== null || filled($this->payment_reference);
+    }
+
+    public function paymentVerified(): bool
+    {
+        return $this->payment_verified_at !== null;
     }
 }

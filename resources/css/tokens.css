@@ -1,26 +1,41 @@
 /*
- * ASTREA design tokens — from the ASTREA Brand Book (binding).
- * Ink Black + White carry the layout. Champagne Gold is the accent (10–15%), used flat, never as a gradient,
- * and never as small text on white (use Deep Gold there). Ivory is warm paper. Danger is functional only
- * (errors, destructive actions) and is not a brand colour.
+ * ASTREA design tokens for the signed-in dashboards and account screens.
+ * New design (owner decisions 2026-12-19): the same identity as the public website —
+ * Instrument Sans + Plex Mono, light surfaces, soft rounded corners, ink for primary actions,
+ * gold kept for the mark and small highlights (Deep Gold for gold text on white), red only for errors.
+ * Arabic uses IBM Plex Sans Arabic for every role.
  */
+@font-face { font-family: 'Instrument Sans'; src: url('/assets/fonts/instrument-sans-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 400 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Instrument Sans'; src: url('/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2') format('woff2-variations'); font-weight: 400 700; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Plex Mono'; src: url('/assets/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Plex Mono'; src: url('/assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+
 @theme {
-    --font-sans: 'Inter Variable', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Montserrat', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
-    --color-ink: #231f20;
-    --color-graphite: #4a4547;
-    --color-stone: #a39d94;
+    --font-sans: 'Instrument Sans', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Instrument Sans', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Plex Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
+    --color-ink: #141213;
+    --color-graphite: #3a3638;
+    --color-stone: #a39d97;
     --color-paper: #ffffff;
-    --color-ivory: #f4efe6;
+    --color-mist: #f3f3f1;
+    --color-ivory: #f6f5f2;
     --color-gold: #c39956;
     --color-gold-deep: #8a6a32;
-    --color-mute: #6b6560;
-    --color-rule: #e6e0d7;
-    --color-wash: #f9f6f1;
+    --color-mute: #66625f;
+    --color-rule: #e2e0dc;
+    --color-wash: #f9f8f6;
     --color-signal: #8a6a32;
+    --color-ok: #2f7d4f;
     --color-danger: #a3261f;
     --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
-    --cut: 10px; /* Brand Book cut corner: 36° (height = width × tan 36°) */
+    --radius-s: 10px;
+    --radius-m: 16px;
+    --cut: 10px;
 }
 
-:root[dir='rtl'] { --font-sans: 'IBM Plex Sans Arabic', 'Inter Variable', ui-sans-serif, system-ui, sans-serif; --font-display: 'IBM Plex Sans Arabic', 'Montserrat', ui-sans-serif, system-ui, sans-serif; }
+:root[dir='rtl'] {
+    --font-sans: 'IBM Plex Sans Arabic', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'IBM Plex Sans Arabic', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Plex Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
+}

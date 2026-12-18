@@ -114,6 +114,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/requests', [Admin\ActivationRequestController::class, 'index'])->name('requests.index');
         Route::get('/requests/{activationRequest}', [Admin\ActivationRequestController::class, 'show'])->name('requests.show');
         Route::post('/requests/{activationRequest}/approve', [Admin\ActivationRequestController::class, 'approve'])->name('requests.approve');
+        Route::post('/requests/{activationRequest}/verify-payment', [Admin\ActivationRequestController::class, 'verifyPayment'])->name('requests.verify-payment');
         Route::post('/requests/{activationRequest}/reject', [Admin\ActivationRequestController::class, 'reject'])->name('requests.reject');
 
         Route::get('/subscriptions', [Admin\SubscriptionController::class, 'index'])->name('subscriptions.index');

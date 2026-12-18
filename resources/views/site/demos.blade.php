@@ -1,5 +1,7 @@
-<x-layouts.site :title="__('web.demos.title')" page="demos">
+@php $keys = $embed ? [$embed] : ['loyalty', 'marketing', 'engagement']; @endphp
+<x-layouts.site :title="__('web.demos.title')" page="demos" :embed="(bool) $embed">
     {{-- Interactive demos: a fictional business, played entirely in the browser. Nothing is read from or written to any real business. --}}
+    @unless ($embed)
     <section class="page-hero t-light sheet" data-theme="light" aria-labelledby="dm-h" style="padding-bottom:0">
         <div class="wrap">
             <div class="head">
@@ -17,11 +19,12 @@
             </div>
         </div>
     </section>
+    @endunless
 
-    <section class="section t-light" data-theme="light" aria-label="{{ __('web.demos.live') }}" style="padding-top:1.5rem">
+    <section class="section t-light" data-theme="light" aria-label="{{ __('web.demos.live') }}" style="padding-top:{{ $embed ? '0.5rem' : '1.5rem' }}">
         <div class="wrap">
-            @foreach (['loyalty', 'marketing', 'engagement'] as $i => $key)
-                <div role="tabpanel" id="{{ $key }}" aria-labelledby="tab-{{ $key }}" data-panel="{{ $key }}" data-demo="{{ $key }}" @if ($i) hidden @endif>
+            @foreach ($keys as $i => $key)
+                <div @unless($embed) role="tabpanel" aria-labelledby="tab-{{ $key }}" @endunless id="{{ $key }}" data-panel="{{ $key }}" data-demo="{{ $key }}" @if ($i) hidden @endif>
                     <div class="demo">
                         <div class="demo__col demo__col--try">
                             <span class="tag">{{ __('web.demos.sample') }}</span>

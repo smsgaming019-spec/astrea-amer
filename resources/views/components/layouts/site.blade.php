@@ -1,4 +1,4 @@
-@props(['title', 'description' => null, 'ogDescription' => null, 'page' => 'home'])
+@props(['title', 'description' => null, 'ogDescription' => null, 'page' => 'home', 'embed' => false])
 @php
     // Public website, new design (owner decision 2026-12-19). Sessionless; Arabic with ?lang=ar.
     $ar = app()->getLocale() === 'ar';
@@ -11,7 +11,7 @@
     $desc = $description ?? __('web.meta_description');
 @endphp
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ $ar ? 'rtl' : 'ltr' }}" class="no-js" data-page="{{ $jsPage }}" data-retention="{{ (int) config('astrea.retention_months') }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ $ar ? 'rtl' : 'ltr' }}" class="no-js" data-page="{{ $jsPage }}" data-retention="{{ (int) config('astrea.retention_months') }}" @if($embed) data-embed @endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -49,6 +49,7 @@
 <body id="top">
 @include('site.partials.sprite')
 <a class="skip" href="#main">{{ __('web.skip') }}</a>
+@unless ($embed)
 <header class="nav" data-nav>
     <a class="nav__brand" href="{{ site_url('site.home') }}" aria-label="{{ __('web.home_label') }}">
         <svg class="mark" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
@@ -80,11 +81,13 @@
         </div>
     </div>
 </div>
+@endunless
 
 <main id="main" tabindex="-1">
     {{ $slot }}
 </main>
 
+@unless ($embed)
 <footer class="footer t-mist" data-theme="light">
     <div class="wrap">
         <div class="footer__top">
@@ -136,5 +139,6 @@
         </div>
     </div>
 </footer>
+@endunless
 </body>
 </html>

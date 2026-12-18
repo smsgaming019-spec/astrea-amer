@@ -78,7 +78,10 @@ class SiteController extends Controller
     /** Interactive bundle demos: fixed sample data, played in the browser. Nothing is read from or written to any business. */
     public function demos(Request $request): View
     {
-        return $this->page($request, 'demos');
+        // ?embed=<bundle>: one demo alone, framed inside the owner dashboard (same origin only).
+        $embed = in_array($request->query('embed'), ['loyalty', 'marketing', 'engagement'], true) ? $request->query('embed') : null;
+
+        return $this->page($request, 'demos', ['embed' => $embed]);
     }
 
     /** Each bundle demo is now a tab on the Demos page; old links (owner dashboard, printed material) still work. */

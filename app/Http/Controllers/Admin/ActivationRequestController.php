@@ -44,6 +44,9 @@ class ActivationRequestController extends Controller
             'prices' => Price::where('bundle_id', $activationRequest->bundle_id)->whereNull('active_to')->get(),
             'requester' => $activationRequest->requested_by ? User::withTrashed()->find($activationRequest->requested_by) : null,
             'decider' => $activationRequest->decided_by ? User::withTrashed()->find($activationRequest->decided_by) : null,
+            'verifier' => $activationRequest->payment_verified_by ? User::withTrashed()->find($activationRequest->payment_verified_by) : null,
+            // Who is affected by approving: the business's active owners, who are notified.
+            'owners' => User::where('business_id', $activationRequest->business_id)->where('role', \App\Enums\Role::Owner->value)->where('status', 'active')->get(),
         ]);
     }
 
@@ -58,6 +61,14 @@ class ActivationRequestController extends Controller
         $sub = $this->service->approve($activationRequest, $request->subscriptionData($business), $request->user(), $request->validated('decision_note'));
 
         return redirect()->route('admin.subscriptions.show', $sub)->with('success', __('admin.request_approved'));
+    }
+
+    /** Records that the owner's payment arrived. Enables nothing; approval stays a separate step. */
+    public function verifyPayment(Request $request, ActivationRequest $activationRequest)
+    {
+        $this->service->verifyPayment($activationRequest, $request->user());
+
+        return redirect()->route('admin.requests.show', $activationRequest)->with('success', __('admin.payment_verified_done'));
     }
 
     public function reject(ReasonRequest $request, ActivationRequest $activationRequest)

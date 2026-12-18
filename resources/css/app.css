@@ -1,6 +1,3 @@
-@import '@fontsource-variable/inter';
-@import '@fontsource/montserrat/500.css';
-@import '@fontsource/montserrat/600.css';
 @import '@fontsource/ibm-plex-sans-arabic/400.css';
 @import '@fontsource/ibm-plex-sans-arabic/500.css';
 @import '@fontsource/ibm-plex-sans-arabic/600.css';
@@ -11,16 +8,17 @@
 @source '../../storage/framework/views/*.php';
 @source '../views/**/*.blade.php';
 
-/* Brand tokens: resources/css/tokens.css (shared with the website). */
+/* Design tokens: resources/css/tokens.css (same identity as the public website). */
 
 @layer base {
     html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-    body { @apply bg-paper text-ink font-sans text-[14px] leading-[1.45]; font-feature-settings: 'tnum' 1, 'cv11' 1; }
-    a { @apply underline decoration-rule underline-offset-[3px] transition-[text-decoration-color] duration-300; }
+    body { @apply bg-paper text-ink font-sans text-[14.5px] leading-[1.5]; font-feature-settings: 'tnum' 1; }
+    a { @apply underline decoration-rule underline-offset-[3px] transition-[text-decoration-color,color] duration-200; }
     a:hover { @apply decoration-ink; }
-    :focus-visible { outline: 2px solid var(--color-gold-deep); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; border-radius: 6px; }
     h1, h2, h3, .font-display { font-family: var(--font-display); }
     ::selection { background: var(--color-gold); color: var(--color-ink); }
+    :lang(ar) * { letter-spacing: normal !important; }
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
@@ -28,60 +26,77 @@
 
 @layer components {
     /* Page header: title + one-line purpose */
-    .page-title { @apply text-[30px] font-semibold tracking-[-0.02em] leading-[1.1]; font-family: var(--font-display); }
-    .page-purpose { @apply text-mute mt-2 max-w-[60ch] text-[14px] leading-[1.55]; }
-    .section-label { @apply text-[11px] uppercase tracking-[0.24em] text-graphite font-semibold; font-family: var(--font-display); }
-    :root[dir='rtl'] .section-label { @apply tracking-normal text-[12px]; }
+    .page-title { @apply text-[28px] sm:text-[32px] font-semibold tracking-[-0.025em] leading-[1.1]; font-family: var(--font-display); }
+    .page-purpose { @apply text-mute mt-2 max-w-[62ch] text-[14.5px] leading-[1.55]; }
+    .section-label { @apply text-[11px] uppercase tracking-[0.08em] text-mute font-medium; font-family: var(--font-mono); }
+    :root[dir='rtl'] .section-label { @apply text-[12px] normal-case; font-family: var(--font-sans); }
+
+    /* Surfaces */
+    .panel { @apply bg-paper border border-rule rounded-[var(--radius-m)] p-5 sm:p-6 min-w-0; }
+    .panel-mist { @apply bg-mist rounded-[var(--radius-m)] p-5 sm:p-6 min-w-0; }
 
     /* Forms */
     .field { @apply block mt-5; }
-    .field > label { @apply block text-[12px] font-medium mb-1.5; }
-    .input { @apply w-full border border-ink/80 bg-paper px-3 py-2 text-[14px] rounded-none transition-colors duration-200; }
-    .input:focus { @apply border-ink outline-none ring-0; box-shadow: inset 0 0 0 1px var(--color-ink); }
+    .field > label { @apply block text-[13px] font-medium mb-1.5; }
+    .input { @apply w-full border border-rule bg-paper px-3.5 py-2.5 text-[14.5px] rounded-[var(--radius-s)] transition-[border-color,box-shadow] duration-200; }
+    .input:hover { @apply border-stone; }
+    .input:focus { @apply border-ink outline-none ring-0; box-shadow: 0 0 0 3px rgb(20 18 19 / 0.08); }
     .input[aria-invalid='true'] { @apply border-danger; }
-    .input[type=color] { @apply h-10 p-1 cursor-pointer; }
-    .hint { @apply text-[12px] text-mute mt-1; }
-    .error { @apply text-[12px] text-danger mt-1; }
+    .input[type=color] { @apply h-11 p-1 cursor-pointer; }
+    select.input { @apply pe-9; }
+    .hint { @apply text-[12.5px] text-mute mt-1.5; }
+    .error { @apply text-[12.5px] text-danger mt-1.5; }
 
-    /* Buttons */
-    /* Primary buttons carry the Brand Book cut corner (36°) on the inline-end top corner. */
-    .btn { @apply inline-flex items-center gap-2 px-4 py-2 text-[13px] font-medium border border-ink bg-ink text-paper no-underline cursor-pointer transition-[background-color,color,border-color] duration-300;
-        clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% calc(var(--cut) * 0.7265), 100% 100%, 0 100%); }
-    :root[dir='rtl'] .btn { clip-path: polygon(0 calc(var(--cut) * 0.7265), var(--cut) 0, 100% 0, 100% 100%, 0 100%); }
+    /* Buttons: ink for the one primary action, white with a rule for the rest. 44 px tall on touch screens. */
+    .btn { @apply inline-flex items-center justify-center gap-2 min-h-10 px-4 py-2 text-[13.5px] font-medium border border-ink bg-ink text-paper no-underline cursor-pointer rounded-[var(--radius-s)] transition-[background-color,color,border-color,transform] duration-200 whitespace-nowrap; }
+    @media (pointer: coarse) { .btn { @apply min-h-11; } }
     .btn:hover { @apply bg-graphite border-graphite; }
-    .btn-quiet { @apply bg-paper text-ink; clip-path: none; }
-    .btn-quiet:hover { @apply bg-ivory text-ink border-ink; }
-    .btn-danger { @apply bg-paper text-danger border-danger; clip-path: none; }
+    .btn:active { transform: translateY(1px); }
+    .btn-quiet { @apply bg-paper text-ink border-rule; }
+    .btn-quiet:hover { @apply bg-mist text-ink border-stone; }
+    .btn-gold { @apply bg-gold text-ink border-gold; }
+    .btn-gold:hover { @apply bg-[#d4ad6e] border-[#d4ad6e] text-ink; }
+    .btn-danger { @apply bg-paper text-danger border-danger/40; }
     .btn-danger:hover { @apply bg-danger text-paper border-danger; }
+    .btn-sm { @apply min-h-8 px-3 py-1.5 text-[12.5px]; }
     .btn[disabled] { @apply opacity-50 cursor-wait; }
     .linkbtn { @apply underline underline-offset-[3px] decoration-rule hover:decoration-ink cursor-pointer bg-transparent border-0 p-0 text-[13px]; }
 
-    /* Dense data tables */
-    .table { @apply w-full border-collapse text-[13px]; }
-    .table th { @apply text-start text-[11px] uppercase tracking-[0.12em] text-mute font-medium py-2 pe-4 border-b border-ink; }
-    .table td { @apply py-2.5 pe-4 border-b border-rule align-top; }
-    .table tr:hover td { @apply bg-wash; }
+    /* Readable tables: comfortable rows, quiet header, horizontal scroll inside the page on phones. */
+    .table { @apply w-full border-collapse text-[13.5px]; }
+    .table th { @apply text-start text-[11px] uppercase tracking-[0.06em] text-mute font-medium py-2.5 pe-4 border-b border-rule whitespace-nowrap; font-family: var(--font-mono); }
+    :root[dir='rtl'] .table th { @apply normal-case text-[12px]; font-family: var(--font-sans); }
+    .table td { @apply py-3 pe-4 border-b border-rule align-top; }
+    .table tr:last-child td { @apply border-b-0; }
+    .table tbody tr { transition: background-color .15s; }
+    .table tbody tr:hover td { @apply bg-wash; }
     .num { @apply text-end tabular-nums; }
 
-    /* Status marks: text + rule, no pills or glows */
-    .status { @apply inline-block text-[11px] uppercase tracking-[0.1em] font-medium ps-2 border-s-2; }
-    .status-on { @apply border-ink; }
-    .status-off { @apply border-rule text-mute; }
-    .status-alert { @apply border-gold-deep text-gold-deep; }
-    .status-danger { @apply border-danger text-danger; }
+    /* Status tags: a small dot plus a word, never colour alone. */
+    .status { @apply inline-flex items-center gap-1.5 text-[12px] font-medium whitespace-nowrap px-2 py-0.5 rounded-full border border-rule bg-paper; }
+    .status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+    .status-on { @apply text-ok border-ok/25 bg-[#f1f7f3]; }
+    .status-off { @apply text-mute; }
+    .status-alert { @apply text-gold-deep border-gold/40 bg-[#fbf6ee]; }
+    .status-danger { @apply text-danger border-danger/25 bg-[#fbf1f0]; }
 
     /* Flash messages */
-    .flash { @apply border-s-2 ps-3 py-2 mb-6 text-[13px]; animation: rise 0.5s var(--ease-soft) both; }
-    .flash-success { @apply border-ink; }
-    .flash-success { @apply border-gold; }
-    .flash-error { @apply border-danger text-danger; }
+    .flash { @apply rounded-[var(--radius-s)] border px-4 py-3 mb-6 text-[13.5px]; animation: rise 0.45s var(--ease-soft) both; }
+    .flash-success { @apply border-ok/25 bg-[#f1f7f3] text-ink; }
+    .flash-error { @apply border-danger/30 bg-[#fbf1f0] text-danger; }
 
-    /* Empty states */
-    .empty { @apply border-t border-ink py-10 text-mute; }
-    .empty strong { @apply block text-ink font-medium mb-1; }
+    /* Empty states: what is missing and what to do next. */
+    .empty { @apply rounded-[var(--radius-m)] border border-dashed border-rule px-6 py-10 text-mute text-center; }
+    .empty strong { @apply block text-ink font-medium mb-1 text-[15px]; }
 
-    /* Key figures on the overview */
-    .figure { @apply text-[40px] leading-none font-semibold tracking-[-0.03em] tabular-nums; font-family: var(--font-display); }
+    /* Key figures */
+    .figure { @apply text-[36px] leading-none font-semibold tracking-[-0.03em] tabular-nums; font-family: var(--font-display); }
+
+    /* Mono address chip (slugs, codes, references). */
+    .chip { @apply inline-block align-middle max-w-full truncate rounded-md bg-mist px-2 py-0.5 text-[12px] text-graphite; font-family: var(--font-mono); direction: ltr; unicode-bidi: isolate; }
+
+    /* Pagination from Laravel's default Tailwind view, softened. */
+    nav[role=navigation] span[aria-current] > span, nav[role=navigation] a { @apply rounded-md; }
 }
 
 /* The one motion idea of the admin: content rises softly into place on page load. */
@@ -89,8 +104,8 @@
 .rise { animation: rise 0.6s var(--ease-soft) both; }
 
 /* Confirmation dialog */
-dialog.confirm { @apply m-auto border border-ink p-0 max-w-[26rem] w-[calc(100%-2rem)]; }
-dialog.confirm::backdrop { background: rgb(35 31 32 / 0.45); backdrop-filter: blur(2px); }
+dialog.confirm { @apply m-auto border border-rule p-0 max-w-[30rem] w-[calc(100%-2rem)] rounded-[var(--radius-m)] shadow-[0_24px_60px_-20px_rgb(20_18_19/0.35)]; }
+dialog.confirm::backdrop { background: rgb(20 18 19 / 0.4); backdrop-filter: blur(3px); }
 dialog.confirm[open] { animation: rise 0.3s var(--ease-soft) both; }
 
 /* Official logo: transparent artwork in a Brand Book colourway, no box of its own. Width only, so the ratio is kept.
@@ -144,20 +159,19 @@ html[data-busy] .brand-mark { animation: brand-breathe 1.6s var(--ease-soft) inf
 .auth .purpose { color: var(--color-mute); margin: 0 0 2rem; }
 .auth label { display: block; font-size: 12px; font-weight: 500; margin: 1.1rem 0 0.4rem; }
 .auth input[type=email], .auth input[type=password], .auth input[type=text], .auth textarea {
-    width: 100%; padding: 0.8rem 0.9rem; border: 1px solid var(--color-stone); background: var(--color-paper); font: inherit; border-radius: 0;
+    width: 100%; padding: 0.8rem 0.9rem; border: 1px solid var(--color-stone); background: var(--color-paper); font: inherit; border-radius: var(--radius-s);
     transition: border-color .25s var(--ease-soft), box-shadow .25s var(--ease-soft); }
 .auth input:focus, .auth textarea:focus { outline: none; border-color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
 .auth .check { display: flex; gap: 0.6rem; align-items: center; margin-top: 1.1rem; font-weight: 400; font-size: 14px; }
 .auth .check input { accent-color: var(--color-ink); width: 1rem; height: 1rem; }
 .auth button { margin-top: 1.6rem; padding: 0.85rem 1.5rem; background: var(--color-ink); color: var(--color-paper); border: 0; font: 500 14px/1 var(--font-sans); cursor: pointer;
-    clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% calc(var(--cut) * 0.7265), 100% 100%, 0 100%); transition: background-color .3s var(--ease-soft); }
-:root[dir='rtl'] .auth button { clip-path: polygon(0 calc(var(--cut) * 0.7265), var(--cut) 0, 100% 0, 100% 100%, 0 100%); }
+    border-radius: var(--radius-s); transition: background-color .3s var(--ease-soft); }
 .auth button:hover { background: var(--color-graphite); }
 .auth button.link { background: none; color: var(--color-ink); padding: 0; margin: 0; clip-path: none; text-decoration: underline; text-decoration-color: var(--color-stone); text-underline-offset: 3px; font-size: 13px; }
 .auth button[disabled] { opacity: .55; cursor: wait; }
 .auth a { color: var(--color-ink); font-size: 14px; }
 .auth .error { color: var(--color-danger); font-size: 13px; margin: .4rem 0 0; }
-.auth .status { border-inline-start: 2px solid var(--color-gold); background: var(--color-wash); padding: .7rem .9rem; margin-bottom: 1.5rem; font-size: 14px; }
+.auth .status { border: 1px solid var(--color-rule); border-radius: var(--radius-s); background: var(--color-mist); padding: .7rem .9rem; margin-bottom: 1.5rem; font-size: 14px; }
 .auth .hint { color: var(--color-mute); font-size: 13px; }
 .auth .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.6rem; flex-wrap: wrap; }
 .auth .row button { margin-top: 0; }
@@ -184,3 +198,14 @@ html[data-busy] .brand-mark { animation: brand-breathe 1.6s var(--ease-soft) inf
    The server blocks every change anyway; this only makes the state obvious. */
 .preview-bar { background: var(--color-gold, #c39956); color: var(--color-ink, #231f20); }
 [data-admin-preview] main form[method="POST" i]:not([data-preview-allow]) :is(button, input[type="submit"]) { opacity: .45; pointer-events: none; }
+
+/* Owner → Bundles demo dialog: nearly full screen on phones, a large sheet on desktop. */
+dialog.demo-dialog { margin: auto; padding: 0; border: 1px solid var(--color-rule); border-radius: var(--radius-m); width: min(72rem, calc(100% - 1.5rem)); height: min(52rem, calc(100dvh - 1.5rem)); max-width: none; max-height: none; overflow: hidden; box-shadow: 0 30px 80px -30px rgb(20 18 19 / .45); }
+dialog.demo-dialog[open] { display: flex; flex-direction: column; animation: rise .35s var(--ease-soft) both; }
+dialog.demo-dialog::backdrop { background: rgb(20 18 19 / .45); backdrop-filter: blur(3px); }
+dialog.demo-dialog iframe { border: 0; display: block; }
+.bundle { transition: border-color .25s var(--ease-soft), box-shadow .25s var(--ease-soft); }
+.bundle:hover { border-color: var(--color-stone); }
+.bundle--open { border-color: color-mix(in srgb, var(--color-ok) 30%, var(--color-rule)); }
+.queue-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 0; font-size: 14px; }
+.queue-row:first-child { padding-top: .4rem; }

@@ -31,6 +31,7 @@ Database: `astrea_platform` (MariaDB 10.4, utf8mb4). Tests: `astrea_platform_tes
 **subscriptions**: id, business_id, bundle_id (null = base plan), price_id, amount, currency, period, starts_at, expires_at, grace_days, grace_ends_at, status (`scheduled|active|grace|expired|cancelled`), warned_7d_at, warned_3d_at, warned_expired_at, activation_request_id, cancelled_at, cancel_reason, notes, created_by, timestamps. Rule (service-enforced, row-locked): at most one open (scheduled/active/grace) subscription per business + bundle. [P2]
 **business_features**: id, business_id, feature_id, subscription_id, status (`locked|active|grace|expired`), unlocked_by, unlocked_at, locked_at. **The single server-side source of truth for "is this feature on?"** Default for every optional feature = `locked`.
 **activation_requests.bundle_id** is nullable [P2]: null = owner's request to renew the base plan.
+**activation_requests payment report** [2026-12-19]: payment_amount, payment_currency, payment_reference (reported by the owner, optional), payment_verified_at, payment_verified_by (Super Admin). Verification never enables a bundle; approval does.
 
 **businesses.suspension_cause** [P2]: null | `manual` | `base_plan_expired`.
 

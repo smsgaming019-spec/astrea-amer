@@ -47,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
             $user = auth()->user();
             $view->with('navCounts', [
                 'requests' => \App\Models\ActivationRequest::where('status', 'pending')->count(),
+                'attention' => app(\App\Support\AdminAttention::class)->total(),
                 'notifications' => $user?->unreadNotifications()->count() ?? 0,
             ]);
         });

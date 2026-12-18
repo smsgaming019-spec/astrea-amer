@@ -83,3 +83,60 @@ document.querySelectorAll('[data-wheel]').forEach((wheel) => {
     wheel.addEventListener('transitionend', reveal, { once: true });
     setTimeout(reveal, 5200);
 });
+
+// 5. Owner → Bundles: "Try demo" opens the website's sample-data demo in a dialog. The frame loads
+//    only when asked, and is emptied on close so every opening starts fresh.
+const demoDialog = document.querySelector('[data-demo-dialog]');
+if (demoDialog) {
+    const frame = demoDialog.querySelector('[data-demo-frame]');
+    const loading = demoDialog.querySelector('[data-demo-loading]');
+    frame.addEventListener('load', () => { if (frame.src) loading.hidden = true; });
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-demo-open]');
+        if (!button) return;
+        const key = button.dataset.demoOpen;
+        demoDialog.querySelector('[data-demo-title]').textContent = button.dataset.demoName || '';
+        loading.hidden = false;
+        const url = new URL(frame.dataset.srcBase, location.href);
+        url.searchParams.set('embed', key);
+        if (frame.dataset.lang === 'ar') url.searchParams.set('lang', 'ar');
+        frame.src = url.toString();
+        demoDialog.showModal();
+        demoDialog.dataset.opener = key;
+    });
+    demoDialog.addEventListener('close', () => {
+        frame.removeAttribute('src');
+        document.querySelector(`[data-demo-open="${demoDialog.dataset.opener}"]`)?.focus();
+    });
+    // Clicking the dimmed backdrop closes it too.
+    demoDialog.addEventListener('click', (e) => { if (e.target === demoDialog) demoDialog.close(); });
+}
+
+// 6. Owner navigation on phones: keep the current section in view inside the sideways-scrolling bar.
+document.querySelector('[data-owner-nav] [aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+
+// 7. Copy link buttons (Super Admin): copy the exact URL, confirm in place for two seconds.
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-copy]');
+    if (!button) return;
+    const text = button.dataset.copy;
+    try {
+        await navigator.clipboard.writeText(text);
+    } catch {
+        const field = Object.assign(document.createElement('textarea'), { value: text });
+        document.body.append(field); field.select(); document.execCommand('copy'); field.remove();
+    }
+    const label = button.dataset.label ?? button.textContent;
+    button.dataset.label = label;
+    button.textContent = button.dataset.copied || '✓';
+    setTimeout(() => { button.textContent = label; }, 2000);
+});
+
+// 8. Super Admin navigation on phones: the Menu button opens and closes the section list.
+document.querySelector('[data-nav-toggle]')?.addEventListener('click', (event) => {
+    const button = event.currentTarget;
+    const nav = document.getElementById(button.getAttribute('aria-controls'));
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('hidden', !open);
+});

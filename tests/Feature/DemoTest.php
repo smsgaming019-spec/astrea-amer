@@ -79,6 +79,7 @@ class DemoTest extends TestCase
         $business = Business::factory()->create();
         $owner = User::factory()->owner($business)->create();
         $this->actingAs($owner)->get(route('dashboard.bundles.index'))->assertOk()
-            ->assertSee(route('site.demo', 'loyalty'))->assertSee(route('site.demo', 'engagement'))->assertSee(__('owner.demo_link'));
+            ->assertSee('data-demo-open="loyalty"', false)->assertSee('data-demo-open="engagement"', false)
+            ->assertSee(route('site.demos'))->assertSee(__('owner.try_demo'));
     }
 }

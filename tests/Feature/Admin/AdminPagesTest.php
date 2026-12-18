@@ -77,7 +77,7 @@ class AdminPagesTest extends TestCase
         }
 
         $admin->forceFill(['locale' => 'en'])->save();
-        $this->get('/admin')->assertSee('Shine and Go')->assertSee(__('admin.fig_pending_requests'));
+        $this->get('/admin')->assertSee('Shine and Go')->assertSee(__('admin.needs_attention'));
         $this->get('/admin/search?q=shine')->assertSee('Shine and Go');
         $this->get("/admin/businesses/{$business->id}")->assertSee($owner->email)->assertSee(__('admin.status.locked'));
     }

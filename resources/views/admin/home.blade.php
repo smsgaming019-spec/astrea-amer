@@ -1,82 +1,122 @@
+@php
+    $name = fn ($id) => $businesses[$id]?->label ?? '—';
+    $bundle = fn ($id) => $id ? ($bundleNames[$id] ?? '—') : __('admin.base_plan');
+    $total = $requestsCount + $renewalsCount + $graceCount + $suspendedCount;
+    $daysLeft = fn ($date) => max(0, (int) ceil(now()->diffInDays($date, false)));
+@endphp
 <x-layouts.admin :title="__('admin.overview')" :purpose="__('admin.overview_purpose')">
-    <section aria-label="{{ __('admin.key_figures') }}" class="grid grid-cols-2 md:grid-cols-4 border-t border-ink">
-        @foreach ([
-            [$businessesActive, __('admin.fig_active_businesses'), route('admin.businesses.index', ['status' => 'active'])],
-            [$pendingRequests, __('admin.fig_pending_requests'), route('admin.requests.index')],
-            [$expiringSoon, __('admin.fig_expiring_7d'), route('admin.subscriptions.index', ['filter' => 'expiring'])],
-            [$inGrace, __('admin.fig_in_grace'), route('admin.subscriptions.index', ['status' => 'grace'])],
-        ] as [$n, $label, $href])
-            <a href="{{ $href }}" class="no-underline py-6 pe-6 border-b border-rule md:border-b-0 group">
-                <span @class(['figure block', 'text-signal' => $n > 0 && $loop->index > 0])>{{ $n }}</span>
-                <span class="block mt-2 text-[12px] text-mute group-hover:text-ink transition-colors">{{ $label }}</span>
-            </a>
-        @endforeach
+    {{-- 1. Needs attention: four real queues, each count jumps to its list below. --}}
+    <section aria-labelledby="attention-h">
+        <div class="flex flex-wrap items-baseline justify-between gap-3 mb-4">
+            <h2 id="attention-h" class="text-[19px] font-semibold tracking-[-0.01em]">{{ __('admin.needs_attention') }}</h2>
+            <p class="text-[13px] text-mute">{{ $total ? trans_choice('admin.attention_total', $total, ['n' => $total]) : __('admin.attention_none') }}</p>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-rule border border-rule rounded-[var(--radius-m)] overflow-hidden">
+            @foreach ([
+                ['att-requests', $requestsCount, __('admin.att_requests')],
+                ['att-renewals', $renewalsCount, trans_choice('admin.att_renewals', $renewalDays, ['n' => $renewalDays])],
+                ['att-grace', $graceCount, __('admin.att_grace')],
+                ['att-suspended', $suspendedCount, __('admin.att_suspended')],
+            ] as [$anchor, $n, $label])
+                <a href="#{{ $anchor }}" class="bg-paper p-4 sm:p-5 no-underline group hover:bg-wash transition-colors">
+                    <span @class(['figure block', 'text-stone' => $n === 0])>{{ $n }}</span>
+                    <span class="block mt-2 text-[13px] text-mute group-hover:text-ink transition-colors">{{ $label }}</span>
+                </a>
+            @endforeach
+        </div>
+
+        <div class="grid xl:grid-cols-2 gap-5 mt-5">
+            {{-- Pending bundle / renewal requests, oldest first. --}}
+            <x-admin.queue id="att-requests" :title="__('admin.att_requests')" :count="$requestsCount" :more="route('admin.requests.index')"
+                           :empty="__('admin.no_pending_requests')" :empty-text="__('admin.no_pending_requests_text')">
+                @foreach ($requests as $r)
+                    <li class="queue-row">
+                        <div class="min-w-0">
+                            <p class="font-medium truncate">{{ $name($r->business_id) }}</p>
+                            <p class="text-[12.5px] text-mute">{{ $bundle($r->bundle_id) }} · {{ fmt_date($r->created_at) }}</p>
+                            <p class="mt-1"><x-admin.payment-state :req="$r" /></p>
+                        </div>
+                        <a href="{{ route('admin.requests.show', $r) }}" class="btn btn-sm">{{ __('admin.review') }}</a>
+                    </li>
+                @endforeach
+            </x-admin.queue>
+
+            {{-- Subscriptions ending soon. --}}
+            <x-admin.queue id="att-renewals" :title="trans_choice('admin.att_renewals', $renewalDays, ['n' => $renewalDays])" :count="$renewalsCount" :more="route('admin.subscriptions.index', ['filter' => 'expiring'])"
+                           :empty="__('admin.nothing_expiring')">
+                @foreach ($renewals as $s)
+                    <li class="queue-row">
+                        <div class="min-w-0">
+                            <p class="font-medium truncate">{{ $name($s->business_id) }}</p>
+                            <p class="text-[12.5px] text-mute">{{ $bundle($s->bundle_id) }} · {{ __('admin.ends_on', ['date' => fmt_date($s->expires_at)]) }}</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="status status-alert">{{ trans_choice('admin.days_left', $daysLeft($s->expires_at), ['n' => $daysLeft($s->expires_at)]) }}</span>
+                            <a href="{{ route('admin.subscriptions.show', $s) }}" class="btn btn-quiet btn-sm">{{ __('admin.open') }}</a>
+                        </div>
+                    </li>
+                @endforeach
+            </x-admin.queue>
+
+            {{-- Ended, still working during grace. --}}
+            <x-admin.queue id="att-grace" :title="__('admin.att_grace')" :count="$graceCount" :more="route('admin.subscriptions.index', ['status' => 'grace'])"
+                           :empty="__('admin.no_grace')">
+                @foreach ($grace as $s)
+                    <li class="queue-row">
+                        <div class="min-w-0">
+                            <p class="font-medium truncate">{{ $name($s->business_id) }}</p>
+                            <p class="text-[12.5px] text-mute">{{ $bundle($s->bundle_id) }} · {{ __('admin.grace_until', ['date' => fmt_date($s->grace_ends_at)]) }}</p>
+                        </div>
+                        <a href="{{ route('admin.subscriptions.show', $s) }}" class="btn btn-quiet btn-sm">{{ __('admin.open') }}</a>
+                    </li>
+                @endforeach
+            </x-admin.queue>
+
+            {{-- Suspended businesses: page and dashboard blocked, data kept. --}}
+            <x-admin.queue id="att-suspended" :title="__('admin.att_suspended')" :count="$suspendedCount" :more="route('admin.businesses.index', ['status' => 'suspended'])"
+                           :empty="__('admin.no_suspended')">
+                @foreach ($suspended as $b)
+                    <li class="queue-row">
+                        <div class="min-w-0">
+                            <p class="font-medium truncate">{{ $b->label }}</p>
+                            <p class="text-[12.5px] text-mute">{{ __('admin.suspension_cause.'.($b->suspension_cause ?: 'manual')) }}</p>
+                        </div>
+                        <a href="{{ route('admin.businesses.show', $b) }}" class="btn btn-quiet btn-sm">{{ __('admin.open') }}</a>
+                    </li>
+                @endforeach
+            </x-admin.queue>
+        </div>
     </section>
 
-    <div class="grid lg:grid-cols-2 gap-x-12 gap-y-10 mt-12">
-        <section>
-            <h2 class="section-label mb-3">{{ __('admin.unpaid_invoices') }}</h2>
+    {{-- 2. Money and history, below the work. --}}
+    <div class="grid lg:grid-cols-[1fr_1.4fr] gap-5 mt-10">
+        <section class="panel" aria-labelledby="money-h">
+            <h2 id="money-h" class="section-label mb-3">{{ __('admin.unpaid_invoices') }}</h2>
             @forelse ($unpaid as $row)
-                <p class="text-[15px] tabular-nums">{{ fmt_money($row->total, $row->currency) }} <span class="text-mute text-[12px]">· {{ trans_choice('admin.n_invoices', $row->n, ['n' => $row->n]) }}</span></p>
+                <p class="text-[22px] font-semibold tabular-nums">{{ fmt_money($row->total, $row->currency) }} <span class="text-mute text-[13px] font-normal">· {{ trans_choice('admin.n_invoices', $row->n, ['n' => $row->n]) }}</span></p>
             @empty
-                <x-admin.empty :title="__('admin.no_unpaid')" />
+                <p class="text-[14px] text-mute">{{ __('admin.no_unpaid') }}</p>
             @endforelse
             @if ($overdue)
                 <p class="mt-2 text-[13px]"><a href="{{ route('admin.invoices.index', ['filter' => 'overdue']) }}" class="text-danger">{{ trans_choice('admin.n_overdue', $overdue, ['n' => $overdue]) }}</a></p>
             @endif
-            <p class="mt-4 text-[12px] text-mute">{{ __('admin.suspended_businesses_count', ['n' => $businessesSuspended]) }}</p>
+            <p class="mt-4 pt-4 border-t border-rule text-[13px] text-mute"><a href="{{ route('admin.businesses.index', ['status' => 'active']) }}">{{ trans_choice('admin.n_active_businesses', $businessesActive, ['n' => $businessesActive]) }}</a></p>
         </section>
 
-        <section>
-            <h2 class="section-label mb-3">{{ __('admin.pending_requests') }}</h2>
-            @if ($requests->isEmpty())
-                <x-admin.empty :title="__('admin.no_pending_requests')" :text="__('admin.no_pending_requests_text')" />
-            @else
-                <table class="table">
-                    <tbody>
-                    @foreach ($requests as $r)
-                        <tr>
-                            <td><a href="{{ route('admin.requests.show', $r) }}">{{ $businessNames[$r->business_id] ?? '—' }}</a></td>
-                            <td>{{ $bundleNames[$r->bundle_id] ?? '—' }}</td>
-                            <td class="text-mute">{{ fmt_date($r->created_at, true) }}</td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
-            @endif
-        </section>
-
-        <section>
-            <h2 class="section-label mb-3">{{ __('admin.expiring_soon') }}</h2>
-            @if ($expiring->isEmpty())
-                <x-admin.empty :title="__('admin.nothing_expiring')" />
-            @else
-                <table class="table">
-                    <tbody>
-                    @foreach ($expiring as $s)
-                        <tr>
-                            <td><a href="{{ route('admin.subscriptions.show', $s) }}">{{ $businessNames[$s->business_id] ?? '—' }}</a></td>
-                            <td>{{ $s->bundle_id ? ($bundleNames[$s->bundle_id] ?? '—') : __('admin.base_plan') }}</td>
-                            <td><x-admin.status :value="$s->status" /></td>
-                            <td class="num">{{ fmt_date($s->status === 'grace' ? $s->grace_ends_at : $s->expires_at) }}</td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
-            @endif
-        </section>
-
-        <section>
-            <h2 class="section-label mb-3">{{ __('admin.recent_activity') }}</h2>
+        <section class="panel" aria-labelledby="activity-h">
+            <div class="flex items-baseline justify-between mb-3">
+                <h2 id="activity-h" class="section-label">{{ __('admin.recent_activity') }}</h2>
+                <a href="{{ route('admin.activity.index') }}" class="text-[13px]">{{ __('admin.see_all_activity') }}</a>
+            </div>
             @if ($activity->isEmpty())
-                <x-admin.empty :title="__('admin.no_activity')" />
+                <p class="text-[14px] text-mute">{{ __('admin.no_activity') }}</p>
             @else
-                <ul class="text-[13px] divide-y divide-rule border-y border-rule">
+                <ul class="text-[13px] divide-y divide-rule">
                     @foreach ($activity as $log)
-                        <li class="py-2 flex justify-between gap-4"><span><code>{{ $log->action }}</code> @if($log->business_id)<span class="text-mute">· {{ $businessNames[$log->business_id] ?? '' }}</span>@endif</span><span class="text-mute tabular-nums">{{ fmt_date($log->created_at, true) }}</span></li>
+                        <li class="py-2 flex justify-between gap-4"><span class="min-w-0 truncate"><span class="chip">{{ $log->action }}</span> @if($log->business_id)<span class="text-mute">· {{ $name($log->business_id) }}</span>@endif</span><span class="text-mute tabular-nums whitespace-nowrap">{{ fmt_date($log->created_at, true) }}</span></li>
                     @endforeach
                 </ul>
-                <p class="mt-3 text-[13px]"><a href="{{ route('admin.activity.index') }}">{{ __('admin.see_all_activity') }}</a></p>
             @endif
         </section>
     </div>

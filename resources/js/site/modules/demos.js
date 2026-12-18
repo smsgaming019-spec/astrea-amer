@@ -543,7 +543,8 @@ function engagementDemo() {
 
 export function initDemos() {
   initTabs($('[data-tabs]'));
-  loyaltyDemo();
-  marketingDemo();
-  engagementDemo();
+  // Embedded in the owner dashboard only one demo is on the page; start just the ones present.
+  if ($('[data-demo="loyalty"]')) loyaltyDemo();
+  if ($('[data-demo="marketing"]')) marketingDemo();
+  if ($('[data-demo="engagement"]')) engagementDemo();
 }

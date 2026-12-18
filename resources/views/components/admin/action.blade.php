@@ -6,7 +6,7 @@
     @if ($reason)
         <label class="block">
             <span class="sr-only">{{ __('admin.reason') }}</span>
-            <input type="text" name="reason" required minlength="3" maxlength="255" placeholder="{{ __('admin.reason_placeholder') }}" class="input py-1.5 w-56">
+            <input type="text" name="reason" required minlength="3" maxlength="255" placeholder="{{ __('admin.reason_placeholder') }}" class="input py-1.5 w-full sm:w-56">
         </label>
     @endif
     {{ $slot }}
