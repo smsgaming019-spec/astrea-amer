@@ -61,7 +61,10 @@
                         @endif
                     @else
                         @if ($hasDemo)
-                            <button type="button" class="btn btn-quiet w-full" data-demo-open="{{ $bundle->key }}" data-demo-name="{{ $bundle->label }}" aria-haspopup="dialog">{{ __('owner.try_demo') }}</button>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" class="btn btn-quiet" data-demo-open="{{ $bundle->key }}" data-demo-name="{{ $bundle->label }}" data-demo-tour="1" aria-haspopup="dialog">{{ __('owner.watch_demo') }}</button>
+                                <button type="button" class="btn btn-quiet" data-demo-open="{{ $bundle->key }}" data-demo-name="{{ $bundle->label }}" aria-haspopup="dialog">{{ __('owner.try_demo') }}</button>
+                            </div>
                         @endif
 
                         @if ($req)

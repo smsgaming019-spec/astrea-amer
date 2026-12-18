@@ -100,13 +100,14 @@ if (demoDialog) {
         const url = new URL(frame.dataset.srcBase, location.href);
         url.searchParams.set('embed', key);
         if (frame.dataset.lang === 'ar') url.searchParams.set('lang', 'ar');
+        if (button.dataset.demoTour) url.searchParams.set('tour', '1');
         frame.src = url.toString();
         demoDialog.showModal();
-        demoDialog.dataset.opener = key;
+        demoDialog.opener = button;
     });
     demoDialog.addEventListener('close', () => {
         frame.removeAttribute('src');
-        document.querySelector(`[data-demo-open="${demoDialog.dataset.opener}"]`)?.focus();
+        demoDialog.opener?.focus();
     });
     // Clicking the dimmed backdrop closes it too.
     demoDialog.addEventListener('click', (e) => { if (e.target === demoDialog) demoDialog.close(); });

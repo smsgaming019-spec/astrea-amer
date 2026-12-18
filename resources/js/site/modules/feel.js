@@ -11,6 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 export function initSmooth() {
   if (reduced() || !finePointer()) return null;
   const lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.95, anchors: { offset: -72 } });
+  window.__lenis = lenis; // other modules (the demo tour) scroll through it
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);

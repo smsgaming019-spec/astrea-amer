@@ -161,4 +161,5 @@ return [
     'payment_waiting_line' => 'بانتظار تحقق ASTREA من الدفع.',
     'payment_verified_line' => 'أكدت ASTREA استلام دفعتك. ستُفعّل الباقة قريبًا.',
     'no_bundles_text' => 'لم تنشر ASTREA أي باقات بعد.',
+    'watch_demo' => 'شاهد كيف تعمل',
 ];

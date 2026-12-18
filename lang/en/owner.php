@@ -161,4 +161,5 @@ return [
     'payment_waiting_line' => 'Waiting for ASTREA to check the payment.',
     'payment_verified_line' => 'ASTREA has confirmed your payment. The bundle will be turned on shortly.',
     'no_bundles_text' => 'ASTREA has not published any bundles yet.',
+    'watch_demo' => 'Watch how it works',
 ];

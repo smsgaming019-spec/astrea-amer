@@ -25,11 +25,25 @@
         <div class="wrap">
             @foreach ($keys as $i => $key)
                 <div @unless($embed) role="tabpanel" aria-labelledby="tab-{{ $key }}" @endunless id="{{ $key }}" data-panel="{{ $key }}" data-demo="{{ $key }}" @if ($i) hidden @endif>
+                    {{-- Self-playing tour: plays the demo below step by step, with a caption. --}}
+                    <div class="tour t-ink" data-tour="{{ $key }}" hidden role="region" aria-label="{{ __('web.demos.watch') }}">
+                        <div class="tour__row">
+                            <span class="tour__step" data-tour-step></span>
+                            <p class="tour__cap" data-tour-cap aria-live="polite"></p>
+                            <div class="tour__ctrl">
+                                <button class="btn btn--ghost btn--sm" type="button" data-tour-pause><span>{{ trans('webjs')['tour.pause'] }}</span></button>
+                                <button class="btn btn--ghost btn--sm" type="button" data-tour-replay><span>{{ __('web.demos.replay') }}</span></button>
+                                <button class="btn btn--ghost btn--sm" type="button" data-tour-stop><span>{{ __('web.demos.stop') }}</span></button>
+                            </div>
+                        </div>
+                        <span class="tour__bar" aria-hidden="true"><i data-tour-progress></i></span>
+                    </div>
                     <div class="demo">
                         <div class="demo__col demo__col--try">
                             <span class="tag">{{ __('web.demos.sample') }}</span>
                             <h2 class="h3">{{ __('web.demos.'.$key.'.title') }}</h2>
                             <p class="muted">{{ __('web.demos.'.$key.'.lede') }}</p>
+                            <p><button class="btn btn--sm" type="button" data-tour-start="{{ $key }}" aria-expanded="false"><span>{{ __('web.demos.watch') }}</span><svg class="i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button></p>
                             <div class="demo__try">
                                 <h3 class="h4">{{ __('web.demos.try') }}</h3>
                                 <ol class="mt-1">

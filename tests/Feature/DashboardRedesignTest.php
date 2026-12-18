@@ -153,4 +153,24 @@ class DashboardRedesignTest extends TestCase
             ->assertSee(route('admin.businesses.dashboard-preview', $this->business));
         $this->assertSame('shine-and-go', $this->business->fresh()->slug);
     }
+    public function test_every_demo_has_a_self_playing_tour_in_both_languages(): void
+    {
+        foreach (['', '?lang=ar'] as $q) {
+            $html = $this->get('/demos'.$q)->assertOk()->getContent();
+            foreach (['loyalty', 'marketing', 'engagement'] as $key) {
+                $this->assertStringContainsString('data-tour="'.$key.'"', $html);
+                $this->assertStringContainsString('data-tour-start="'.$key.'"', $html);
+            }
+        }
+        foreach (['en', 'ar'] as $locale) {
+            $js = __('webjs', [], $locale);
+            foreach (['tour.l.1', 'tour.l.8', 'tour.l.8none', 'tour.k.5', 'tour.e.6', 'tour.end', 'tour.step', 'tour.pause', 'tour.resume'] as $k) {
+                $this->assertArrayHasKey($k, $js, "$locale $k");
+            }
+        }
+        $this->assertNotSame(__('webjs', [], 'en')['tour.l.1'], __('webjs', [], 'ar')['tour.l.1']);
+        // The owner's "Watch how it works" opens the same isolated demo with the tour on.
+        $this->actingAs($this->owner)->get(route('dashboard.bundles.index'))->assertSee('data-demo-tour="1"', false)->assertSee(__('owner.watch_demo'));
+        $this->get('/demos?embed=engagement&tour=1')->assertOk()->assertSee('data-tour="engagement"', false)->assertDontSee('data-tour="loyalty"', false);
+    }
 }

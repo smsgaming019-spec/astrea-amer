@@ -5,6 +5,7 @@ import { animate } from 'motion';
 import { t } from './strings.js';
 import { reduced, $, $$ } from './env.js';
 import { initTabs } from './pages.js';
+import { initTours } from './tour.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const check = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -129,7 +130,9 @@ function loyaltyDemo() {
   }
 
   const pickPrize = () => {
-    const pool = PRIZES.map((p, i) => ({ ...p, i })).filter((p) => p.w > 0);
+    // While the self-playing tour runs it shows the usual path (a prize); by hand the draw stays random.
+    const touring = $('[data-panel="loyalty"]')?.dataset.touring === '1';
+    const pool = PRIZES.map((p, i) => ({ ...p, i })).filter((p) => p.w > 0 && !(touring && p.none));
     const total = pool.reduce((a, p) => a + p.w, 0);
     const r = crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 * total;
     let acc = 0;
@@ -547,4 +550,5 @@ export function initDemos() {
   if ($('[data-demo="loyalty"]')) loyaltyDemo();
   if ($('[data-demo="marketing"]')) marketingDemo();
   if ($('[data-demo="engagement"]')) engagementDemo();
+  initTours();
 }
