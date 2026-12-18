@@ -173,4 +173,15 @@ class DashboardRedesignTest extends TestCase
         $this->actingAs($this->owner)->get(route('dashboard.bundles.index'))->assertSee('data-demo-tour="1"', false)->assertSee(__('owner.watch_demo'));
         $this->get('/demos?embed=engagement&tour=1')->assertOk()->assertSee('data-tour="engagement"', false)->assertDontSee('data-tour="loyalty"', false);
     }
+    public function test_tours_show_on_dashboards_for_enabled_bundles_too(): void
+    {
+        $this->signInAdmin();
+        $bundle = $this->loyalty();
+        app(\App\Services\SubscriptionService::class)->create($this->business, $bundle, ['amount' => 10, 'currency' => 'USD', 'period' => 'monthly', 'starts_at' => now()->subDay(), 'expires_at' => null, 'grace_days' => 3, 'notes' => null], auth()->user());
+        $this->get(route('admin.bundles.index'))->assertOk()->assertSee('data-demo-tour="1"', false)->assertSee('data-demo-dialog', false);
+
+        $this->actingAs($this->owner)->get(route('dashboard.bundles.index'))->assertOk()
+            ->assertSee(__('owner.bundle_state.active'))->assertSee('data-demo-open="loyalty"', false)->assertSee(__('owner.watch_demo'));
+        $this->get(route('dashboard.home'))->assertOk()->assertSee(__('owner.how_bundles'))->assertSee('data-demo-open="engagement"', false);
+    }
 }

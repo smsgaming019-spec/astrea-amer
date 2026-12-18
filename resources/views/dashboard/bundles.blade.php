@@ -39,6 +39,9 @@
                             <li class="rounded-full border border-rule px-3 py-1 text-[13px]">{{ $f->label }}</li>
                         @endforeach
                     </ul>
+                    @if ($hasDemo)
+                        <x-demo.buttons :bundle="$bundle" class="mt-5" />
+                    @endif
                 </div>
 
                 {{-- Next step: exactly the actions this user is allowed to take. --}}
@@ -60,12 +63,6 @@
                             <p class="hint mt-0">{{ __('owner.manage_no_access') }}</p>
                         @endif
                     @else
-                        @if ($hasDemo)
-                            <div class="grid grid-cols-2 gap-2">
-                                <button type="button" class="btn btn-quiet" data-demo-open="{{ $bundle->key }}" data-demo-name="{{ $bundle->label }}" data-demo-tour="1" aria-haspopup="dialog">{{ __('owner.watch_demo') }}</button>
-                                <button type="button" class="btn btn-quiet" data-demo-open="{{ $bundle->key }}" data-demo-name="{{ $bundle->label }}" aria-haspopup="dialog">{{ __('owner.try_demo') }}</button>
-                            </div>
-                        @endif
 
                         @if ($req)
                             <div class="text-[13.5px] space-y-1">
@@ -116,21 +113,6 @@
         @endforelse
     </div>
 
-    {{-- Demo: the website's sample-data demo in a same-origin frame. It runs entirely in the browser,
-         has no session and never reads or writes this business. --}}
-    <dialog class="demo-dialog" data-demo-dialog aria-labelledby="demo-dialog-title">
-        <div class="flex items-center justify-between gap-4 px-5 py-3 border-b border-rule">
-            <div class="min-w-0">
-                <p id="demo-dialog-title" class="font-semibold text-[15px] truncate" data-demo-title></p>
-                <p class="text-[12.5px] text-mute">{{ __('owner.demo_note') }}</p>
-            </div>
-            <form method="dialog"><button class="btn btn-quiet btn-sm" value="close">{{ __('owner.demo_close') }}</button></form>
-        </div>
-        <div class="relative flex-1 bg-paper">
-            <p class="absolute inset-0 grid place-items-center text-mute text-[13px]" data-demo-loading>{{ __('astrea.loading') }}</p>
-            <iframe class="relative w-full h-full" title="{{ __('owner.try_demo') }}" data-demo-frame
-                    data-src-base="{{ route('site.demos') }}" data-lang="{{ $ar ? 'ar' : 'en' }}"
-                    referrerpolicy="same-origin" loading="lazy"></iframe>
-        </div>
-    </dialog>
+    {{-- The website's sample-data demo in a same-origin frame: runs in the browser only, never reads or writes this business. --}}
+    <x-demo.dialog />
 </x-layouts.owner>

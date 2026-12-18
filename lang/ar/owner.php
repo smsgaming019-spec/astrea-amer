@@ -162,4 +162,6 @@ return [
     'payment_verified_line' => 'أكدت ASTREA استلام دفعتك. ستُفعّل الباقة قريبًا.',
     'no_bundles_text' => 'لم تنشر ASTREA أي باقات بعد.',
     'watch_demo' => 'شاهد كيف تعمل',
+    'how_bundles' => 'كيف تعمل كل باقة',
+    'how_bundles_text' => 'عروض قصيرة تعمل وحدها ببيانات تجريبية. لا شيء يمس نشاطك.',
 ];

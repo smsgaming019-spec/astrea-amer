@@ -138,6 +138,7 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - Dev sample data added for the check: business "Sample Car Care (redesign check)" (`sample-car-care`) with owner `sample-owner@astrea.test` (must set password, never signed in) and two pending requests; request 1 has its payment marked verified, not approved.
 
 ## Done — "Watch how it works" tours + bundle videos (owner request 2026-12-19: "Both")
+- Dashboards: Owner Home has "How each bundle works" (one ▶ per bundle); Owner Bundles shows Watch / Try demo on every bundle (enabled or locked); Super Admin Bundles shows them too. Shared components `x-demo.buttons` / `x-demo.dialog`.
 - Each demo (Loyalty, Offers & Marketing, Reviews & Engagement) has a self-playing tour: it presses the demo's own buttons step by step with an EN/AR caption, a gold ring on what is pressed, progress, Pause / Replay / Stop. On the website Demos page and in Owner → Bundles ("Watch how it works" opens the isolated demo with `&tour=1`). Still sample data only, nothing saved. During the tour the wheel always lands on a prize; by hand it stays random. Code: `resources/js/site/modules/tour.js`.
 - Videos: `marketing-videos/astrea-{loyalty,marketing,engagement}-{en,ar}.webm` (1280×664, 25–40 s, 0.5–1.5 MB), recorded from the tours with the installed Chrome (`tools/record-tours.mjs`, no downloads). Git-ignored; re-record after design changes. WebM plays in Chrome/Android/WhatsApp Web; iPhone and Instagram prefer MP4 — converting needs a free tool (ffmpeg), not installed.
 

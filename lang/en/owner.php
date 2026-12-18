@@ -162,4 +162,6 @@ return [
     'payment_verified_line' => 'ASTREA has confirmed your payment. The bundle will be turned on shortly.',
     'no_bundles_text' => 'ASTREA has not published any bundles yet.',
     'watch_demo' => 'Watch how it works',
+    'how_bundles' => 'How each bundle works',
+    'how_bundles_text' => 'Short self-playing demos with sample data. Nothing touches your business.',
 ];

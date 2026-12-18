@@ -60,6 +60,16 @@
                     <a href="{{ route('dashboard.page.edit') }}" class="btn btn-quiet mt-4">{{ __('owner.edit_page') }}</a>
                 @endcan
             </section>
+            {{-- How each bundle works: the self-playing demos, sample data only. --}}
+            <section class="panel" aria-labelledby="how-bundles-h">
+                <h2 id="how-bundles-h" class="font-semibold text-[15px]">{{ __('owner.how_bundles') }}</h2>
+                <p class="text-[13px] text-mute mt-1 mb-3">{{ __('owner.how_bundles_text') }}</p>
+                <ul class="space-y-2">
+                    @foreach (\App\Models\Bundle::where('is_active', true)->whereIn('key', \App\Http\Controllers\Dashboard\BundleController::DEMOS)->orderBy('sort')->get() as $b)
+                        <li><button type="button" class="btn btn-quiet w-full justify-between" data-demo-open="{{ $b->key }}" data-demo-name="{{ $b->label }}" data-demo-tour="1" aria-haspopup="dialog"><span>{{ $b->label }}</span><span aria-hidden="true">▶</span></button></li>
+                    @endforeach
+                </ul>
+            </section>
             @if (auth()->user()->isOwner())
                 <section class="border-t border-rule pt-4 text-[13px] space-y-2">
                     <a href="{{ route('dashboard.profile.edit') }}" class="block">{{ __('owner.nav_profile') }}</a>
@@ -68,4 +78,5 @@
             @endif
         </aside>
     </div>
+    <x-demo.dialog />
 </x-layouts.owner>
