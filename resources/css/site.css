@@ -197,8 +197,10 @@ section { position: relative; }
 /* Story */
 .story { --vh: 100svh; }
 .story__sticky { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; overflow: hidden; }
-.story__stage { max-width: min(46rem, 90vw); }
-.story__fallback { display: flex; align-items: center; justify-content: center; gap: 6%; width: 100%; }
+/* The 3D canvas fills the whole sticky screen and frames itself (scene.js), so nothing is cut at the sides. */
+.story__stage { position: absolute; inset: 0; width: auto; max-width: none; aspect-ratio: auto; }
+.story__stage canvas { cursor: default; }
+.story__fallback { display: flex; align-items: center; justify-content: center; gap: 6%; width: min(46rem, 90vw); }
 .story__fallback .pcard { width: 52%; }
 .story__progress { position: absolute; inset-inline-start: var(--pad); top: 50%; width: 1px; height: 30vh; transform: translateY(-50%); background: rgb(255 255 255 / .12); }
 .story__progress i { position: absolute; inset: 0; background: var(--gold); transform: scaleY(0); transform-origin: top; }
@@ -210,8 +212,8 @@ section { position: relative; }
 .chapter__title { font: 600 clamp(1.9rem, 3.6vw, 3rem)/1.05 var(--display); letter-spacing: -0.025em; margin: 1rem 0; }
 .chapter__text { color: rgb(255 255 255 / .74); margin: 0; }
 @media (min-width: 960px) {
-    .story__stage { transform: translateX(14%); }
-    :root[dir='rtl'] .story__stage { transform: translateX(-14%); }
+    .story__fallback { transform: translateX(14%); }
+    :root[dir='rtl'] .story__fallback { transform: translateX(-14%); }
     .chapter { justify-content: center; padding-bottom: 0; }
     .chapter > * { margin-inline-start: 4rem; }
 }

@@ -10,7 +10,7 @@ import {
     ACESFilmicToneMapping, CanvasTexture, Color, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, MathUtils,
     Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PerspectiveCamera,
     PlaneGeometry, PMREMGenerator, RingGeometry, Scene, Shape, ShapeGeometry, SRGBColorSpace,
-    Vector2, WebGLRenderer,
+    Box3, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -318,11 +318,50 @@ export async function createScene(container, { mode = 'hero', rtl = false, fineP
     renderer.domElement.setAttribute('aria-hidden', 'true');
 
     /* sizing */
+    // Story: the canvas fills the screen. Measure where the objects travel during the whole
+    // choreography once, then place the camera so that area always fits inside the free part
+    // of the screen (beside the chapter text on wide screens, above it on narrow ones).
+    let storyBox = null;
+    if (mode === 'story') {
+        storyBox = new Box3();
+        const part = new Box3();
+        for (let i = 0; i <= 40; i++) {
+            const p = i / 40;
+            story(p, 0);
+            rig.updateMatrixWorld(true);
+            const { card, phone, stand } = objects;
+            if (card.visible) storyBox.union(part.setFromObject(card));
+            if (stand.visible && p > 0.85) storyBox.union(part.setFromObject(stand)); // rises from below; framed once in place
+            if (phone.visible) storyBox.union(part.setFromObject(phone));
+        }
+        story(0, 0);
+    }
+    const fitStory = (width, height) => {
+        const wide = width >= 960;
+        // Free area as fractions of the screen (text column takes the start side on wide screens).
+        const area = wide
+            ? { x0: rtl ? 0.04 : 0.44, x1: rtl ? 0.56 : 0.96, y0: 0.1, y1: 0.92 }
+            : { x0: 0.06, x1: 0.94, y0: 0.08, y1: 0.6 };
+        const size = storyBox.getSize(new Vector3());
+        const center = storyBox.getCenter(new Vector3());
+        const tanHalf = Math.tan(MathUtils.degToRad(camera.fov / 2));
+        const margin = 1.14; // room for the pointer tilt and perspective
+        const distH = (size.y * margin) / (2 * tanHalf * (area.y1 - area.y0));
+        const distW = (size.x * margin) / (2 * tanHalf * camera.aspect * (area.x1 - area.x0));
+        const dist = Math.max(distH, distW) + size.z / 2;
+        const dir = new Vector3(0, 0.1, 1).normalize();
+        camera.position.copy(center).addScaledVector(dir, dist);
+        camera.lookAt(center);
+        // Shift the picture so the objects' centre sits in the middle of the free area.
+        const cx = (area.x0 + area.x1) / 2, cy = (area.y0 + area.y1) / 2;
+        camera.setViewOffset(width, height, (0.5 - cx) * width, (0.5 - cy) * height, width, height);
+    };
     const resize = () => {
         const { width, height } = container.getBoundingClientRect();
         if (!width || !height) return;
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
+        if (storyBox) fitStory(width, height);
         camera.updateProjectionMatrix();
     };
     const ro = new ResizeObserver(resize);
@@ -345,7 +384,7 @@ export async function createScene(container, { mode = 'hero', rtl = false, fineP
     }
 
     /* story choreography: 0 card · 1 phone taps · 2 page opens · 3 stand */
-    const story = (p, t) => {
+    function story(p, t) {
         const { card, phone, stand, rings } = objects;
         const a = seg(p, 0.02, 0.22), b = seg(p, 0.24, 0.46), c = seg(p, 0.5, 0.7), d = seg(p, 0.74, 0.94);
 
@@ -355,11 +394,14 @@ export async function createScene(container, { mode = 'hero', rtl = false, fineP
 
         const tapX = card.position.x + 0.05 * sign, tapY = card.position.y + 0.42;
         phone.position.set(
-            lerp(lerp(1.9 * sign, tapX, b), lerp(0.42 * sign, 0.66 * sign, d), c),
-            lerp(lerp(0.9, tapY, b), lerp(0.08, 0.12, d), c),
+            lerp(lerp(0.95 * sign, tapX, b), lerp(0.42 * sign, 0.66 * sign, d), c),
+            lerp(lerp(0.75, tapY, b), lerp(0.08, 0.12, d), c),
             lerp(lerp(0.2, 0.12, b), lerp(0.55, 0.3, d), c),
         );
         phone.rotation.set(lerp(lerp(-0.4, -1.25, b), -0.06, c), lerp(lerp(-0.6 * sign, -0.15 * sign, b), lerp(-0.18 * sign, -0.35 * sign, d), c), lerp(0.25 * sign, 0, b));
+        // The phone grows in beside the card (never waits half outside the frame).
+        phone.visible = b > 0.001;
+        phone.scale.setScalar(lerp(0.35, 1, ease(clamp01(b / 0.4))));
         phone.userData.screen.emissiveIntensity = lerp(0.04, 1, seg(p, 0.42, 0.62));
 
         // Waves between chip and phone while the tap happens.
@@ -375,7 +417,7 @@ export async function createScene(container, { mode = 'hero', rtl = false, fineP
         stand.visible = d > 0.001;
         stand.position.set(lerp(-0.3 * sign, -0.62 * sign, d), lerp(-1.4, -0.5, d), 0);
         stand.rotation.y = lerp(0.6 * sign, 0.35 * sign, d);
-    };
+    }
 
     /* viewer: swap objects with a short scale/fade */
     let swap = 1;
