@@ -1,95 +1,139 @@
-@props(['title', 'description' => null, 'page' => 'home', 'intro' => false])
+@props(['title', 'description' => null, 'ogDescription' => null, 'page' => 'home'])
 @php
+    // Public website, new design (owner decision 2026-12-19). Sessionless; Arabic with ?lang=ar.
     $ar = app()->getLocale() === 'ar';
     $other = $ar ? 'en' : 'ar';
-    $nav = ['products' => 'site.products', 'how' => 'site.how', 'bundles' => 'site.bundles', 'demos' => 'site.demos', 'about' => 'site.about', 'faq' => 'site.faq', 'contact' => 'site.contact'];
-    $footer = ['products' => 'site.products', 'features' => 'site.features', 'nfc' => 'site.nfc', 'how' => 'site.how', 'bundles' => 'site.bundles', 'demos' => 'site.demos', 'about' => 'site.about', 'faq' => 'site.faq', 'contact' => 'site.contact'];
-    $current = request()->route()?->getName();
     $switchUrl = url()->current().($other === 'ar' ? '?lang=ar' : '');
+    $current = request()->route()?->getName();
+    // The scripts pick each page's own moment by this name.
+    $jsPage = ['home' => 'index', 'how' => 'how-it-works'][$page] ?? $page;
+    $menu = ['home' => 'site.home', 'products' => 'site.products', 'how' => 'site.how', 'bundles' => 'site.bundles', 'demos' => 'site.demos', 'about' => 'site.about', 'faq' => 'site.faq', 'contact' => 'site.contact'];
+    $desc = $description ?? __('web.meta_description');
 @endphp
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ $ar ? 'rtl' : 'ltr' }}" class="no-js">
+<html lang="{{ app()->getLocale() }}" dir="{{ $ar ? 'rtl' : 'ltr' }}" class="no-js" data-page="{{ $jsPage }}" data-retention="{{ (int) config('astrea.retention_months') }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ $title }}</title>
-    <meta name="description" content="{{ $description ?? __('site.meta_description') }}">
+    <meta name="description" content="{{ $desc }}">
     <link rel="canonical" href="{{ url()->current().($ar ? '?lang=ar' : '') }}">
     <link rel="alternate" hreflang="en" href="{{ url()->current() }}">
     <link rel="alternate" hreflang="ar" href="{{ url()->current() }}?lang=ar">
     <meta property="og:title" content="{{ $title }}">
-    <meta property="og:description" content="{{ $description ?? __('site.meta_description') }}">
+    <meta property="og:description" content="{{ $ogDescription ?? $desc }}">
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ASTREA">
     <meta property="og:image" content="{{ asset('brand/astrea-logo-gold.png') }}">
-    <x-brand.head />
-    <script>document.documentElement.classList.replace('no-js', 'js');try{if(sessionStorage.getItem('astrea-intro')==='1')document.documentElement.classList.add('intro-seen')}catch(e){}</script>
+    <meta property="og:image:alt" content="{{ __('web.og_alt') }}">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="color-scheme" content="light">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
+    @unless ($ar)
+        <link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    @endunless
+    <script>
+        /* Before first paint: JS flag and reduced motion. */
+        (function (d) {
+            var c = d.classList;
+            c.remove('no-js'); c.add('js');
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) c.add('still');
+        })(document.documentElement);
+    </script>
+    <script type="application/json" id="site-strings">@json(trans('webjs'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE)</script>
     @vite(['resources/css/site.css', 'resources/js/site.js'])
     @stack('head')
 </head>
-<body data-page="{{ $page }}">
-<a href="#main" class="skip">{{ __('site.skip') }}</a>
-
-@if ($intro)
-    {{-- Opening: the official mark appears (opacity only), one gold arc draws over a baseline, then the curtain lifts.
-         Once per visit, skippable, and never shown with reduced motion. --}}
-    <div class="intro" data-intro aria-hidden="true">
-        <x-brand.logo class="intro-logo" />
-        <svg class="intro-arc" viewBox="0 0 240 40"><path d="M2 36 Q 120 -6 238 12" /><line x1="0" y1="39" x2="240" y2="39" /></svg>
-        <button type="button" class="intro-skip" data-intro-skip tabindex="-1">{{ __('site.intro_skip') }}</button>
+<body id="top">
+@include('site.partials.sprite')
+<a class="skip" href="#main">{{ __('web.skip') }}</a>
+<header class="nav" data-nav>
+    <a class="nav__brand" href="{{ site_url('site.home') }}" aria-label="{{ __('web.home_label') }}">
+        <svg class="mark" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
+        <span class="nav__word" aria-hidden="true">ASTREA</span>
+    </a>
+    <div class="nav__actions">
+        <a class="nav__lang" href="{{ $switchUrl }}" hreflang="{{ $other }}" lang="{{ $other }}">{{ __('web.language') }}</a>
+        <a class="nav__signin" href="{{ route('login') }}">{{ __('web.sign_in') }}</a>
+        <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+            <span class="nav__label" data-menu-label>{{ __('web.menu') }}</span>
+            <span class="nav__icon" aria-hidden="true"><i></i><i></i></span>
+        </button>
     </div>
-@endif
-
-<header class="site-header" data-header>
-    <div class="site-header__inner">
-        <a href="{{ site_url('site.home') }}" class="site-header__home" aria-label="ASTREA">
-            <x-brand.logo variant="symbol" class="site-header__mark" />
-            <span class="wordmark">ASTREA</span>
-        </a>
-        <nav class="site-nav" aria-label="{{ __('site.nav_label') }}" data-nav>
-            <ul>
-                @foreach ($nav as $key => $route)
-                    <li><a href="{{ site_url($route) }}" class="site-nav__link" @if($current === $route || ($route === 'site.demos' && $current === 'site.demo')) aria-current="page" @endif>{{ __('site.nav.'.$key) }}</a></li>
+</header>
+<div class="menu" id="menu" hidden data-menu>
+    <div class="menu__bg" data-menu-bg></div>
+    <div class="menu__inner">
+        <nav aria-label="{{ __('web.nav_label') }}">
+            <ul class="menu__list">
+                @foreach ($menu as $key => $route)
+                    <li><a href="{{ site_url($route) }}" @if ($current === $route || ($route === 'site.demos' && $current === 'site.demo')) aria-current="page" @endif><span class="menu__mask"><span class="menu__name">{{ __('web.nav.'.$key) }}</span></span><svg class="menu__arrow" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
                 @endforeach
             </ul>
         </nav>
-        <div class="site-header__end">
-            <a href="{{ $switchUrl }}" class="site-header__lang" hreflang="{{ $other }}" lang="{{ $other }}">{{ __('site.language') }}</a>
-            <a href="{{ route('login') }}" class="btn-site btn-site--gold magnetic" data-magnetic><span>{{ __('site.sign_in') }}</span></a>
-            <button type="button" class="site-header__menu" aria-expanded="false" aria-controls="mobile-nav" data-menu-toggle>
-                <span class="sr-only">{{ __('site.menu') }}</span><span class="burger" aria-hidden="true"></span>
-            </button>
+        <div class="menu__foot">
+            <a class="btn btn--sm" href="{{ route('login') }}">{{ __('web.sign_in') }}</a>
+            <a class="link" href="{{ site_url('site.contact') }}">{{ __('web.talk') }}</a>
+            <a class="link" href="{{ $switchUrl }}" hreflang="{{ $other }}" lang="{{ $other }}">{{ __('web.language') }}</a>
         </div>
     </div>
-    <div class="mobile-nav" id="mobile-nav" hidden data-mobile-nav>
-        <ul>
-            @foreach ($footer as $key => $route)
-                <li><a href="{{ site_url($route) }}" @if($current === $route || ($route === 'site.demos' && $current === 'site.demo')) aria-current="page" @endif>{{ __('site.nav.'.$key) }}</a></li>
-            @endforeach
-            <li><a href="{{ $switchUrl }}" hreflang="{{ $other }}" lang="{{ $other }}">{{ __('site.language') }}</a></li>
-        </ul>
-    </div>
-</header>
+</div>
 
-<main id="main">
+<main id="main" tabindex="-1">
     {{ $slot }}
 </main>
 
-<footer class="site-footer">
-    <div class="wrap site-footer__grid">
-        <div>
-            <x-brand.logo class="site-footer__logo" />
-            <p class="site-footer__line">{{ __('site.footer_line') }}</p>
+<footer class="footer t-mist" data-theme="light">
+    <div class="wrap">
+        <div class="footer__top">
+            <div class="footer__brand">
+                <p class="footer__line">{{ __('web.footer.line') }}</p>
+                <a class="btn" href="{{ site_url('site.contact') }}" data-magnetic><span>{{ __('web.talk') }}</span><svg class="i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div>
+                <h2>{{ __('web.footer.product') }}</h2>
+                <ul>
+                    <li><a href="{{ site_url('site.products') }}">{{ __('web.nav.products') }}</a></li>
+                    <li><a href="{{ site_url('site.how') }}">{{ __('web.nav.how') }}</a></li>
+                    <li><a href="{{ site_url('site.how') }}#nfc">{{ __('web.nav.nfc') }}</a></li>
+                    <li><a href="{{ site_url('site.bundles') }}#features">{{ __('web.nav.features') }}</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2>{{ __('web.footer.business') }}</h2>
+                <ul>
+                    <li><a href="{{ site_url('site.bundles') }}">{{ __('web.nav.bundles') }}</a></li>
+                    <li><a href="{{ site_url('site.demos') }}">{{ __('web.nav.demos') }}</a></li>
+                    <li><a href="{{ route('login') }}">{{ __('web.sign_in') }}</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2>{{ __('web.footer.astrea') }}</h2>
+                <ul>
+                    <li><a href="{{ site_url('site.about') }}">{{ __('web.nav.about') }}</a></li>
+                    <li><a href="{{ site_url('site.faq') }}">{{ __('web.nav.faq') }}</a></li>
+                    <li><a href="{{ site_url('site.contact') }}">{{ __('web.nav.contact') }}</a></li>
+                    <li><a href="{{ $switchUrl }}" hreflang="{{ $other }}" lang="{{ $other }}">{{ __('web.language') }}</a></li>
+                </ul>
+            </div>
         </div>
-        <ul class="site-footer__nav">
-            @foreach ($footer as $key => $route)
-                <li><a href="{{ site_url($route) }}">{{ __('site.nav.'.$key) }}</a></li>
-            @endforeach
-            <li><a href="{{ route('login') }}">{{ __('site.sign_in') }}</a></li>
-        </ul>
-    </div>
-    <div class="wrap site-footer__base">
-        <span>{{ __('site.rights', ['year' => now()->year]) }}</span>
-        <a href="{{ $switchUrl }}" hreflang="{{ $other }}" lang="{{ $other }}">{{ __('site.language') }}</a>
+        <svg class="footer__word" viewBox="0 0 1200 300" role="img" aria-label="ASTREA" data-word>
+            <g class="fw__guides">
+                <path pathLength="1" d="M0 262H1200"/>
+                <path pathLength="1" d="M0 82H1200"/>
+                <path pathLength="1" d="M0 30V290M1200 30V290" stroke-dasharray="4 6"/>
+            </g>
+            <text class="fw__label" x="0" y="20">{{ __('web.footer.cap') }}</text>
+            <text class="fw__label" x="1200" y="20" text-anchor="end">85.6 × 54 MM</text>
+            <text class="fw__label" x="0" y="292">{{ __('web.footer.baseline') }}</text>
+            <text class="fw__text" x="0" y="262" textLength="1200" lengthAdjust="spacingAndGlyphs">ASTREA</text>
+        </svg>
+        <div class="footer__bottom">
+            <p>{{ __('web.footer.rights', ['year' => now()->year]) }}</p>
+            <a class="totop" href="#top"><svg class="i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg><span>{{ __('web.footer.top') }}</span></a>
+        </div>
     </div>
 </footer>
 </body>

@@ -119,6 +119,14 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - Visits, link clicks, survey answers and draw entries older than 12 months are deleted automatically every night at 04:00 (`php artisan astrea:retention:prune`, period in `config/astrea.php` `retention_months`). Draw entries go by whole draw month; the draw and its prize stay, the winner link is cleared. Loyalty records are not affected. Each run with deletions is written to the activity log.
 - Owners are told on Visits, Survey and Monthly draw screens; customers see it in the draw consent line.
 
+## Done — New website design (owner decision 2026-12-19)
+- Public website rebuilt from the supplied design folder (`astrea amer new design`): light layout, Instrument Sans + Plex Mono, drawn card/phone/stand, new demos page with all three bundles as tabs.
+- Ported into Laravel Blade (`resources/views/site/*`, layout `components/layouts/site.blade.php`, scripts `resources/js/site/*`, styles `resources/css/site.css`). Every string in `lang/{en,ar}/web.php` and `webjs.php`; Arabic added (the design was English-only) with RTL and IBM Plex Sans Arabic.
+- Kept: real prices from the database ("Price on request" when none), contact details from config only, real QR on every drawn card, sessionless pages, `?lang=ar`.
+- `/nfc-technology` → `/how-it-works#nfc`, `/features` → `/bundles#features`, `/demos/{bundle}` → `/demos#{bundle}` (301). New branded 404 page.
+- Old site views, demo views, demo.css/js, DemoData and the three.js story scene removed. Added npm packages: motion, lottie-web (free, MIT).
+- Verified: 270 tests pass; checked in the browser at desktop and phone sizes, English and Arabic.
+
 ## Verified
 - **267 automated tests, all passing** (see TESTING.md), including a crawl that opens every screen as Super Admin, owner, staff and visitor in English and Arabic.
 - Phase 7 browser check: NFC technology and Features pages (EN desktop, AR); System health (real results: scheduler not running locally, disk 5% free, debug on, no HTTPS, mail to log — all expected locally except disk space); backup run from the web; dashboard preview of Smoke Test Café — gold bar, owner view, save attempt refused and nothing changed, End preview, start/end in the activity log. Fixed during the check: backups failed under the local dev server (Windows network variable missing for mysqldump); a misleading “check the highlighted fields” banner on backup/preview errors; owner's Sign out/account link hidden during preview; preview end time labelled UTC. Temporary test accounts locked again.

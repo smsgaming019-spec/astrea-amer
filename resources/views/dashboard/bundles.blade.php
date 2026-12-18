@@ -24,7 +24,7 @@
                         @endforeach
                     </ul>
                     @unless ($open)
-                        @if (in_array($bundle->key, \App\Support\Demo\DemoData::BUNDLES, true))
+                        @if (in_array($bundle->key, ['loyalty', 'marketing', 'engagement'], true))
                             <p class="mt-4"><a href="{{ route('site.demo', ['bundle' => $bundle->key]) }}{{ app()->getLocale() === 'ar' ? '?lang=ar' : '' }}" target="_blank" rel="noopener" class="btn btn-quiet">{{ __('owner.demo_link') }}</a></p>
                             <p class="hint mt-2">{{ __('owner.demo_note') }}</p>
                         @endif

@@ -4,10 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Bundle;
 use App\Models\Price;
-use App\Services\Tracking\QrImage;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 /**
@@ -64,39 +63,42 @@ class SiteController extends Controller
         ]);
     }
 
-    public function nfc(Request $request): View
+    /** NFC technology now lives on How it works (new design, 2026-12-19). */
+    public function nfc(Request $request): RedirectResponse
     {
-        return $this->page($request, 'nfc');
+        return $this->moved($request, 'site.how', 'nfc');
     }
 
-    public function features(Request $request): View
+    /** Features now live on Bundles & pricing. */
+    public function features(Request $request): RedirectResponse
     {
-        return $this->page($request, 'features', ['bundles' => $this->activeBundles()->keyBy('key')]);
+        return $this->moved($request, 'site.bundles', 'features');
     }
 
     /** Interactive bundle demos: fixed sample data, played in the browser. Nothing is read from or written to any business. */
     public function demos(Request $request): View
     {
-        return $this->page($request, 'demos', ['bundles' => $this->activeBundles()->keyBy('key')]);
+        return $this->page($request, 'demos');
     }
 
-    public function demo(Request $request, string $bundle): View
+    /** Each bundle demo is now a tab on the Demos page; old links (owner dashboard, printed material) still work. */
+    public function demo(Request $request, string $bundle): RedirectResponse
     {
-        $view = $this->page($request, 'demo', ['bundle' => $bundle]);
+        return $this->moved($request, 'site.demos', $bundle);
+    }
 
-        return $view->with('demo', \App\Support\Demo\DemoData::forBundle($bundle))
-            ->with('bundleModel', $this->activeBundles()->firstWhere('key', $bundle));
+    private function moved(Request $request, string $route, string $anchor): RedirectResponse
+    {
+        $params = $request->query('lang') === 'ar' ? ['lang' => 'ar'] : [];
+
+        return redirect()->to(route($route, $params).'#'.$anchor, 301);
     }
 
     private function page(Request $request, string $view, array $data = []): View
     {
         app()->setLocale($request->query('lang') === 'ar' ? 'ar' : 'en');
 
-        return view('site.'.$view, $data + [
-            'page' => $view,
-            // The QR printed on the 3D card is real: it opens this website.
-            'cardQr' => Cache::remember('site.card-qr.'.md5((string) config('app.url')), 86400, fn () => 'data:image/svg+xml;base64,'.base64_encode(app(QrImage::class)->render(rtrim((string) config('app.url'), '/').'/', 'svg', 512))),
-        ]);
+        return view('site.'.$view, $data + ['page' => $view]);
     }
 
     private function activeBundles()

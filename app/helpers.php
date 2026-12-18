@@ -59,3 +59,13 @@ if (! function_exists('file_size')) {
         return ($i === 0 ? (int) $bytes : number_format($bytes, 1)).' '.$units[$i];
     }
 }
+
+if (! function_exists('site_card_qr')) {
+    /** The QR printed on the drawn website cards: real, it opens this website. Cached for a day. */
+    function site_card_qr(): string
+    {
+        $url = rtrim((string) config('app.url'), '/').'/';
+
+        return \Illuminate\Support\Facades\Cache::remember('site.card-qr.'.md5($url), 86400, fn () => 'data:image/svg+xml;base64,'.base64_encode(app(\App\Services\Tracking\QrImage::class)->render($url, 'svg', 512)));
+    }
+}

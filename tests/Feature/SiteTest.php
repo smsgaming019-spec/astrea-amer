@@ -46,7 +46,7 @@ class SiteTest extends TestCase
 
     public function test_pricing_shows_only_current_prices_from_the_database(): void
     {
-        $this->get('/bundles')->assertOk()->assertSee(__('site.bundles.price_on_request'));
+        $this->get('/bundles')->assertOk()->assertSee(__('web.bundles.price_on_request'));
 
         $bundle = $this->platform(fn () => Bundle::where('is_active', true)->orderBy('sort')->first());
         $this->platform(function () use ($bundle) {
@@ -62,16 +62,27 @@ class SiteTest extends TestCase
             ->assertSee($bundle->label);
     }
 
-    public function test_bundles_are_shown_as_in_development(): void
+    public function test_bundles_are_shown_as_unlocked_on_request(): void
     {
-        $this->get('/')->assertSee(__('site.home.in_development'));
-        $this->get('/bundles')->assertSee(__('site.bundles.bundle_status'));
+        $this->get('/bundles')->assertSee(__('web.bundles.on_request'))->assertSee('id="loyalty"', false);
+        $this->get('/bundles?lang=ar')->assertSee(__('web.bundles.on_request', [], 'ar'));
+    }
+
+    public function test_merged_pages_redirect_to_their_new_place(): void
+    {
+        $this->get('/nfc-technology')->assertRedirect(route('site.how').'#nfc')->assertStatus(301);
+        $this->get('/features?lang=ar')->assertRedirect(route('site.bundles', ['lang' => 'ar']).'#features');
+    }
+
+    public function test_unknown_address_shows_the_site_404(): void
+    {
+        $this->get('/products/nothing-here')->assertNotFound()->assertSee(__('web.notfound.headline'));
     }
 
     public function test_contact_details_come_from_config_only(): void
     {
         config(['astrea.contact_email' => null, 'astrea.contact_phone' => null]);
-        $this->get('/contact')->assertSee(__('site.contact.pending'))->assertDontSee('mailto:', false);
+        $this->get('/contact')->assertSee(__('web.contact.pending'))->assertDontSee('mailto:', false);
 
         config(['astrea.contact_email' => 'hello@example.test']);
         $this->get('/contact')->assertSee('mailto:hello@example.test', false);
@@ -85,7 +96,7 @@ class SiteTest extends TestCase
     public function test_the_card_qr_opens_the_website(): void
     {
         $html = $this->get('/')->getContent();
-        $this->assertMatchesRegularExpression('#class="pcard__qr"><img src="data:image/svg\+xml;base64,#', $html);
+        $this->assertMatchesRegularExpression('#<image href="data:image/svg\+xml;base64,[^"]+" width="1" height="1" data-card-qr/>#', $html);
     }
 
     public function test_site_paths_cannot_be_business_addresses(): void

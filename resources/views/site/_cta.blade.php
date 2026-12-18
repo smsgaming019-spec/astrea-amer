@@ -1,8 +1,18 @@
-<section class="cta" data-theme="dark">
-    <svg class="cta__arc" viewBox="0 0 600 80" aria-hidden="true"><path d="M4 74 Q 300 -12 596 22" /><line x1="0" y1="79" x2="600" y2="79" /></svg>
-    <div class="wrap cta__inner">
-        <h2 class="display display--md" data-split>{{ __('site.home.cta_title') }}</h2>
-        <p class="lede" data-reveal>{{ __('site.home.cta_text') }}</p>
-        <a href="{{ site_url('site.contact') }}" class="btn-site btn-site--gold btn-site--lg magnetic" data-magnetic data-reveal><span>{{ __('site.home.cta_button') }}</span></a>
+{{-- Closing call, shared by several pages. $second: optional [route, label key]; $arc: draw the gold arc. --}}
+<section class="cta section {{ $tone ?? 't-light' }} sheet" data-theme="light" aria-labelledby="cta-title">
+    <div class="wrap">
+        @if (! empty($arc))
+            <div class="cta__arc" data-lottie="/assets/lottie/arc.json" data-lottie-once aria-hidden="true">
+                <svg viewBox="0 0 600 200"><path d="M30 172H570" stroke="#a39d97" stroke-width="1.25" fill="none"/><path d="M70 168C250 150 420 70 560 42" stroke="#c39956" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+            </div>
+        @endif
+        <h2 class="h2" id="cta-title">{{ __('web.cta.title') }}</h2>
+        <p class="lede mt-1">{{ __('web.cta.lede') }}</p>
+        <div class="btn-row">
+            <a class="btn" href="{{ site_url('site.contact') }}" data-magnetic><span>{{ __('web.talk') }}</span><svg class="i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            @isset($second)
+                <a class="btn btn--ghost" href="{{ site_url($second[0]) }}">{{ __($second[1]) }}</a>
+            @endisset
+        </div>
     </div>
 </section>
