@@ -93,7 +93,8 @@ class LoyaltyTest extends TestCase
     {
         $this->tap();
         $this->post(route('loyalty.register', $this->business->slug), ['name' => 'Rana', 'phone' => $phone, 'pin' => $pin, 'pin_confirmation' => $pin])
-            ->assertRedirect(route('loyalty.show', $this->business->slug))->assertSessionHas('loyalty_status', 'collected');
+            ->assertRedirect(route('loyalty.show', $this->business->slug))->assertSessionHas('loyalty_status', 'pending');
+        $this->cashier();
     }
 
     private function checkIn(string $pin = '1234', string $phone = '+96170111222')
@@ -101,6 +102,16 @@ class LoyaltyTest extends TestCase
         $this->tap();
 
         return $this->post(route('loyalty.check-in', $this->business->slug), ['phone' => $phone, 'pin' => $pin]);
+    }
+
+    /** The cashier confirms the purchase waiting for this customer (the only way a point is given). */
+    private function cashier(?User $by = null): array
+    {
+        $claim = $this->in(fn () => \App\Models\LoyaltyClaim::where('status', 'pending')->latest('id')->firstOrFail());
+        $result = app(LoyaltyService::class)->confirm($this->business, $claim, $by ?? $this->owner);
+        $this->assertSame('confirmed', $result['status']);
+
+        return $result;
     }
 
     private function customer(): LoyaltyCustomer
@@ -156,7 +167,7 @@ class LoyaltyTest extends TestCase
         $this->assertTrue(Hash::check('1234', $c->pin_hash));
         $this->assertStringNotContainsString('1234', $c->pin_hash);
         $this->assertSame(1, $this->in(fn () => LoyaltyVisit::count()));
-        $this->get(route('loyalty.show', $this->business->slug))->assertSee('1 of 7 visits');
+        $this->get(route('loyalty.show', $this->business->slug))->assertSee('1 of 7 points');
     }
 
     public function test_remembered_phone_needs_only_the_pin(): void
@@ -166,7 +177,8 @@ class LoyaltyTest extends TestCase
         $this->withCookie('astrea_lp_'.$this->business->id, '+96170111222');
         $this->tap();
         $this->get(route('loyalty.show', $this->business->slug))->assertSee('•••222', false);
-        $this->post(route('loyalty.check-in', $this->business->slug), ['pin' => '1234'])->assertSessionHas('loyalty_status', 'collected');
+        $this->post(route('loyalty.check-in', $this->business->slug), ['pin' => '1234'])->assertSessionHas('loyalty_status', 'pending');
+        $this->cashier();
     }
 
     public function test_registration_needs_a_recent_tap(): void
@@ -185,7 +197,8 @@ class LoyaltyTest extends TestCase
         $this->assertTrue($this->in(fn () => FraudFlag::where('type', 'rapid_repeat')->exists()));
 
         $this->nextDay(1);
-        $this->checkIn()->assertSessionHas('loyalty_status', 'collected');
+        $this->checkIn()->assertSessionHas('loyalty_status', 'pending');
+        $this->cashier();
         $this->assertSame(2, $this->in(fn () => LoyaltyVisit::count()));
     }
 
@@ -194,7 +207,8 @@ class LoyaltyTest extends TestCase
         $this->travelTo(now('Asia/Beirut')->setTime(23, 50)->utc());
         $this->register();
         $this->travelTo(now()->addMinutes(20)); // just after midnight in Beirut
-        $this->checkIn()->assertSessionHas('loyalty_status', 'collected');
+        $this->checkIn()->assertSessionHas('loyalty_status', 'pending');
+        $this->cashier();
         $this->assertSame(2, $this->in(fn () => LoyaltyVisit::count()));
     }
 
@@ -231,7 +245,8 @@ class LoyaltyTest extends TestCase
         // The customer must choose a new PIN, then the point is added.
         $this->checkIn($pin)->assertRedirect(route('loyalty.show', $this->business->slug));
         $this->get(route('loyalty.show', $this->business->slug))->assertSee(__('loyalty.public.new_pin_title'));
-        $this->post(route('loyalty.pin', $this->business->slug), ['pin' => '4321', 'pin_confirmation' => '4321'])->assertSessionHas('loyalty_status', 'collected');
+        $this->post(route('loyalty.pin', $this->business->slug), ['pin' => '4321', 'pin_confirmation' => '4321'])->assertSessionHas('loyalty_status', 'pending');
+        $this->cashier();
         $this->assertFalse($this->customer()->pin_is_temporary);
         $this->assertTrue(Hash::check('4321', $this->customer()->pin_hash));
     }
@@ -242,7 +257,8 @@ class LoyaltyTest extends TestCase
         $this->register();
         for ($d = 1; $d <= 6; $d++) {
             $this->nextDay(1);
-            $this->checkIn()->assertSessionHas('loyalty_status', 'collected');
+            $this->checkIn()->assertSessionHas('loyalty_status', 'pending');
+        $this->cashier();
         }
         $this->assertSame(1, $this->in(fn () => LoyaltyReward::count()));
         $reward = $this->in(fn () => LoyaltyReward::first());
@@ -262,7 +278,8 @@ class LoyaltyTest extends TestCase
 
         // 8th visit starts round 2 at 1 of 7.
         $this->nextDay(1);
-        $this->checkIn()->assertSessionHas('loyalty_status', 'collected');
+        $this->checkIn()->assertSessionHas('loyalty_status', 'pending');
+        $this->cashier();
         $last = $this->in(fn () => LoyaltyVisit::latest('id')->first());
         $this->assertSame([2, 1], [$last->cycle_no, $last->visit_no]);
     }
@@ -381,7 +398,8 @@ class LoyaltyTest extends TestCase
         $this->nextDay(1);
         $this->tap();
         $this->post(route('loyalty.check-in', $this->business->slug), ['phone' => '+96170111222', 'pin' => '1234', 'lat' => 34.5, 'lng' => 36.0, 'accuracy' => 10])
-            ->assertSessionHas('loyalty_status', 'collected'); // normal: point added, signal for review
+            ->assertSessionHas('loyalty_status', 'pending');
+        $this->cashier(); // normal: point added, signal for review
         $this->assertTrue($this->in(fn () => FraudFlag::where('type', 'location_mismatch')->exists()));
 
         $this->in(fn () => LoyaltySetting::find($this->business->id)->forceFill(['strictness' => 'strict'])->save());

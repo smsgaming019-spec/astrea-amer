@@ -44,7 +44,7 @@ function loyaltyDemo() {
   let timer;
   const reset = () => {
     clearInterval(timer);
-    S = { day: 1, stamps: 0, lastDay: 0, view: 'card', pin: '', left: 45, codes: [], prize: null, code: null, fresh: -1 };
+    S = { day: 1, stamps: 0, lastDay: 0, view: 'card', pin: '', left: 45, codes: [], prize: null, code: null, fresh: -1, claim: null };
     log.clear();
     render();
     owner();
@@ -54,6 +54,9 @@ function loyaltyDemo() {
     $('[data-o="day"]').textContent = S.day;
     $('[data-o="visits"]').textContent = S.stamps;
     $('[data-o="codes"]').textContent = S.codes.length;
+    const cp = $('[data-confirm-purchase]');
+    cp.disabled = !S.claim;
+    cp.querySelector('[data-claim-code]').textContent = S.claim || '';
     const ul = $('[data-codes]');
     ul.innerHTML = S.codes.length
       ? S.codes.map((c, i) => `<li><span>${esc(c.code)} · <span class="muted">${esc(t(c.prize))}</span></span>${c.done
@@ -81,6 +84,9 @@ function loyaltyDemo() {
       <p style="text-align:center;font-size:.78rem;opacity:.75;margin-bottom:12px">${esc(t('l.timer'))} <b data-left>${S.left}</b>s</p>
       <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-key="${n}">${n}</button>`).join('')}
         <button type="button" data-key="del" style="font-size:.8rem">${esc(t('l.del'))}</button><button type="button" data-key="0">0</button><span></span></div>`,
+    waiting: () => `
+      <div class="pg-head" style="padding-top:2rem"><div class="pg-name">${esc(t('l.wait.t'))}</div><p style="font-size:.8rem;opacity:.7">${esc(t('l.wait.p'))}</p></div>
+      <div class="pg-card" style="text-align:center"><b style="font:600 2rem var(--mono);letter-spacing:.2em" dir="ltr">${esc(S.claim)}</b></div>`,
     reward: () => `
       <div class="pg-head" style="padding-top:2.5rem">
         <p style="font:500 .7rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--pac)">${esc(t('l.reward.e'))}</p>
@@ -205,18 +211,18 @@ function loyaltyDemo() {
     const key = b.dataset.key;
     if (act === 'tap') {
       if (S.lastDay === S.day) { toast(screen, t('l.already')); log.add('l.log.refused'); return; }
+      if (S.claim) { S.view = 'waiting'; render(); return; }
       S.view = 'pin'; S.pin = ''; render(); startTimer();
       $('[data-key="1"]', screen)?.focus();
     } else if (key) {
       if (key === 'del') S.pin = S.pin.slice(0, -1);
       else if (S.pin.length < 4) S.pin += key;
       if (S.pin.length === 4) {
+        // The point waits for the cashier (owner panel → Confirm purchase).
         clearInterval(timer);
-        S.stamps += 1; S.lastDay = S.day; S.fresh = S.stamps - 1;
-        log.add('l.log.visit', { name: NAME, n: S.stamps });
-        owner();
-        if (S.stamps >= 7) { log.add('l.log.reward'); S.view = 'reward'; render(); return; }
-        S.view = 'card'; render(); toast(screen, t('l.stamped'));
+        S.claim = String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, '0');
+        log.add('l.log.claim', { name: NAME, code: S.claim });
+        S.view = 'waiting'; render(); owner();
         return;
       }
       const focusKey = key;
@@ -238,6 +244,15 @@ function loyaltyDemo() {
     }
   });
 
+  $('[data-confirm-purchase]').addEventListener('click', () => {
+    if (!S.claim) return;
+    S.claim = null;
+    S.stamps += 1; S.lastDay = S.day; S.fresh = S.stamps - 1;
+    log.add('l.log.visit', { name: NAME, n: S.stamps });
+    owner();
+    if (S.stamps >= 7) { log.add('l.log.reward'); S.view = 'reward'; render(); return; }
+    S.view = 'card'; render(); toast(screen, t('l.stamped'));
+  });
   $('[data-next-day]').addEventListener('click', () => { S.day += 1; log.add('l.log.day'); owner(); if (S.view === 'card') render(); });
   $('[data-codes]').addEventListener('click', (e) => {
     const b = e.target.closest('[data-redeem]');

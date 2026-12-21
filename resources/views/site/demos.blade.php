@@ -71,7 +71,8 @@
                                         <div><span>{{ __('web.demos.loyalty.visits') }}</span><b data-o="visits">0</b></div>
                                         <div><span>{{ __('web.demos.loyalty.codes') }}</span><b data-o="codes">0</b></div>
                                     </div>
-                                    <button class="btn btn--sm" type="button" data-next-day><span>{{ __('web.demos.loyalty.next_day') }}</span><svg class="i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+                                    <button class="btn btn--sm" type="button" data-confirm-purchase disabled><span>{{ __('web.demos.loyalty.confirm_purchase') }} <b data-claim-code dir="ltr"></b></span></button>
+                                    <button class="btn btn--sm btn--ghost" type="button" data-next-day><span>{{ __('web.demos.loyalty.next_day') }}</span><svg class="i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
                                     <div>
                                         <h4 class="fine">{{ __('web.demos.loyalty.prize_codes') }}</h4>
                                         <ul class="codes mt-1" data-codes><li class="muted">{{ __('web.demos.loyalty.no_codes') }}</li></ul>

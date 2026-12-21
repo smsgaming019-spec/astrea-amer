@@ -80,7 +80,8 @@ Read this file, PROGRESS.md and REQUIREMENTS.md before any work. REQUIREMENTS.md
   8. If the chip offers a tap counter (NTAG mirror), use it to reject old/repeated URLs — signal only, not cryptographically signed.
   9. No SMS, no paid APIs, no mobile app, no recurring external costs.
   - Verification layer must be pluggable so NTAG 424 DNA (signed per-tap SUN URL, verified server-side) can be added later. Do NOT build 424 now; owner approves it per business.
-  - Known limits (must be in docs): a technical person can copy the permanent URL from NTAG213/215; a customer physically in the shop can still collect a point without buying.
+  - Known limits (must be in docs): a technical person can copy the permanent URL from NTAG213/215; the tap itself cannot prove a purchase.
+  - **Cashier confirmation (unified brief part 4, 2026-12-21):** tap + PIN only create a pending request (4-digit code on the phone, 15 min); the point is given only when staff with the cashier permission (`redemptions.redeem`) confirm the purchase. Confirmer and time are stored and audited.
   - Temporary NFC URLs reduce fraud but cannot guarantee physical presence or prove a purchase.
 - **7th visit rule is fixed** — nobody can change it, not even the owner.
 - **Coupons:** NOT approved yet. Ask before building.

@@ -31,6 +31,9 @@ Route::middleware('throttle:engagement')->name('engagement.')->group(function ()
     Route::post('/draw/{slug}', [EngagementController::class, 'enterDraw'])->middleware('throttle:engagement-post')->name('draw.enter');
 });
 
+// Polled by the customer's waiting screen; its own limit so several customers on one shop Wi-Fi are not blocked.
+Route::get('/loyalty/{slug}/claim', [LoyaltyController::class, 'claimState'])->middleware('throttle:loyalty-poll')->name('loyalty.claim');
+
 Route::middleware('throttle:loyalty')->prefix('loyalty')->name('loyalty.')->group(function () {
     Route::get('/tap/{token}', [LoyaltyController::class, 'tap'])->where('token', '[A-Za-z0-9]{40}')->name('tap');
     Route::get('/{slug}', [LoyaltyController::class, 'show'])->name('show');
@@ -216,6 +219,9 @@ Route::middleware(['auth'])->group(function () {
             Route::middleware('permission:redemptions.redeem')->group(function () {
                 Route::get('/redeem', [Dashboard\LoyaltyController::class, 'redeemForm'])->name('redeem');
                 Route::post('/redeem', [Dashboard\LoyaltyController::class, 'redeem'])->name('redeem.store');
+                Route::get('/cashier/claims', [Dashboard\LoyaltyController::class, 'claims'])->name('claims');
+                Route::post('/cashier/claims/{claim}/confirm', [Dashboard\LoyaltyController::class, 'confirmClaim'])->whereNumber('claim')->name('claims.confirm');
+                Route::post('/cashier/claims/{claim}/reject', [Dashboard\LoyaltyController::class, 'rejectClaim'])->whereNumber('claim')->name('claims.reject');
             });
             Route::middleware('permission:fraud.review')->group(function () {
                 Route::get('/review', [Dashboard\LoyaltyController::class, 'review'])->name('review');

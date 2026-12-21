@@ -35,7 +35,7 @@ return [
     'permissions' => [
         ['key' => 'customers.view', 'group' => 'loyalty', 'en' => 'View customers', 'ar' => 'عرض العملاء'],
         ['key' => 'customers.reset_pin', 'group' => 'loyalty', 'en' => 'Reset customer PIN', 'ar' => 'إعادة تعيين رمز العميل'],
-        ['key' => 'redemptions.redeem', 'group' => 'loyalty', 'en' => 'Redeem prize codes', 'ar' => 'استرداد رموز الجوائز'],
+        ['key' => 'redemptions.redeem', 'group' => 'loyalty', 'en' => 'Cashier: confirm purchases and hand over prizes', 'ar' => 'الكاشير: تأكيد المشتريات وتسليم الجوائز'],
         ['key' => 'prizes.manage', 'group' => 'loyalty', 'en' => 'Manage prizes', 'ar' => 'إدارة الجوائز'],
         ['key' => 'fraud.review', 'group' => 'loyalty', 'en' => 'Review suspicious activity', 'ar' => 'مراجعة النشاط المشبوه'],
         ['key' => 'offers.manage', 'group' => 'marketing', 'en' => 'Manage offers and events', 'ar' => 'إدارة العروض والمناسبات'],

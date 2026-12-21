@@ -59,12 +59,20 @@
             <button type="submit" class="cta">{{ __('loyalty.public.save_pin') }}</button>
         </form>
 
+    @elseif ($state === 'waiting')
+        {{-- A purchase waiting for the cashier. The page checks by itself and moves on when it is decided. --}}
+        <h1>{{ __('loyalty.public.waiting_title') }}</h1>
+        <p class="intro">{{ __('loyalty.public.waiting_text') }}</p>
+        <p class="claim-code" dir="ltr" aria-label="{{ __('loyalty.public.claim_code') }}">{{ $claim->code }}</p>
+        <p class="hint" data-claim-poll="{{ route('loyalty.claim', $business->slug) }}" data-reload="{{ route('loyalty.show', $business->slug) }}" aria-live="polite">{{ __('loyalty.public.waiting_hint', ['name' => $customer->name, 'minutes' => \App\Services\Loyalty\LoyaltyService::CLAIM_MINUTES]) }}</p>
+        <a class="cta cta--quiet" href="{{ route('loyalty.show', $business->slug) }}">{{ __('loyalty.public.check_again') }}</a>
+
     @else
         {{-- progress --}}
         @php $visits = $summary['visits']; $reward = $summary['reward']; @endphp
         <h1>{{ __('loyalty.public.hello', ['name' => $customer->name]) }}</h1>
         @if ($status)
-            <p @class(['result', 'result--ok' => $status === 'collected']) role="status">{{ __('loyalty.public.status.'.$status) }}</p>
+            <p @class(['result', 'result--ok' => in_array($status, ['collected', 'pending'], true)]) role="status">{{ __('loyalty.public.status.'.$status) }}</p>
         @endif
         <div class="stamps" role="img" aria-label="{{ __('loyalty.public.progress', ['n' => $visits, 'max' => $max]) }}">
             @for ($i = 1; $i <= $max; $i++)
@@ -79,6 +87,16 @@
             </div>
         @else
             <p class="intro">{{ __('loyalty.public.next', ['n' => $max - $visits]) }}</p>
+        @endif
+        @if ($history->isNotEmpty())
+            <section class="history" aria-labelledby="history-title">
+                <h2 id="history-title" class="lbl">{{ __('loyalty.public.history') }}</h2>
+                <ul>
+                    @foreach ($history as $h)
+                        <li><span>{{ __('loyalty.public.history_point', ['n' => $h->visit_no]) }}</span><span>{{ fmt_date($h->visited_at, false, $business->timezone) }}</span></li>
+                    @endforeach
+                </ul>
+            </section>
         @endif
         <form method="POST" action="{{ route('loyalty.forget', $business->slug) }}" class="alt">@csrf<button type="submit" class="linkish">{{ __('loyalty.public.done') }}</button></form>
     @endif

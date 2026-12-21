@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Concerns\SendsQrImage;
 use App\Http\Controllers\Controller;
+use App\Models\LoyaltyClaim;
 use App\Models\FraudFlag;
 use App\Models\LoyaltyCustomer;
 use App\Models\LoyaltyReward;
@@ -136,12 +137,47 @@ class LoyaltyController extends Controller
         return redirect()->route('dashboard.loyalty.prizes')->with('status', __('loyalty.owner.prizes_saved'));
     }
 
+    /** Cashier: waiting purchases, check a customer, hand over a prize. */
     public function redeemForm(Request $request): View
     {
+        $business = $request->user()->business()->first();
+        $check = null;
+        if ($request->filled('phone')) {
+            $phone = LoyaltyService::normalizePhone((string) $request->query('phone'));
+            $customer = LoyaltyCustomer::where('phone', $phone)->first();
+            $check = $customer ? ['customer' => $customer, 'summary' => $this->loyalty->summary($customer), 'history' => $this->loyalty->history($customer, 7)] : 'unknown';
+        }
+
         return view('dashboard.loyalty.redeem', [
             'recent' => RedemptionCode::with('reward.prize', 'reward.customer', 'redeemer')->where('status', 'redeemed')->orderByDesc('redeemed_at')->limit(20)->get(),
-            'business' => $request->user()->business()->first(),
+            'claims' => $this->loyalty->pendingClaims($business),
+            'check' => $check,
+            'business' => $business,
         ]);
+    }
+
+    /** The waiting list alone, for the screen's automatic refresh. */
+    public function claims(Request $request): View
+    {
+        return view('dashboard.loyalty._claims', ['claims' => $this->loyalty->pendingClaims($request->user()->business()->first()), 'business' => $request->user()->business()->first()]);
+    }
+
+    public function confirmClaim(Request $request, LoyaltyClaim $claim): RedirectResponse
+    {
+        $result = $this->loyalty->confirm($request->user()->business()->first(), $claim, $request->user());
+        $max = LoyaltyCustomer::VISITS_PER_REWARD;
+        $status = $result['status'] === 'confirmed' && ($result['visits'] ?? 0) === $max ? 'confirmed_reward' : $result['status'];
+
+        return redirect()->route('dashboard.loyalty.redeem')->with(in_array($result['status'], ['confirmed'], true) ? 'success' : 'error', __('loyalty.owner.claim_status.'.$status, [
+            'name' => $claim->customer?->name, 'n' => $result['visits'] ?? 0, 'max' => $max,
+        ]));
+    }
+
+    public function rejectClaim(Request $request, LoyaltyClaim $claim): RedirectResponse
+    {
+        $done = $this->loyalty->reject($request->user()->business()->first(), $claim, $request->user());
+
+        return redirect()->route('dashboard.loyalty.redeem')->with($done ? 'success' : 'error', __('loyalty.owner.claim_status.'.($done ? 'rejected' : 'decided')));
     }
 
     public function redeem(Request $request): RedirectResponse

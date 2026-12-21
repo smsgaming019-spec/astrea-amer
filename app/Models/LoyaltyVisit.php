@@ -24,4 +24,10 @@ class LoyaltyVisit extends Model
     {
         return $this->belongsTo(LoyaltyCustomer::class, 'loyalty_customer_id');
     }
+
+    /** The staff member who confirmed the purchase (null for points given before cashier confirmation). */
+    public function confirmer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'confirmed_by');
+    }
 }

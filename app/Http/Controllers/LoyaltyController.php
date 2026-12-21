@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\BusinessStatus;
 use App\Models\Business;
+use App\Models\LoyaltyClaim;
 use App\Models\LoyaltyCustomer;
 use App\Models\Page;
 use App\Models\PageVersion;
@@ -59,8 +60,17 @@ class LoyaltyController extends Controller
         $customer = $this->sessionCustomer($request, $business);
         $token = $this->loyalty->liveToken($business, $request->session()->get("$key.token"), $request->session()->getId());
 
+        // A purchase waiting for the cashier: show its code until it is confirmed, rejected or expired.
+        $claim = $customer ? $this->sessionClaim($request, $business, $customer) : null;
+        if ($claim && ! $claim->isLive()) {
+            $request->session()->forget("$key.claim");
+            session()->now('loyalty_status', ['confirmed' => 'collected', 'rejected' => 'rejected', 'expired' => 'claim_expired'][$claim->state()]);
+            $claim = null;
+        }
+
         $state = match (true) {
             $request->session()->has("$key.change_pin") => 'change_pin',
+            $claim !== null => 'waiting',
             $customer !== null => 'progress',
             $token !== null => $request->boolean('register') ? 'register' : 'pin',
             $this->recentTap($request, $business) && $request->boolean('register') => 'register',
@@ -71,6 +81,8 @@ class LoyaltyController extends Controller
             'state' => $state,
             'customer' => $customer,
             'summary' => $customer ? $this->tenant->forBusiness($business->id, fn () => $this->loyalty->summary($customer)) : null,
+            'history' => $customer ? $this->tenant->forBusiness($business->id, fn () => $this->loyalty->history($customer)) : collect(),
+            'claim' => $claim,
             'rememberedPhone' => $this->rememberedPhone($request, $business),
             'expiresIn' => $token ? max(0, (int) floor(now()->diffInSeconds($token->expires_at, false))) : 0,
             'settings' => $this->loyalty->settings($business),
@@ -214,10 +226,20 @@ class LoyaltyController extends Controller
         return redirect()->route('loyalty.reward', $business->slug)->with('loyalty_status', $result['status']);
     }
 
+    /** Polled by the waiting screen: has the cashier decided yet? Reveals nothing but the state. */
+    public function claimState(Request $request, string $slug): JsonResponse
+    {
+        $business = $this->business($slug);
+        $customer = $this->sessionCustomer($request, $business);
+        $claim = $customer ? $this->sessionClaim($request, $business, $customer) : null;
+
+        return response()->json(['state' => $claim?->state() ?? 'none'])->header('Cache-Control', 'no-store, private');
+    }
+
     public function forget(Request $request, string $slug): RedirectResponse
     {
         $business = $this->business($slug);
-        $request->session()->forget($this->key($business).'.customer');
+        $request->session()->forget([$this->key($business).'.customer', $this->key($business).'.claim']);
         Cookie::queue(Cookie::forget('astrea_lp_'.$business->id));
 
         return redirect()->route('loyalty.show', $business->slug);
@@ -233,10 +255,15 @@ class LoyaltyController extends Controller
         if ($token) {
             $result = $this->loyalty->collect($business, $customer, $token, $request->session()->getId(), $device, $request->session()->pull("$key.geo"));
             $status = $result['status'] === 'refused' ? 'refused_'.$result['reason'] : $result['status'];
+            if ($status === 'pending') {
+                $request->session()->put("$key.claim", $result['claim']->id);
+            }
         }
         $request->session()->forget("$key.token");
         if (! str_starts_with($status, 'refused')) {
-            $request->session()->put("$key.customer", ['id' => $customer->id, 'until' => now()->addMinutes(self::CUSTOMER_MINUTES)->timestamp]);
+            // While a purchase waits for the cashier, the customer stays signed in until it has expired.
+            $until = $status === 'pending' ? now()->addMinutes(LoyaltyService::CLAIM_MINUTES + 5) : now()->addMinutes(self::CUSTOMER_MINUTES);
+            $request->session()->put("$key.customer", ['id' => $customer->id, 'until' => $until->timestamp]);
         }
 
         return redirect()->route('loyalty.show', $business->slug)->with('loyalty_status', $status);
@@ -263,6 +290,13 @@ class LoyaltyController extends Controller
         }
 
         return $this->tenant->forBusiness($business->id, fn () => LoyaltyCustomer::where('status', 'active')->find($s['id']));
+    }
+
+    private function sessionClaim(Request $request, Business $business, LoyaltyCustomer $customer): ?LoyaltyClaim
+    {
+        $id = $request->session()->get($this->key($business).'.claim');
+
+        return $id ? $this->tenant->forBusiness($business->id, fn () => LoyaltyClaim::where('loyalty_customer_id', $customer->id)->find($id)) : null;
     }
 
     private function recentTap(Request $request, Business $business): bool

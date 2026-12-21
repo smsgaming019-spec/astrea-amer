@@ -190,3 +190,18 @@ if (planWatch && planWatch.dataset.requestStatus === 'pending') {
         } catch { /* offline: try again next time */ }
     }, 20000);
 }
+
+// 4. Cashier: refresh the waiting purchases every 6 s (paused while a request or a dialog is open).
+const claimsBox = document.querySelector('[data-claims-live]');
+if (claimsBox) {
+    const refresh = async () => {
+        if (!document.hidden && !document.documentElement.dataset.busy && !dialog?.open) {
+            try {
+                const r = await fetch(claimsBox.dataset.claimsLive, { headers: { Accept: 'text/html' }, cache: 'no-store' });
+                if (r.ok) claimsBox.innerHTML = await r.text();
+            } catch (e) { /* offline for a moment */ }
+        }
+        setTimeout(refresh, 6000);
+    };
+    setTimeout(refresh, 6000);
+}

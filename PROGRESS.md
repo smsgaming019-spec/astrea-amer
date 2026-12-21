@@ -3,9 +3,19 @@
 _Last updated: 2026-12-21_
 
 ## Current phase
-**Unified brief, part 3 of 6 (Growth tools) done and verified — waiting for the owner's review before part 4 (Premium loyalty).** Nothing is deployed.
+**Unified brief, part 4 of 6 (Premium loyalty, cashier-confirmed) done and verified — waiting for the owner's review before part 5 (Super Admin Overview, Websites list, NFC/QR controls).** Nothing is deployed.
 
-Brief parts: 1 Plans ✔ · 2 Website editor + automatic NFC/QR ✔ · 3 Growth tools ✔ · 4 Premium loyalty (cashier-confirmed) · 5 Super Admin Overview, Websites list, NFC/QR controls · 6 Black/ivory/gold design, GSAP, plan illustrations.
+Brief parts: 1 Plans ✔ · 2 Website editor + automatic NFC/QR ✔ · 3 Growth tools ✔ · 4 Premium loyalty (cashier-confirmed) ✔ · 5 Super Admin Overview, Websites list, NFC/QR controls · 6 Black/ivory/gold design, GSAP, plan illustrations.
+
+## Done — Premium loyalty, cashier-confirmed (unified brief part 4)
+- **15 Cashier confirmation**: tap + PIN (all earlier protections kept: temporary single-use token, session binding, PIN lock, location, device signals) now create a *pending purchase* with a 4-digit code on the customer's phone, valid 15 minutes. The point is added only when staff confirm it on **Loyalty → Cashier**. One transaction with the request and customer rows locked plus the unique (customer, local day) key: two cashiers pressing at once, or two requests the same day, still give one point. Rejected and expired requests give nothing. A new tap while one is waiting reuses it (same code).
+- **18 Cashier screen** (permission `redemptions.redeem`, now named “Cashier: confirm purchases and hand over prizes”): waiting purchases (code, name, last 3 phone digits, points so far, review signals; refreshes itself every 6 s) with Confirm purchase / Not a purchase; Check a customer by phone (points “n of 7”, prize waiting, last points with who confirmed each); Hand over a prize (existing single-use code, staff and time recorded). Confirm/reject are audited with the staff member.
+- **13 / 14 / 16 / 17** were already built and are kept: card + phone/PIN sign-in, one game credit per 7 points (unique per cycle), wheel or scratch once, prizes with chances (must total 100%) and stock enforced on the server.
+- Customer screen: “Show this code to the cashier” waiting view that moves on by itself; progress now says points (“5 of 7 points”); a “Your points” history list. While a request waits, the customer stays signed in until it expires.
+- Demo businesses never give a real point (`confirm` refuses). The public loyalty demo and its self-playing tour now include the cashier step; website copy updated (EN/AR).
+- Migration `2026_12_28_100000_cashier_confirmed_loyalty` (reversible; backup #8 first): `loyalty_claims`, `loyalty_visits.loyalty_claim_id` + `confirmed_by`. Existing points kept (shown as “before cashier confirmation”).
+- Tests: `CashierLoyaltyTest` (7) + `LoyaltyTest` updated to include the cashier step. Full suite green (see TESTING.md).
+- Not redone: the recorded WebM tour videos still show the older flow without the cashier step.
 
 ## Done — Growth tools (unified brief part 3)
 - **06 Happy Hour**: an event can repeat every week on chosen days between two times (business time zone; a window past midnight belongs to the day it starts), always inside its start/end dates. The page shows it only inside today's window and the countdown runs to the end of that window. The events list shows Live now / Scheduled with the next start.
@@ -116,7 +126,7 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - **Owner dashboard → Loyalty**: overview with real figures, loyalty link/QR (PNG/SVG), customers (search, filters), customer page (every visit with day and hour, prizes, codes, phones used), temporary PIN (shown once, logged), pause/resume, redeem a code (used/unknown/cancelled clearly shown), review signals, settings.
 - **Fraud reduction (not prevention)** — strictness chosen by the owner: *relaxed* = signals only; *normal* = also refuses a point when one phone holds more accounts than the owner's limit; *strict* = also refuses QR scans, an old/repeated chip counter and (if location is on) taps outside the radius. Signals: several accounts on one phone, repeated taps, location, counter replay, QR scan.
 - Staff need the matching permission for each screen (customers.view, customers.reset_pin, redemptions.redeem, prizes.manage, fraud.review); settings are owner-only. All locked if the bundle is not active. Every important action is in the audit log.
-- Known limits (also on the owner's Loyalty page): a technical person can copy the permanent link from an NTAG213/215 card; someone standing in the shop can collect a point without buying; browsers can fake location. NTAG 424 DNA not built (pluggable later, needs approval).
+- Known limits (also on the owner's Loyalty page): a technical person can copy the permanent link from an NTAG213/215 card; the tap alone is not proof of purchase (cashier confirmation added in part 4); browsers can fake location. NTAG 424 DNA not built (pluggable later, needs approval).
 
 ## Done — Phase 6, Bundle Two (Offers & Smart Marketing) — no coupons (owner decision 2026-12-17)
 - **Offers** (Dashboard → Marketing → Offers): name EN/AR, optional photo (re-encoded, hidden data removed), old price struck through, new price large, start/end in the business's timezone. Shown in a slider at the bottom of the page: swipe (native scroll-snap), dots, calm auto-advance that pauses on touch/hover/focus, off with reduced motion. Each offer disappears by itself when it ends. Up to 30.

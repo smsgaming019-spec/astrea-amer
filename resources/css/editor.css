@@ -137,3 +137,12 @@
     .poll-bar { height: 6px; border-radius: 999px; background: var(--color-mist); margin-top: .35rem; overflow: hidden; }
     .poll-bar span { display: block; height: 100%; background: var(--color-ink); border-radius: 999px; }
 }
+@layer components {
+    .claims { display: grid; gap: .75rem; }
+    .claim { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; padding: .9rem 1rem; border: 1px solid var(--color-rule); border-radius: 14px; background: var(--color-paper, #fff); }
+    .claim-code-sm { font-size: 26px; font-weight: 700; letter-spacing: .18em; font-variant-numeric: tabular-nums; }
+    @media (max-width: 640px) { .claim { grid-template-columns: auto 1fr; } .claim > :last-child { grid-column: 1 / -1; justify-content: stretch; } }
+    .stamp-row { display: flex; gap: 6px; margin-top: .6rem; }
+    .stamp-row span { width: 22px; height: 22px; border-radius: 999px; border: 1px solid var(--color-ink); }
+    .stamp-row span.is-on { background: var(--color-ink); }
+}

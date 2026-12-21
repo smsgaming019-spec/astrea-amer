@@ -38,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('public', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
         RateLimiter::for('page', fn (Request $request) => Limit::perMinute(240)->by($request->ip()));
         RateLimiter::for('loyalty', fn (Request $request) => Limit::perMinute(40)->by('loyalty|'.$request->ip()));
+        RateLimiter::for('loyalty-poll', fn (Request $request) => Limit::perMinute(30)->by('loyalty-poll|'.$request->ip().'|'.$request->session()?->getId()));
         RateLimiter::for('engagement', fn (Request $request) => Limit::perMinute(40)->by('engagement|'.$request->ip()));
         RateLimiter::for('engagement-post', fn (Request $request) => Limit::perMinute(6)->by('engagement-post|'.$request->ip()));
         RateLimiter::for('uploads', fn (Request $request) => Limit::perMinute(20)->by('uploads|'.$request->user()?->id));

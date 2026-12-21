@@ -12,7 +12,8 @@ const STOP = Symbol('stop');
 const SCRIPTS = {
   loyalty: (p, run) => [
     { cap: 'tour.l.1', target: () => $('[data-act="tap"]', p), act: () => run.click($('[data-act="tap"]', p)), wait: 1400 },
-    { cap: 'tour.l.2', target: () => $('.keys', p), act: () => run.keys(p, '2', '5', '8', '0'), wait: 900 },
+    { cap: 'tour.l.2', target: () => $('.keys', p), act: () => run.keys(p, '2', '5', '8', '0'), wait: 1600 },
+    { cap: 'tour.l.2b', target: () => $('[data-confirm-purchase]', p), act: () => run.click($('[data-confirm-purchase]', p), 900), wait: 600 },
     { cap: 'tour.l.3', target: () => $('.stamps', p), wait: 2200 },
     { cap: 'tour.l.4', target: () => $('[data-act="tap"]', p), act: () => run.click($('[data-act="tap"]', p)), wait: 2200 },
     { cap: 'tour.l.5', target: () => $('[data-next-day]', p), act: async () => {
@@ -20,6 +21,7 @@ const SCRIPTS = {
         await run.click($('[data-next-day]', p), i === 0 ? 900 : 250);
         await run.click($('[data-act="tap"]', p), 250);
         await run.keys(p, '2', '5', '8', '0', 110);
+        await run.click($('[data-confirm-purchase]', p), 200);
       }
     }, wait: 900 },
     { cap: 'tour.l.6', target: () => $('[data-act="wheel"]', p), act: () => run.click($('[data-act="wheel"]', p), 800), wait: 4600 },

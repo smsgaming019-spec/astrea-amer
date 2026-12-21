@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Models\Business;
 use App\Models\Device;
 use App\Models\FraudFlag;
+use App\Models\LoyaltyClaim;
 use App\Models\LoyaltyCustomer;
 use App\Models\LoyaltyReward;
 use App\Models\LoyaltySetting;
@@ -32,16 +33,20 @@ use Illuminate\Support\Str;
  *   1. every tap gets a temporary URL with a random token (only its hash is stored);
  *   2. the token lives token_ttl_seconds (30–60 s) and is redeemed once, atomically;
  *   3. the token is bound to the browser session that first opened it;
- *   4. one point per customer per business per local day (database unique key);
+ *   4. one point per customer per business per local day (database unique key), given ONLY when a cashier
+ *      confirms the purchase (tap + PIN create a pending claim; confirm() gives the point — unified brief part 4);
  *   5. 4-digit PIN on every tap, 5 wrong attempts → lock for pin_lock_minutes;
  *   6. optional location (never the only proof); 7. device links and review flags; 8. chip counter as a signal.
- * It cannot prove physical presence or a purchase.
+ * The tap cannot prove presence or a purchase by itself; the cashier confirmation is what ties a point to a purchase.
  */
 class LoyaltyService
 {
     public const MAX_PIN_ATTEMPTS = 5;
 
     public const RAPID_REPEAT_MINUTES = 10;
+
+    /** How long a purchase waits for the cashier before it expires. */
+    public const CLAIM_MINUTES = 15;
 
     public function __construct(
         private TenantContext $tenant,
@@ -259,8 +264,8 @@ class LoyaltyService
     /* ───────────── The point ───────────── */
 
     /**
-     * Collect today's point with a live token. Returns ['status' => collected|already|expired|refused, ...].
-     * Everything happens in one transaction: token redeemed once, customer row locked, unique (customer, day).
+     * A verified tap + PIN asks for today's point. Returns ['status' => pending|already|expired|refused, ...].
+     * Token redeemed once in one transaction; the point itself is given only by confirm() (cashier).
      */
     public function collect(Business $business, LoyaltyCustomer $customer, TapToken $token, string $sessionId, Device $device, ?array $geo): array
     {
@@ -314,6 +319,69 @@ class LoyaltyService
                     return ['status' => 'already'] + $this->summary($customer);
                 }
 
+                // The point is given only when the cashier confirms the purchase. One live claim per customer:
+                // a new tap refreshes it (same code) instead of creating a second one.
+                $claim = LoyaltyClaim::where('loyalty_customer_id', $customer->id)->where('status', 'pending')->where('expires_at', '>', now())->lockForUpdate()->first();
+                if (! $claim) {
+                    $claim = new LoyaltyClaim;
+                    $claim->forceFill([
+                        'business_id' => $business->id,
+                        'loyalty_customer_id' => $customer->id,
+                        'code' => str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT),
+                        'status' => 'pending',
+                        'requested_at' => now(),
+                    ]);
+                }
+                $claim->forceFill([
+                    'tap_token_id' => $token->id,
+                    'device_id' => $device->id,
+                    'signals' => $signals ?: null,
+                    'latitude' => $geo['lat'] ?? null,
+                    'longitude' => $geo['lng'] ?? null,
+                    'accuracy_m' => isset($geo['accuracy']) ? (int) $geo['accuracy'] : null,
+                    'expires_at' => now()->addMinutes(self::CLAIM_MINUTES),
+                ])->save();
+
+                return ['status' => 'pending', 'claim' => $claim] + $this->summary($customer);
+            });
+        });
+    }
+
+    /**
+     * Cashier confirms a purchase: the only way a point is given. One transaction, claim and customer rows
+     * locked, unique (customer, local day) in the database — two cashiers pressing at once give one point.
+     * Returns ['status' => confirmed|already|expired|decided|blocked|demo, ...].
+     */
+    public function confirm(Business $business, LoyaltyClaim $claim, User $actor): array
+    {
+        if ($business->is_demo) {
+            return ['status' => 'demo']; // a demo never gives a real point
+        }
+
+        return $this->tenant->forBusiness($business->id, function () use ($business, $claim, $actor) {
+            $result = DB::transaction(function () use ($business, $claim, $actor) {
+                $claim = LoyaltyClaim::whereKey($claim->id)->lockForUpdate()->firstOrFail();
+                if ($claim->status !== 'pending') {
+                    return ['status' => 'decided', 'claim' => $claim];
+                }
+                if (! $claim->expires_at->isFuture()) {
+                    $claim->forceFill(['status' => 'expired'])->save();
+
+                    return ['status' => 'expired', 'claim' => $claim];
+                }
+                $customer = LoyaltyCustomer::whereKey($claim->loyalty_customer_id)->lockForUpdate()->firstOrFail();
+                if ($customer->status !== 'active') {
+                    return ['status' => 'blocked', 'claim' => $claim];
+                }
+
+                $local = now()->setTimezone($business->timezone);
+                $close = fn (string $status) => $claim->forceFill(['status' => $status, 'decided_by' => $actor->id, 'decided_at' => now()])->save();
+                if (LoyaltyVisit::where('loyalty_customer_id', $customer->id)->whereDate('local_date', $local->toDateString())->exists()) {
+                    $close('rejected');
+
+                    return ['status' => 'already', 'claim' => $claim, 'customer' => $customer] + $this->summary($customer);
+                }
+
                 [$cycle, $n] = $customer->progress();
                 if ($n >= LoyaltyCustomer::VISITS_PER_REWARD) {
                     $cycle++; // A2: the counter restarts after the reward
@@ -325,26 +393,30 @@ class LoyaltyService
                     $visit->forceFill([
                         'business_id' => $business->id,
                         'loyalty_customer_id' => $customer->id,
-                        'tap_token_id' => $token->id,
+                        'tap_token_id' => $claim->tap_token_id,
+                        'loyalty_claim_id' => $claim->id,
+                        'confirmed_by' => $actor->id,
                         'local_date' => $local->toDateString(),
                         'visited_at' => now(),
                         'cycle_no' => $cycle,
                         'visit_no' => $n + 1,
-                        'latitude' => $geo['lat'] ?? null,
-                        'longitude' => $geo['lng'] ?? null,
-                        'accuracy_m' => isset($geo['accuracy']) ? (int) $geo['accuracy'] : null,
-                        'device_id' => $device->id,
-                        'signals' => $signals ?: null,
+                        'latitude' => $claim->latitude,
+                        'longitude' => $claim->longitude,
+                        'accuracy_m' => $claim->accuracy_m,
+                        'device_id' => $claim->device_id,
+                        'signals' => $claim->signals,
                     ])->save();
                 } catch (QueryException $e) {
                     if (($e->errorInfo[1] ?? null) === 1062) {
-                        return ['status' => 'already'] + $this->summary($customer);
+                        return ['status' => 'already', 'claim' => $claim, 'customer' => $customer] + $this->summary($customer);
                     }
                     throw $e;
                 }
 
+                $close('confirmed');
                 $customer->forceFill(['last_visit_at' => now()])->save();
 
+                // Exactly one game credit per seven points (unique customer + cycle in the database).
                 if ($visit->visit_no === LoyaltyCustomer::VISITS_PER_REWARD) {
                     $reward = new LoyaltyReward;
                     $reward->forceFill(['business_id' => $business->id, 'loyalty_customer_id' => $customer->id, 'cycle_no' => $cycle, 'earned_at' => now(), 'status' => 'awaiting_choice'])->save();
@@ -353,9 +425,39 @@ class LoyaltyService
                     }
                 }
 
-                return ['status' => 'collected'] + $this->summary($customer);
+                return ['status' => 'confirmed', 'claim' => $claim, 'customer' => $customer, 'visit' => $visit] + $this->summary($customer);
             });
+            if ($result['status'] === 'confirmed') {
+                $this->audit->log('loyalty.purchase_confirmed', $result['claim'], after: ['customer_id' => $result['customer']->id, 'point' => $result['visit']->visit_no, 'cycle' => $result['visit']->cycle_no], actor: $actor, businessId: $business->id);
+            }
+
+            return $result;
         });
+    }
+
+    /** Cashier refuses a claim (no purchase). Logged. */
+    public function reject(Business $business, LoyaltyClaim $claim, User $actor): bool
+    {
+        return $this->tenant->forBusiness($business->id, function () use ($business, $claim, $actor) {
+            $n = LoyaltyClaim::whereKey($claim->id)->where('status', 'pending')->update(['status' => 'rejected', 'decided_by' => $actor->id, 'decided_at' => now()]);
+            if ($n === 1) {
+                $this->audit->log('loyalty.purchase_rejected', $claim, after: ['customer_id' => $claim->loyalty_customer_id], actor: $actor, businessId: $business->id);
+            }
+
+            return $n === 1;
+        });
+    }
+
+    /** Claims the cashier can act on now, oldest first. */
+    public function pendingClaims(Business $business)
+    {
+        return $this->tenant->forBusiness($business->id, fn () => LoyaltyClaim::with('customer')->where('status', 'pending')->where('expires_at', '>', now())->orderBy('requested_at')->limit(50)->get());
+    }
+
+    /** The customer's own points, newest first (for the customer screen and the cashier check). */
+    public function history(LoyaltyCustomer $customer, int $limit = 10)
+    {
+        return LoyaltyVisit::with('confirmer:id,name')->where('loyalty_customer_id', $customer->id)->orderByDesc('visited_at')->orderByDesc('id')->limit($limit)->get();
     }
 
     public function summary(LoyaltyCustomer $customer): array

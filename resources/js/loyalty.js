@@ -117,3 +117,21 @@ if (game) {
         }
     }));
 }
+
+// Waiting for the cashier: ask every 5 s whether the purchase was decided, then show the result.
+const poll = document.querySelector('[data-claim-poll]');
+if (poll) {
+    let tries = 0;
+    const check = async () => {
+        tries += 1;
+        try {
+            const r = await fetch(poll.dataset.claimPoll, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+            if (r.ok) {
+                const { state } = await r.json();
+                if (state !== 'pending') { location.replace(poll.dataset.reload); return; }
+            }
+        } catch (e) { /* offline for a moment: try again */ }
+        if (tries < 200) setTimeout(check, 5000);
+    };
+    setTimeout(check, 5000);
+}
