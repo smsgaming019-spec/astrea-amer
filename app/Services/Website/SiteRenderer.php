@@ -19,6 +19,7 @@ class SiteRenderer
         private PageComposer $composer,
         private EngagementService $engagement,
         private EntitlementService $entitlements,
+        private \App\Services\Marketing\PollService $polls,
     ) {
     }
 
@@ -30,6 +31,7 @@ class SiteRenderer
         $composed = $this->composer->compose($business, $settings, $previewCampaign);
         $eng = $this->engagement->publicCards($business);
         $state = Widgets::state($settings);
+        $poll = $this->polls->current($business);
 
         $has = [
             'event' => (bool) ($composed['event'] ?? null),
@@ -37,6 +39,7 @@ class SiteRenderer
             'review' => (bool) $eng['review'],
             'survey' => (bool) $eng['survey'],
             'draw' => (bool) $eng['draw'],
+            'poll' => (bool) $poll,
         ];
 
         $entitled = $visible = $empty = [];
@@ -54,6 +57,7 @@ class SiteRenderer
             'offers' => $composed['offers'] ?? collect(),
             'event' => $composed['event'] ?? null,
             'eng' => $eng,
+            'poll' => $poll,
             'state' => $state,
             'visible' => $visible,
             'empty' => $empty,

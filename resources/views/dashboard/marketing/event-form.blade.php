@@ -21,6 +21,30 @@
             @endif
             <x-admin.field name="starts_at" type="datetime-local" :label="__('marketing.starts_at')" :value="$M::toLocal($event->starts_at, $tz)" required />
             <x-admin.field name="ends_at" type="datetime-local" :label="__('marketing.ends_at')" :value="$M::toLocal($event->ends_at, $tz)" required />
+        </div>
+
+        {{-- Weekly repeat (Happy Hour): chosen days, between two times, inside the dates above. --}}
+        @php $days = array_map('intval', old('repeat_days', $event->repeatDays())); $repeat = (bool) old('repeat', $event->repeats()); @endphp
+        <fieldset class="mt-6 border border-rule rounded-[var(--radius-s)] p-4">
+            <legend class="px-1 text-[13px] font-medium">{{ __('marketing.repeat_title') }}</legend>
+            <input type="hidden" name="repeat" value="0">
+            <label class="flex gap-2 items-center text-[14px]"><input type="checkbox" name="repeat" value="1" @checked($repeat)> {{ __('marketing.repeat_label') }}</label>
+            <p class="hint">{{ __('marketing.repeat_hint', ['tz' => $tz]) }}</p>
+            <div>
+                <div class="flex flex-wrap gap-2 mt-3" role="group" aria-label="{{ __('marketing.repeat_days') }}">
+                    @foreach (range(1, 7) as $d)
+                        <label class="chip-btn gap-1.5 cursor-pointer"><input type="checkbox" name="repeat_days[]" value="{{ $d }}" @checked(in_array($d, $days, true))> {{ __('marketing.weekday_short.'.$d) }}</label>
+                    @endforeach
+                </div>
+                @error('repeat_days')<p class="error">{{ $message }}</p>@enderror
+                <div class="grid grid-cols-2 gap-x-6 max-w-sm">
+                    <x-admin.field name="daily_start" type="time" :label="__('marketing.daily_start')" :value="$event->daily_start ? substr($event->daily_start, 0, 5) : '17:00'" />
+                    <x-admin.field name="daily_end" type="time" :label="__('marketing.daily_end')" :value="$event->daily_end ? substr($event->daily_end, 0, 5) : '19:00'" />
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="grid sm:grid-cols-2 gap-x-6">
             <x-admin.field name="banner_en" :label="__('marketing.banner_en')" :value="$event->banner_en" maxlength="160" />
             <x-admin.field name="banner_ar" :label="__('marketing.banner_ar')" :value="$event->banner_ar" maxlength="160" dir="rtl" />
         </div>

@@ -5,10 +5,11 @@
 - Every test uses `RefreshDatabase`.
 
 ## Last run — 2026-12-21
-**305 tests, all passed.**
+**313 tests, all passed.**
 
 | File | Covers |
 |---|---|
+| GrowthToolsTest | Weekly Happy Hour window (time zone, past midnight, countdown to window end, next start), repeat validation, offer Draft/Publish/Pause/Resume, reorder, counted menu link (live only), polls (one vote per phone, private results, one open poll, answer count locked after votes, closed poll refused), poll block + preview never votes, votes in analytics, Growth-only + tenant isolation, demo traffic not counted, vote retention |
 | WebsiteEditorTest | Add New Website (business, owner invite, draft, NFC link + QR), unique/reserved slug, Generate from real details, draft vs live until Publish, NFC/QR URLs unchanged after publish, unreadable colours refused, HTML upload admin-only + missing-file report, ZIP upload (assets served, server code skipped, signed draft links, published files), path traversal refused, slot/fallback placement + link binding + no duplicates, plan locks on the server + upgrade unlocks, first offer from the editor + editor-only placeholder, Test destination not counted, QR PNG/SVG, tenant isolation, owner-only info, staff permissions, EN/AR rendering, audited admin opening |
 | Auth/LoginTest | EN/AR login page + RTL, owner/staff/super admin role redirect, 2FA challenge (valid + wrong code), intended URL of another role ignored, wrong password, unknown email (same message), rate limit (429), remember-me cookie, logout, registration disabled |
 | Auth/SuspendedAccountTest | suspended user blocked, status hidden on wrong password, suspended mid-session → logged out, suspended business blocks owner, business suspended mid-session logs staff out |

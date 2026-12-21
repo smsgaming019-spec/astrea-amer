@@ -135,3 +135,4 @@ h1 { font-size: 1.85rem; line-height: 1.15; letter-spacing: -0.02em; font-weight
 .astrea-w:target { animation: placed 1.6s cubic-bezier(.22,.61,.36,1) both; }
 @keyframes placed { 0% { outline: 2px solid var(--ac); outline-offset: 6px; } 70% { outline: 2px solid var(--ac); outline-offset: 6px; } 100% { outline: 2px solid transparent; outline-offset: 6px; } }
 @media (prefers-reduced-motion: reduce) { .astrea-w:target { animation: none; outline: 2px solid var(--ac); outline-offset: 6px; } }
+.offer-link { display: inline-block; margin-top: .5rem; font-size: .9rem; color: var(--ac, currentColor); text-underline-offset: 3px; }

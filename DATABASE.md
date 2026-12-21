@@ -76,6 +76,10 @@ Destination changes are recorded in **audit_logs**.
 **campaign_items**: id, business_id, campaign_id, item_type (`offer|event`), item_id. Unique (campaign_id, item_type, item_id). An item in any campaign is shown only while one of its campaigns is live.
 **themes.tokens**: `colors` {background, text, accent}, `font` (`sans|serif`), `links` (`line|block|outline`). The page's draft/published settings keep the chosen `theme` key.
 Campaigns never overwrite base page settings: the public page is computed as *base + active campaign overlays*, so pausing or cancelling a campaign removes only its own overlay. Conflicts (overlapping dates with competing themes) are detected on save.
+**events** (added part 3): repeat_days (`1,2,…` ISO weekdays, null = no weekly repeat), daily_start, daily_end (local times; end before start = crosses midnight).
+**offers** (added part 3): link_url (menu item, opened through `/o/{id}`), published_at (first time published; null + inactive = Draft).
+**polls**: id, business_id, question_en/ar, options (json list of {en, ar}), status `draft|open|closed`, opened_at, closes_at (optional auto close), closed_at, created_by, timestamps. Max 50 per business; one open at a time.
+**poll_votes**: id, business_id, poll_id, option (index), device_hash (HMAC, never the raw cookie), local_date, voted_at. Unique (poll_id, device_hash). Deleted after 12 months.
 **coupons**, **coupon_redemptions**: reserved. **Not created until coupons are approved.**
 
 ## 8. Bundle Three — Reviews and engagement [P5]

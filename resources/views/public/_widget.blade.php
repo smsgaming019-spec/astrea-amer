@@ -15,8 +15,8 @@
 @switch($key)
     @case('event')
         @if ($event)
-            @php $left = max(0, (int) now()->diffInSeconds($event->ends_at, false)); @endphp
-            <section class="event" aria-labelledby="event-title" data-ends="{{ $event->ends_at->toIso8601String() }}">
+            @php $endsAt = $event->liveEndsAt ?? $event->ends_at; $left = max(0, (int) now()->diffInSeconds($endsAt, false)); @endphp
+            <section class="event" aria-labelledby="event-title" data-ends="{{ $endsAt->toIso8601String() }}">
                 <p class="event-type">{{ __('marketing.type.'.$event->type) }}</p>
                 <h2 id="event-title">{{ $event->label }}</h2>
                 @if ($event->banner)<p class="event-text">{{ $event->banner }}</p>@endif
@@ -51,6 +51,7 @@
                                     <strong>@if ($offer->old_price !== null)<span class="sr">{{ __('marketing.public.now') }}</span> @endif{{ fmt_money($offer->new_price, $offer->currency) }}</strong>
                                 </p>
                             @endif
+                            @if ($offer->link_url)<a class="offer-link" href="{{ $preview ? $offer->link_url : route('track.offer', $offer->id) }}" target="_blank" rel="noopener">{{ __('marketing.public.see_menu') }}</a>@endif
                             @if ($offer->ends_at)<p class="until">{{ __('marketing.public.until', ['date' => fmt_date($offer->ends_at, true, $tz)]) }}</p>@endif
                         </article>
                     @endforeach
@@ -93,6 +94,19 @@
         @endif
         @if ($preview && ! $showSurvey && $isEmpty('survey') && $key !== 'review')
             <p class="editor-empty" role="note">{{ __('website.empty.survey') }}</p>
+        @endif
+        @break
+
+    @case('poll')
+        @if ($w['poll'] ?? null)
+            <section class="feedback" aria-labelledby="poll-title">
+                <h2 id="poll-title" class="offers-title">{{ __('polls.public.eyebrow') }}</h2>
+                <a class="card-link" href="{{ $preview ? '#' : route('engagement.poll', $business->slug).$langQ }}" @if(! empty($injected)) target="_blank" rel="noopener" @endif>
+                    <span><strong>{{ $w['poll']->label }}</strong><small>{{ __('polls.public.card_text') }}</small></span>
+                </a>
+            </section>
+        @elseif ($preview && $isEmpty('poll'))
+            <p class="editor-empty" role="note">{{ __('website.empty.poll') }}</p>
         @endif
         @break
 

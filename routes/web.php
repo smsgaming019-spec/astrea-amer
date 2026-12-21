@@ -25,6 +25,8 @@ Route::middleware('throttle:engagement')->name('engagement.')->group(function ()
     Route::get('/r/{slug}', [EngagementController::class, 'review'])->name('review');
     Route::get('/survey/{slug}', [EngagementController::class, 'survey'])->name('survey');
     Route::post('/survey/{slug}', [EngagementController::class, 'submitSurvey'])->middleware('throttle:engagement-post')->name('survey.submit');
+    Route::get('/poll/{slug}', [EngagementController::class, 'poll'])->name('poll');
+    Route::post('/poll/{slug}', [EngagementController::class, 'votePoll'])->middleware('throttle:engagement-post')->name('poll.vote');
     Route::get('/draw/{slug}', [EngagementController::class, 'draw'])->name('draw');
     Route::post('/draw/{slug}', [EngagementController::class, 'enterDraw'])->middleware('throttle:engagement-post')->name('draw.enter');
 });
@@ -235,6 +237,8 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('/offers/{offer}', [Dashboard\MarketingController::class, 'offerForm'])->whereNumber('offer')->name('offers.edit');
                 Route::post('/offers/{offer}', [Dashboard\MarketingController::class, 'saveOffer'])->whereNumber('offer')->middleware('throttle:uploads')->name('offers.update');
                 Route::delete('/offers/{offer}', [Dashboard\MarketingController::class, 'deleteOffer'])->whereNumber('offer')->name('offers.destroy');
+                Route::post('/offers/{offer}/state/{action}', [Dashboard\MarketingController::class, 'offerAction'])->whereNumber('offer')->whereIn('action', ['publish', 'pause', 'resume'])->name('offers.action');
+                Route::post('/offers/{offer}/move/{direction}', [Dashboard\MarketingController::class, 'moveOffer'])->whereNumber('offer')->whereIn('direction', ['up', 'down'])->name('offers.move');
             });
             Route::middleware(['feature:events', 'permission:offers.manage'])->group(function () {
                 Route::get('/events', [Dashboard\MarketingController::class, 'events'])->name('events');
@@ -243,6 +247,15 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('/events/{event}', [Dashboard\MarketingController::class, 'eventForm'])->whereNumber('event')->name('events.edit');
                 Route::put('/events/{event}', [Dashboard\MarketingController::class, 'saveEvent'])->whereNumber('event')->name('events.update');
                 Route::delete('/events/{event}', [Dashboard\MarketingController::class, 'deleteEvent'])->whereNumber('event')->name('events.destroy');
+            });
+            Route::middleware(['feature:polls', 'permission:offers.manage'])->group(function () {
+                Route::get('/polls', [Dashboard\PollController::class, 'index'])->name('polls');
+                Route::get('/polls/new', [Dashboard\PollController::class, 'form'])->name('polls.create');
+                Route::post('/polls', [Dashboard\PollController::class, 'save'])->name('polls.store');
+                Route::get('/polls/{poll}', [Dashboard\PollController::class, 'form'])->whereNumber('poll')->name('polls.edit');
+                Route::put('/polls/{poll}', [Dashboard\PollController::class, 'save'])->whereNumber('poll')->name('polls.update');
+                Route::delete('/polls/{poll}', [Dashboard\PollController::class, 'destroy'])->whereNumber('poll')->name('polls.destroy');
+                Route::post('/polls/{poll}/{action}', [Dashboard\PollController::class, 'action'])->whereNumber('poll')->whereIn('action', ['open', 'close'])->name('polls.action');
             });
             Route::middleware(['feature:campaigns', 'permission:campaigns.manage'])->group(function () {
                 Route::get('/campaigns', [Dashboard\MarketingController::class, 'campaigns'])->name('campaigns');

@@ -79,9 +79,19 @@ class PageComposer
             $event = null;
             if ($on('events')) {
                 $ctl = $controlled('event');
+                // Inside its period; a weekly event (Happy Hour) must also be inside today's window.
                 $event = Event::with(['items.offer', 'theme'])->where('status', 'active')->where('starts_at', '<=', $at)->where('ends_at', '>', $at)
                     ->orderBy('ends_at')->get()
-                    ->first(fn (Event $e) => ! in_array($e->id, $ctl, true) || in_array($e->id, $liveIds['event'], true));
+                    ->filter(fn (Event $e) => ! in_array($e->id, $ctl, true) || in_array($e->id, $liveIds['event'], true))
+                    ->map(function (Event $e) use ($business, $at) {
+                        $window = $e->windowAt($business->timezone, $at);
+                        $e->liveEndsAt = $window[1] ?? null;
+
+                        return $e;
+                    })
+                    ->filter(fn (Event $e) => $e->liveEndsAt !== null)
+                    ->sortBy(fn (Event $e) => $e->liveEndsAt->getTimestamp())
+                    ->first();
             }
 
             $campaign = $live->first(fn (Campaign $c) => $c->theme_id) ?? $live->first();

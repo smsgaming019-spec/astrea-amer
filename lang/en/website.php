@@ -163,6 +163,7 @@ return [
     'position' => ['top' => 'Below the top section', 'middle' => 'Above the menu link', 'bottom' => 'Near the end'],
 
     'w' => [
+        'poll' => ['name' => 'Customer poll', 'how' => 'Shows your open poll. Customers vote once; only you see the results.'],
         'event' => ['name' => 'Event banner', 'how' => 'Shows your next upcoming event. Add events under Events.'],
         'offers' => ['name' => 'Offer slider', 'how' => 'Shows your active offers as a slider.'],
         'review' => ['name' => 'Google review button', 'how' => 'Invites happy customers to review you on Google.'],
@@ -171,6 +172,7 @@ return [
     ],
 
     'empty' => [
+        'poll' => 'No poll is open. Open a poll to show this block.',
         'event' => 'No upcoming event yet. Visitors will not see this block until you add one.',
         'offers' => 'No active offer yet. Add your first offer to show the slider.',
         'review' => 'Add your Google review link to show this block.',

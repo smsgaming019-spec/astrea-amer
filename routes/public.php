@@ -32,6 +32,7 @@ Route::permanentRedirect('/pricing', '/bundles#pricing');
 Route::get('/t/{uid}', [TrackController::class, 'nfc'])->where('uid', CodeGenerator::PATTERN)->name('track.nfc');
 Route::get('/q/{code}', [TrackController::class, 'qr'])->where('code', CodeGenerator::PATTERN)->name('track.qr');
 Route::get('/l/{link}', [TrackController::class, 'link'])->whereNumber('link')->name('track.link');
+Route::get('/o/{offer}', [TrackController::class, 'offer'])->whereNumber('offer')->name('track.offer');
 
 Route::get('/media/{uuid}', MediaController::class)->whereUuid('uuid')->name('media.show');
 

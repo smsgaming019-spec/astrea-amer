@@ -74,3 +74,25 @@
         @endforelse
     </section>
 </div>
+
+@if (! empty($a['polls']))
+    <section class="mt-12" aria-labelledby="votes-title">
+        <h2 id="votes-title" class="section-label border-b border-ink pb-2">{{ __('polls.analytics_title') }} · {{ trans_choice('polls.votes_n', $a['votes'], ['n' => number_format($a['votes'])]) }}</h2>
+        <div class="grid lg:grid-cols-2 gap-x-10">
+            @foreach ($a['polls'] as $p)
+                <div class="py-4 border-b border-rule">
+                    <p class="font-medium text-[14px]">{{ $p['question'] }}</p>
+                    <ul class="poll-results mt-3">
+                        @foreach ($p['options'] as $i => $label)
+                            @php $n = $p['counts'][$i] ?? 0; $pct = $p['total'] ? round($n * 100 / $p['total']) : 0; @endphp
+                            <li>
+                                <div class="flex justify-between gap-4 text-[13px]"><span>{{ $label }}</span><span class="tabular-nums">{{ number_format($n) }} · {{ $pct }}%</span></div>
+                                <div class="poll-bar" aria-hidden="true"><span style="width: {{ $pct }}%"></span></div>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
+        </div>
+    </section>
+@endif

@@ -46,6 +46,7 @@ return [
     'save_links' => 'حفظ الروابط',
     'link_url_invalid' => 'أدخل عنواناً كاملاً يبدأ بـ https://',
     'link_type' => [
+        'offer' => 'عرض: شاهده في القائمة',
         'instagram' => 'إنستغرام',
         'facebook' => 'فيسبوك',
         'tiktok' => 'تيك توك',

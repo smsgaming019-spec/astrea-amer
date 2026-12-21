@@ -46,6 +46,7 @@ return [
     'save_links' => 'Save links',
     'link_url_invalid' => 'Enter a full web address starting with https://',
     'link_type' => [
+        'offer' => 'Offer: see on the menu',
         'instagram' => 'Instagram',
         'facebook' => 'Facebook',
         'tiktok' => 'TikTok',

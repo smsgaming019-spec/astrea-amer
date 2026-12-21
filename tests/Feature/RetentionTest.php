@@ -93,7 +93,7 @@ class RetentionTest extends TestCase
         $this->assertNotNull(DB::table('draws')->find($keptDraw)->winner_entry_id);
 
         $log = AuditLog::where('action', 'retention.pruned')->first();
-        $this->assertSame(['link_clicks' => 1, 'page_visits' => 1, 'survey_responses' => 1, 'draw_entries' => 3, 'before' => '2025-12-17'], $log->after);
+        $this->assertSame(['link_clicks' => 1, 'page_visits' => 1, 'survey_responses' => 1, 'poll_votes' => 0, 'draw_entries' => 3, 'before' => '2025-12-17'], $log->after);
     }
 
     public function test_loyalty_records_are_not_touched_and_nothing_logged_when_nothing_old(): void

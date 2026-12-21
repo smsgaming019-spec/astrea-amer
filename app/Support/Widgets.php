@@ -25,6 +25,7 @@ final class Widgets
     public const ALL = [
         'event' => ['feature' => 'events', 'position' => 'top', 'group' => 'marketing', 'configure' => 'dashboard.marketing.events', 'permission' => 'offers.manage'],
         'offers' => ['feature' => 'offers', 'position' => 'middle', 'group' => 'marketing', 'configure' => 'dashboard.marketing.offers', 'permission' => 'offers.manage'],
+        'poll' => ['feature' => 'polls', 'position' => 'bottom', 'group' => 'marketing', 'configure' => 'dashboard.marketing.polls', 'permission' => 'offers.manage'],
         'review' => ['feature' => 'google_review', 'position' => 'bottom', 'group' => 'presence', 'configure' => 'dashboard.engagement.reviews', 'permission' => 'page.edit'],
         'survey' => ['feature' => 'survey', 'position' => 'bottom', 'group' => 'marketing', 'configure' => 'dashboard.engagement.survey', 'permission' => 'survey.view'],
         'draw' => ['feature' => 'monthly_draw', 'position' => 'bottom', 'group' => 'loyalty', 'configure' => 'dashboard.engagement.draw', 'permission' => 'draw.manage'],
@@ -33,7 +34,7 @@ final class Widgets
     /** Tools that have no block on the website but belong to a plan group (shown in Step 3 as tools). */
     public const TOOLS = [
         'presence' => ['themes'],
-        'marketing' => ['campaigns', 'polls', 'analytics'],
+        'marketing' => ['campaigns', 'analytics'],
         'loyalty' => ['loyalty_card', 'spin_wheel', 'scratch_win'],
     ];
 

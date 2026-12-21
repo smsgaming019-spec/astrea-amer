@@ -7,6 +7,7 @@
         ['dashboard.marketing.offers', 'offers', $ent->isEnabled($b, 'offers') && $u->hasBusinessPermission('offers.manage')],
         ['dashboard.marketing.events', 'events', $ent->isEnabled($b, 'events') && $u->hasBusinessPermission('offers.manage')],
         ['dashboard.marketing.campaigns', 'campaigns', $ent->isEnabled($b, 'campaigns') && $u->hasBusinessPermission('campaigns.manage')],
+        ['dashboard.marketing.polls', 'polls', $ent->isEnabled($b, 'polls') && $u->hasBusinessPermission('offers.manage')],
     ], fn ($i) => $i[2]);
 @endphp
 <nav class="mb-8 border-b border-rule overflow-x-auto overflow-y-hidden" aria-label="{{ __('marketing.nav_label') }}">

@@ -95,12 +95,21 @@ class AnalyticsService
             }
             usort($sources, fn ($a, $b) => ($b['nfc'] + $b['qr']) <=> ($a['nfc'] + $a['qr']));
 
+            // Poll votes in the period (real votes only; the editor preview and demos cannot vote).
+            $pollIds = \App\Models\PollVote::whereBetween('local_date', [$from, $to])->distinct()->pluck('poll_id');
+            $polls = \App\Models\Poll::whereIn('id', $pollIds)->latest('id')->get()->map(function (\App\Models\Poll $poll) use ($from, $to) {
+                $r = app(\App\Services\Marketing\PollService::class)->results($poll, $from, $to);
+
+                return ['question' => $poll->label, 'options' => $poll->optionLabels(), 'counts' => $r['counts'], 'total' => $r['total']];
+            })->all();
+
             return [
                 'from' => $from, 'to' => $to,
                 'total' => (int) $bySource->sum(),
                 'nfc' => (int) ($bySource['nfc'] ?? 0), 'qr' => (int) ($bySource['qr'] ?? 0), 'direct' => (int) ($bySource['direct'] ?? 0),
                 'clicks' => (int) array_sum(array_column($days, 'clicks')),
                 'days' => $days, 'links' => $links, 'sources' => $sources,
+                'votes' => (int) array_sum(array_column($polls, 'total')), 'polls' => $polls,
             ];
         });
     }

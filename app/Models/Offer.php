@@ -17,7 +17,7 @@ class Offer extends Model
 
     protected function casts(): array
     {
-        return ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'is_active' => 'boolean', 'old_price' => 'decimal:2', 'new_price' => 'decimal:2'];
+        return ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'published_at' => 'datetime', 'is_active' => 'boolean', 'old_price' => 'decimal:2', 'new_price' => 'decimal:2'];
     }
 
     public function media(): BelongsTo
@@ -38,5 +38,22 @@ class Offer extends Model
         $at ??= now();
 
         return $this->is_active && (! $this->starts_at || $this->starts_at <= $at) && (! $this->ends_at || $this->ends_at > $at);
+    }
+
+    /**
+     * draft (never published) | paused (published, switched off) | scheduled | live | ended.
+     * Campaign control is shown separately by the offers screen.
+     */
+    public function state(?\DateTimeInterface $at = null): string
+    {
+        $at ??= now();
+        if (! $this->is_active) {
+            return $this->published_at ? 'paused' : 'draft';
+        }
+        if ($this->ends_at && $this->ends_at <= $at) {
+            return 'ended';
+        }
+
+        return $this->starts_at && $this->starts_at > $at ? 'scheduled' : 'live';
     }
 }

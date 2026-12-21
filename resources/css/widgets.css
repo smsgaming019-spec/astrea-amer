@@ -68,3 +68,4 @@
 .astrea-w .draw-fine { margin: .7rem 0 0; font-size: 12px; opacity: .65; }
 @media (prefers-reduced-motion: reduce) { .astrea-w .card-link { transition: none; } .astrea-w .card-link:hover, .astrea-w .card-link:focus-visible { transform: none; } }
 
+.astrea-w .offer-link { display: inline-block; margin-top: .5rem; font-size: .9rem; color: var(--ac); text-underline-offset: 3px; }

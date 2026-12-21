@@ -79,6 +79,21 @@ class TrackController extends Controller
         return redirect()->away($pageLink->url)->setStatusCode(302)->withHeaders(['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']);
     }
 
+    /** An offer's "see on the menu" link: counted as a click (type offer), then sent on. Only live offers. */
+    public function offer(Request $request, int $offer): RedirectResponse
+    {
+        [$model, $business] = $this->tenant->asPlatform(function () use ($offer) {
+            $model = \App\Models\Offer::find($offer);
+
+            return [$model, $model ? Business::find($model->business_id) : null];
+        });
+        abort_if(! $model || ! $business || ! $model->link_url || $model->state() !== 'live' || $business->status !== BusinessStatus::Active, 404);
+
+        $this->recorder->clickUrl($request, $business, 'offer', $model->link_url);
+
+        return redirect()->away($model->link_url)->setStatusCode(302)->withHeaders(['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']);
+    }
+
     private function resolve(Request $request, ?NfcCard $card, ?QrCode $qr, string $source, ?int $counter, ?int $previous = null): Response
     {
         if (! $card || $card->status !== 'active' || ! $card->business) {

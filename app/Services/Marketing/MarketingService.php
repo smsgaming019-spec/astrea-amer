@@ -54,19 +54,59 @@ class MarketingService
                 'name_ar' => $data['name_ar'] ?? null,
                 'old_price' => $data['old_price'] ?? null,
                 'new_price' => $data['new_price'] ?? null,
+                'link_url' => $data['link_url'] ?? null,
                 'currency' => $business->currency,
                 'starts_at' => self::fromLocal($data['starts_at'] ?? null, $business->timezone),
                 'ends_at' => self::fromLocal($data['ends_at'] ?? null, $business->timezone),
                 'is_active' => (bool) ($data['is_active'] ?? false),
-                'sort' => (int) ($data['sort'] ?? 0),
+                // Order is set with the up/down buttons; a new offer goes to the end.
+                'sort' => isset($data['sort']) ? (int) $data['sort'] : ($offer->exists ? $offer->sort : Offer::count()),
             ]);
             if (array_key_exists('media_id', $data)) {
                 $offer->media_id = $data['media_id'];
+            }
+            if ($offer->is_active && ! $offer->published_at) {
+                $offer->published_at = now(); // first time it is shown: no longer a draft
             }
             $offer->save();
             $this->audit->log($before ? 'offer.updated' : 'offer.created', $offer, $before, $offer->only(array_keys($before ?: ['name_en' => 1, 'new_price' => 1, 'starts_at' => 1, 'ends_at' => 1, 'is_active' => 1])), $actor, $business->id);
 
             return $offer;
+        }));
+    }
+
+    /** Publish (first time), pause or resume an offer without opening its form. */
+    public function offerAction(Business $business, Offer $offer, string $action, User $actor): Offer
+    {
+        return $this->tenant->forBusiness($business->id, fn () => DB::transaction(function () use ($business, $offer, $action, $actor) {
+            $offer = Offer::whereKey($offer->id)->lockForUpdate()->firstOrFail();
+            $before = $offer->state();
+            $offer->is_active = $action !== 'pause';
+            if ($offer->is_active && ! $offer->published_at) {
+                $offer->published_at = now();
+            }
+            $offer->save();
+            $this->audit->log('offer.'.$action, $offer, ['state' => $before], ['state' => $offer->state()], $actor, $business->id);
+
+            return $offer;
+        }));
+    }
+
+    /** Move an offer one place up (-1) or down (1) in the slider. Orders are renumbered 0…n. */
+    public function moveOffer(Business $business, Offer $offer, int $direction, User $actor): void
+    {
+        $this->tenant->forBusiness($business->id, fn () => DB::transaction(function () use ($business, $offer, $direction, $actor) {
+            $ids = Offer::orderBy('sort')->orderBy('id')->lockForUpdate()->pluck('id')->all();
+            $i = array_search($offer->id, $ids, true);
+            $j = $i === false ? false : $i + ($direction < 0 ? -1 : 1);
+            if ($j === false || ! isset($ids[$j])) {
+                return;
+            }
+            [$ids[$i], $ids[$j]] = [$ids[$j], $ids[$i]];
+            foreach ($ids as $sort => $id) {
+                Offer::whereKey($id)->update(['sort' => $sort]);
+            }
+            $this->audit->log('offer.reordered', $offer, ['position' => $i + 1], ['position' => $j + 1], $actor, $business->id);
         }));
     }
 
@@ -98,6 +138,10 @@ class MarketingService
                 'banner_en' => $data['banner_en'] ?? null,
                 'banner_ar' => $data['banner_ar'] ?? null,
                 'status' => ($data['is_active'] ?? false) ? 'active' : 'paused',
+                // Weekly repeat: kept only when switched on; switching it off clears it.
+                'repeat_days' => ($data['repeat'] ?? false) ? implode(',', array_unique(array_map('intval', $data['repeat_days'] ?? []))) : null,
+                'daily_start' => ($data['repeat'] ?? false) ? $data['daily_start'] : null,
+                'daily_end' => ($data['repeat'] ?? false) ? $data['daily_end'] : null,
             ])->save();
 
             EventOffer::where('event_id', $event->id)->delete();
@@ -109,7 +153,7 @@ class MarketingService
                     'value' => $row['value'] ?? null, 'description_en' => $row['description_en'] ?? null, 'description_ar' => $row['description_ar'] ?? null, 'sort' => $i,
                 ])->save();
             }
-            $this->audit->log($before ? 'event.updated' : 'event.created', $event, $before, $event->only(['name_en', 'type', 'starts_at', 'ends_at', 'theme_id', 'status']) + ['items' => count($items)], $actor, $business->id);
+            $this->audit->log($before ? 'event.updated' : 'event.created', $event, $before, $event->only(['name_en', 'type', 'starts_at', 'ends_at', 'theme_id', 'status', 'repeat_days', 'daily_start', 'daily_end']) + ['items' => count($items)], $actor, $business->id);
 
             return $event;
         }));

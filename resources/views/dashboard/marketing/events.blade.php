@@ -12,8 +12,14 @@
                     <td><a href="{{ route('dashboard.marketing.events.edit', $e) }}" class="font-medium">{{ $e->label }}</a>
                         <span class="block text-[12px] text-mute">{{ trans_choice('marketing.items_count', $e->items_count, ['n' => $e->items_count]) }}@if (isset($controlled[$e->id])) · {{ __('marketing.in_campaign', ['name' => $controlled[$e->id]]) }}@endif</span></td>
                     <td>{{ __('marketing.type.'.$e->type) }}</td>
-                    <td class="text-[13px]">{{ fmt_date($e->starts_at, true, $business->timezone) }} → {{ fmt_date($e->ends_at, true, $business->timezone) }}</td>
-                    <td>@include('dashboard.marketing._state', ['state' => $e->status !== 'active' ? 'off' : (isset($controlled[$e->id]) ? 'campaign' : ($e->isInWindow() ? 'live' : ($e->starts_at->isFuture() ? 'scheduled' : 'ended')))])</td>
+                    <td class="text-[13px]">{{ fmt_date($e->starts_at, ! $e->repeats(), $business->timezone) }} → {{ fmt_date($e->ends_at, ! $e->repeats(), $business->timezone) }}
+                        @if ($e->repeats())<span class="block text-mute">{{ __('marketing.repeat_summary', ['days' => collect($e->repeatDays())->map(fn ($d) => __('marketing.weekday_short.'.$d))->implode(', '), 'from' => substr($e->daily_start, 0, 5), 'to' => substr($e->daily_end, 0, 5)]) }}</span>@endif</td>
+                    @php
+                        $next = $e->nextStart($business->timezone);
+                        $state = $e->status !== 'active' ? 'off' : (isset($controlled[$e->id]) ? 'campaign' : ($e->isInWindow(null, $business->timezone) ? 'live' : ($e->ends_at->isPast() ? 'ended' : 'scheduled')));
+                    @endphp
+                    <td>@include('dashboard.marketing._state', ['state' => $state])
+                        @if ($state === 'scheduled' && $next)<span class="block text-[12px] text-mute mt-1">{{ __('marketing.next_start', ['when' => fmt_date($next, true, $business->timezone)]) }}</span>@endif</td>
                 </tr>
             @endforeach
             </tbody>

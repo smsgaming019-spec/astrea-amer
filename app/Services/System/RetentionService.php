@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
  *
  * - page_visits / link_clicks: by the moment of the visit or click.
  * - survey_responses: by the moment the answer was sent.
+ * - poll_votes: by the moment of the vote (same rule as survey answers).
  * - draw_entries: whole months — entries of draws whose month is older than the period.
  *   The draw itself (month, prize, number of entries) stays; the winner link is cleared.
  * Loyalty records (cards, stamps, prizes) are NOT part of this rule.
@@ -34,6 +35,7 @@ class RetentionService
             'link_clicks' => $this->deleteOlder('link_clicks', 'clicked_at', $cutoff),
             'page_visits' => $this->deleteOlder('page_visits', 'visited_at', $cutoff),
             'survey_responses' => $this->deleteOlder('survey_responses', 'submitted_at', $cutoff),
+            'poll_votes' => $this->deleteOlder('poll_votes', 'voted_at', $cutoff),
             'draw_entries' => $this->pruneDrawEntries($cutoff->format('Y-m')),
         ];
 

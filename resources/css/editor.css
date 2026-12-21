@@ -129,3 +129,11 @@
     [data-save-status][data-state='dirty'] { color: var(--color-gold-deep); }
     [data-save-status][data-state='error'] { color: var(--color-danger); }
 }
+@layer components {
+    .offer-preview { border: 1px solid var(--color-rule); border-radius: var(--radius-m); overflow: hidden; background: var(--color-paper); }
+}
+@layer components {
+    .poll-results { display: grid; gap: .9rem; }
+    .poll-bar { height: 6px; border-radius: 999px; background: var(--color-mist); margin-top: .35rem; overflow: hidden; }
+    .poll-bar span { display: block; height: 100%; background: var(--color-ink); border-radius: 999px; }
+}

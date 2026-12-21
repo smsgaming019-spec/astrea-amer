@@ -59,6 +59,7 @@ class MarketingController extends Controller
             'name_ar' => ['nullable', 'string', 'max:80'],
             'old_price' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
             'new_price' => ['nullable', 'numeric', 'min:0', 'max:9999999', 'required_with:old_price'],
+            'link_url' => ['nullable', 'string', 'max:500', 'url:https,http'],
             'starts_at' => ['nullable', self::DATE],
             'ends_at' => ['nullable', self::DATE, 'after:starts_at'],
             'is_active' => ['boolean'],
@@ -82,6 +83,20 @@ class MarketingController extends Controller
         }
 
         return redirect()->route('dashboard.marketing.offers')->with('success', __('marketing.offer_saved'));
+    }
+
+    public function offerAction(Request $request, Offer $offer, string $action): RedirectResponse
+    {
+        $this->marketing->offerAction($this->business($request), $offer, $action, $request->user());
+
+        return redirect()->route('dashboard.marketing.offers')->with('success', __('marketing.offer_'.$action.'_done'));
+    }
+
+    public function moveOffer(Request $request, Offer $offer, string $direction): RedirectResponse
+    {
+        $this->marketing->moveOffer($this->business($request), $offer, $direction === 'up' ? -1 : 1, $request->user());
+
+        return redirect()->to(route('dashboard.marketing.offers').'#offer-'.$offer->id);
     }
 
     public function deleteOffer(Request $request, Offer $offer, MediaService $media): RedirectResponse
@@ -134,6 +149,11 @@ class MarketingController extends Controller
             'banner_en' => ['nullable', 'string', 'max:160'],
             'banner_ar' => ['nullable', 'string', 'max:160'],
             'is_active' => ['boolean'],
+            'repeat' => ['boolean'],
+            'repeat_days' => ['array', 'max:7', 'required_if:repeat,1'],
+            'repeat_days.*' => ['integer', 'between:1,7'],
+            'daily_start' => ['nullable', 'date_format:H:i', 'required_if:repeat,1'],
+            'daily_end' => ['nullable', 'date_format:H:i', 'required_if:repeat,1', 'different:daily_start'],
             'items' => ['array', 'max:'.Event::MAX_ITEMS],
             'items.*.kind' => ['required', Rule::in(EventOffer::KINDS)],
             'items.*.offer_id' => ['nullable', 'integer'],

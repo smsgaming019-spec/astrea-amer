@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Models\PageVersion;
 use App\Services\Engagement\EngagementService;
 use App\Services\Loyalty\LoyaltyService;
+use App\Services\Marketing\PollService;
 use App\Services\PageService;
 use App\Services\Tracking\VisitRecorder;
 use App\Support\Tenancy\TenantContext;
@@ -67,6 +68,32 @@ class EngagementController extends Controller
         $result = $this->engagement->submitSurvey($business, $survey, (array) $request->input('answers', []), $this->deviceHash($request, $business));
 
         return redirect()->route('engagement.survey', ['slug' => $business->slug, 'lang' => app()->getLocale()])->with('survey_done', $result);
+    }
+
+    /** The business's open poll. Customers see a thank-you after voting, never the totals. */
+    public function poll(Request $request, string $slug, PollService $polls): Response
+    {
+        $business = $this->business($slug, 'polls');
+        $this->locale($request, $business);
+        $poll = $polls->current($business);
+        $this->device($request);
+
+        return $this->noStore(response()->view('public.engagement.poll', $this->brand($business) + ['poll' => $poll, 'done' => session('poll_done')]));
+    }
+
+    public function votePoll(Request $request, string $slug, PollService $polls): RedirectResponse
+    {
+        $business = $this->business($slug, 'polls');
+        $this->locale($request, $business);
+        $back = route('engagement.poll', ['slug' => $business->slug, 'lang' => app()->getLocale()]);
+        $poll = $polls->current($business);
+        abort_if(! $poll || (int) $request->input('poll') !== $poll->id, 404); // closed meanwhile, or an old form
+        if (filled($request->input('website'))) { // bots fill hidden fields; act as if counted
+            return redirect($back)->with('poll_done', 'voted');
+        }
+        $data = $request->validate(['option' => ['required', 'integer', 'min:0', 'max:'.(count($poll->options) - 1)]], ['option.required' => __('polls.pick_one')]);
+
+        return redirect($back)->with('poll_done', $polls->vote($business, $poll, (int) $data['option'], $this->deviceHash($request, $business)));
     }
 
     public function draw(Request $request, string $slug): Response

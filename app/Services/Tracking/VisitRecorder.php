@@ -37,7 +37,7 @@ class VisitRecorder
 
     public function visit(Request $request, Business $business, string $source, ?NfcCard $card = null, ?QrCode $qr = null, ?int $chipCounter = null): void
     {
-        if (! $this->shouldCount($request)) {
+        if ($business->is_demo || ! $this->shouldCount($request)) { // demo businesses never count
             return;
         }
 
@@ -61,7 +61,7 @@ class VisitRecorder
 
     public function click(Request $request, Business $business, PageLink $link): void
     {
-        if (! $this->shouldCount($request)) {
+        if ($business->is_demo || ! $this->shouldCount($request)) { // demo businesses never count
             return;
         }
 
@@ -79,7 +79,7 @@ class VisitRecorder
     /** A click on a link that is not a page link (e.g. the Google review card). */
     public function clickUrl(Request $request, Business $business, string $type, string $url): void
     {
-        if (! $this->shouldCount($request)) {
+        if ($business->is_demo || ! $this->shouldCount($request)) { // demo businesses never count
             return;
         }
 

@@ -3,9 +3,20 @@
 _Last updated: 2026-12-21_
 
 ## Current phase
-**Unified brief, part 2 of 6 (Website editor + automatic NFC/QR) done and verified — waiting for the owner's review before part 3 (Growth tools).** Nothing is deployed.
+**Unified brief, part 3 of 6 (Growth tools) done and verified — waiting for the owner's review before part 4 (Premium loyalty).** Nothing is deployed.
 
-Brief parts: 1 Plans ✔ · 2 Website editor + automatic NFC/QR ✔ · 3 Growth tools · 4 Premium loyalty (cashier-confirmed) · 5 Super Admin Overview, Websites list, NFC/QR controls · 6 Black/ivory/gold design, GSAP, plan illustrations.
+Brief parts: 1 Plans ✔ · 2 Website editor + automatic NFC/QR ✔ · 3 Growth tools ✔ · 4 Premium loyalty (cashier-confirmed) · 5 Super Admin Overview, Websites list, NFC/QR controls · 6 Black/ivory/gold design, GSAP, plan illustrations.
+
+## Done — Growth tools (unified brief part 3)
+- **06 Happy Hour**: an event can repeat every week on chosen days between two times (business time zone; a window past midnight belongs to the day it starts), always inside its start/end dates. The page shows it only inside today's window and the countdown runs to the end of that window. The events list shows Live now / Scheduled with the next start.
+- **07 Holiday / special-event campaigns**: already built (campaigns start and stop by date; pause / resume / cancel).
+- **08 Offer slider**: each offer can link to its menu item ("See on the menu"); the link goes through a counted redirect `/o/{offer}` that only works while the offer is live.
+- **09 Offers dashboard**: clear states Draft / Scheduled / Live / Paused / Ended / In a campaign; Publish, Pause, Resume buttons; move up / down to reorder the slider; preview card on the offer form with a link to the website preview. All actions audited.
+- **10 Customer polls** (new): Marketing → Polls. One question, 2–6 answers (EN/AR), optional automatic close time. One poll open at a time (opening one closes the other). Public vote page `/poll/{slug}`: one vote per phone (device fingerprint, DB unique key), honeypot, rate-limited; customers see a thank-you, never totals. Results (counts + %) are private to the business. Number of answers is locked once people have voted. New website block "Customer poll". Votes deleted after 12 months.
+- **11 Feedback form + private inbox**: already built (satisfaction survey with text questions; answers only in the owner's survey results).
+- **12 Analytics**: poll votes per question in Analytics (owner and Super Admin), offer menu-link clicks in Top links. Editor preview links go nowhere and demo businesses are never counted (visits, clicks).
+- Tests: `GrowthToolsTest` (8). Full suite green (see TESTING.md).
+- Known limits: the editor preview of an offer link points to the real menu page (opening it is not counted).
 
 ## Done — Website editor + automatic NFC/QR (unified brief part 2)
 - One editor for both sides: Super Admin → **Websites** (`/admin/websites`, list with search, live/draft filter, owner, plan, design type, last change; **+ Add New Website**) and owner → **My website** (`/dashboard/website`, needs `page.edit`). Opening a business's editor as Super Admin is audited (`website.editor_opened`).
@@ -17,7 +28,7 @@ Brief parts: 1 Plans ✔ · 2 Website editor + automatic NFC/QR ✔ · 3 Growth 
 - Automatic NFC & QR: every new website gets a permanent NFC link (`/t/…`) and a QR code (`/q/…`), shown in the editor and on the owner's Cards page with Copy, Preview QR, Download PNG/SVG, Test destination (not counted) and real 30-day NFC vs QR visit counts. Both keep working after design, slug or destination changes. Available on every plan.
 - Tests: `WebsiteEditorTest` (14) + updated public page / admin access tests. Full suite green (see TESTING.md).
 - Kept, linked from Step 2: the older page screen for background image and version history.
-- Known limits: engagement screens still have their own “show on page” switches alongside the editor switches; polls are not built yet (shown as “Not built yet”); live sites with an old page keep showing every block they showed before until the owner changes a switch.
+- Known limits: engagement screens still have their own “show on page” switches alongside the editor switches; live sites with an old page keep showing every block they showed before until the owner changes a switch.
 
 ## Done — Plans: Essential / Growth / Premium (owner brief 2026-12-20)
 - One catalog (`app/Support/PlanCatalog.php`): Essential 10 USD/month (5 benefits), Growth 15 (12), Premium 25 (19 — the monthly draw added to Premium, owner decision 2026-12-20). 12 months = 12 × monthly, no discount. Each plan includes the one before. Bilingual benefit texts in `lang/*/plans.php`.
