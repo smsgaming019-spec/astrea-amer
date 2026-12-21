@@ -56,6 +56,11 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/', Admin\HomeController::class)->name('home');
         Route::get('/search', Admin\SearchController::class)->name('search');
 
+        Route::get('/websites', [Admin\WebsiteController::class, 'index'])->name('websites.index');
+        Route::get('/websites/create', [Admin\WebsiteController::class, 'create'])->name('websites.create');
+        Route::post('/websites', [Admin\WebsiteController::class, 'store'])->name('websites.store');
+        Route::prefix('/websites/{business}')->whereNumber('business')->name('websites.')->group(base_path('routes/website-editor.php'));
+
         Route::get('/businesses', [Admin\BusinessController::class, 'index'])->name('businesses.index');
         Route::get('/businesses/create', [Admin\BusinessController::class, 'create'])->name('businesses.create');
         Route::post('/businesses', [Admin\BusinessController::class, 'store'])->name('businesses.store');
@@ -272,6 +277,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/analytics', [Dashboard\AnalyticsController::class, 'show'])->name('analytics');
             Route::get('/analytics.csv', [Dashboard\AnalyticsController::class, 'csv'])->name('analytics.csv');
         });
+        Route::middleware('permission:page.edit')->prefix('website')->name('website.')->group(base_path('routes/website-editor.php'));
         Route::middleware('permission:page.edit')->prefix('page')->name('page.')->group(function () {
             Route::get('/', [Dashboard\PageController::class, 'edit'])->name('edit');
             Route::get('/preview', [Dashboard\PageController::class, 'preview'])->name('preview');

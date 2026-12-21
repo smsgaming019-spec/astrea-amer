@@ -166,6 +166,54 @@ class CardService
         }));
     }
 
+    /**
+     * Every website gets, automatically and once: a permanent NFC link (DOMAIN/t/{uid}, ready to program onto
+     * a card) and the main QR code (DOMAIN/q/{code}). Both resolve the business at every tap/scan, so they keep
+     * working after a new design, a new slug or a new destination. Existing cards and codes are never touched.
+     *
+     * @return array{nfc: NfcCard, qr: QrCode}
+     */
+    public function ensureWebsiteLinks(Business $business): array
+    {
+        $qr = $this->ensureMainQr($business);
+
+        $nfc = $this->tenant->asPlatform(fn () => DB::transaction(function () use ($business) {
+            Business::whereKey($business->id)->lockForUpdate()->first();
+            $card = NfcCard::where('business_id', $business->id)->where('is_website_link', true)->orderBy('id')->first();
+            if ($card) {
+                return $card;
+            }
+            $card = new NfcCard;
+            $card->forceFill([
+                'uid' => $this->codes->unique(), 'business_id' => $business->id, 'purpose' => 'main_page', 'is_website_link' => true,
+                'chip_type' => 'ntag215', 'card_color' => 'black', 'form' => 'card', 'status' => 'active', 'assigned_at' => now(),
+            ])->save();
+            $this->audit->log('nfc.website_link_created', $card, after: ['uid' => $card->uid], actor: null, businessId: $business->id);
+
+            return $card;
+        }));
+
+        return ['nfc' => $nfc, 'qr' => $qr];
+    }
+
+    /** Taps and scans of a business in the last N days, by source (real counted visits only). */
+    public function sourceCounts(Business $business, int $days = 30): array
+    {
+        $rows = $this->tenant->forBusiness($business->id, fn () => \App\Models\PageVisit::where('business_id', $business->id)
+            ->where('visited_at', '>=', now()->subDays($days))->whereIn('source', ['nfc', 'qr'])
+            ->selectRaw('source, count(*) as n')->groupBy('source')->pluck('n', 'source'));
+
+        return ['nfc' => (int) ($rows['nfc'] ?? 0), 'qr' => (int) ($rows['qr'] ?? 0), 'days' => $days];
+    }
+
+    /** Where a website link leads right now (for "Test destination"; nothing is counted). */
+    public function destination(Business $business, string $kind): string
+    {
+        $links = $this->ensureWebsiteLinks($business);
+        $row = $kind === 'qr' ? $links['qr'] : $links['nfc'];
+
+        return $row->destination_url ?: route('page.show', ['slug' => $business->slug, 'src' => 'test']);
+    }
     /** Loyalty cards only for businesses whose loyalty card feature is unlocked. */
     private function assertPurposeAllowed(Business $business, string $purpose): void
     {

@@ -19,7 +19,7 @@ class BusinessService
 
     public function create(array $data, User $actor): Business
     {
-        return DB::transaction(function () use ($data, $actor) {
+        $business = DB::transaction(function () use ($data, $actor) {
             $business = new Business($data);
             $business->forceFill(['status' => BusinessStatus::Active, 'is_demo' => false, 'created_by' => $actor->id])->save();
 
@@ -28,6 +28,13 @@ class BusinessService
 
             return $business;
         });
+
+        // Every new website starts as a draft with each optional feature switched off, and gets its
+        // permanent NFC link and QR code straight away.
+        app(PageService::class)->ensure($business, $actor, ['widgets' => \App\Support\Widgets::allOff()]);
+        app(\App\Services\Tracking\CardService::class)->ensureWebsiteLinks($business);
+
+        return $business;
     }
 
     public function update(Business $business, array $data, User $actor): Business

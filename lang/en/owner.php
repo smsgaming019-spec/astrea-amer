@@ -3,7 +3,7 @@
 return [
     'nav_label' => 'Dashboard sections',
     'nav_home' => 'Home',
-    'nav_page' => 'My page',
+    'nav_page' => 'My website',
     'nav_bundles' => 'Bundles',
     'nav_staff' => 'Staff',
     'nav_billing' => 'Plan & invoices',

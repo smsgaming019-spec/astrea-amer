@@ -33,6 +33,10 @@ class CardsController extends Controller
             'cards' => $cardList,
             'lastVisit' => $last,
             'qrCodes' => QrCode::orderByRaw('label is not null')->orderBy('id')->get(),
+            // The website's own NFC link + QR (same panel as in the website editor); its actions need page.edit.
+            'siteLinks' => $request->user()->hasBusinessPermission('page.edit') ? $cards->ensureWebsiteLinks($business) : null,
+            'counts' => $cards->sourceCounts($business),
+            'r' => fn (string $name, array $params = []) => route('dashboard.website.'.$name, $params),
         ]);
     }
 

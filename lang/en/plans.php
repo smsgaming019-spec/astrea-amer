@@ -41,4 +41,9 @@ return [
     'price_on_request' => 'Price on request',
     'extras_note' => 'NFC cards and table stands are sold separately. You cover the cost of your own offers and prizes.',
     'no_discount_note' => 'The 12-month price is 12 × the monthly price. No discount.',
+    'name' => [
+        'essential' => 'Essential',
+        'growth' => 'Growth',
+        'premium' => 'Premium',
+    ],
 ];

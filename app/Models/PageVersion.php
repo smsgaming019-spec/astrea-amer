@@ -14,7 +14,7 @@ class PageVersion extends Model
 
     protected function casts(): array
     {
-        return ['settings' => 'array', 'published_at' => 'datetime'];
+        return ['settings' => 'array', 'import_report' => 'array', 'published_at' => 'datetime'];
     }
 
     public function links(): HasMany

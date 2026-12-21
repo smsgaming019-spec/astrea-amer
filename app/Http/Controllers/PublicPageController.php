@@ -40,7 +40,7 @@ class PublicPageController extends Controller
         abort_if(! $version, 404);
 
         // Visits through a card or QR code were already counted by TrackController (?src=nfc|qr).
-        if (! in_array($request->query('src'), ['nfc', 'qr'], true)) {
+        if (! in_array($request->query('src'), ['nfc', 'qr', 'test'], true)) {
             app(VisitRecorder::class)->visit($request, $business, 'direct');
         }
 
@@ -48,7 +48,7 @@ class PublicPageController extends Controller
             'business' => $business,
             'version' => $version,
             'preview' => false,
-            'embedUrl' => $version->mode === 'custom_html' ? $this->embedUrl($business) : null,
+            'embedUrl' => $version->mode === 'custom_html' ? SiteFileController::publishedUrl($business, $version) : null,
         ]);
     }
 
@@ -61,7 +61,8 @@ class PublicPageController extends Controller
         $version = $this->publishedVersion($business);
         abort_if(! $version || $version->mode !== 'custom_html' || ! $version->custom_html_path, 404);
 
-        return $this->sandboxed(Storage::disk('local')->get($version->custom_html_path));
+        // Older address: the design (and its files) now live under /_site/…
+        return redirect()->away(SiteFileController::publishedUrl($business, $version))->setStatusCode(302);
     }
 
     /** Draft custom HTML for the editor preview. Reached only through a short-lived signed link. */
@@ -70,7 +71,7 @@ class PublicPageController extends Controller
         $version = $this->tenant->asPlatform(fn () => PageVersion::find($version));
         abort_if(! $version || $version->mode !== 'custom_html' || ! $version->custom_html_path, 404);
 
-        return $this->sandboxed(Storage::disk('local')->get($version->custom_html_path));
+        return redirect()->away(SiteFileController::draftUrl($version))->setStatusCode(302);
     }
 
     public static function sandboxHeaders(): array
@@ -88,7 +89,7 @@ class PublicPageController extends Controller
 
     public static function draftEmbedUrl(PageVersion $version): string
     {
-        return self::onSandboxHost(URL::temporarySignedRoute('page.sandbox.draft', now()->addMinutes(30), ['version' => $version->id], absolute: false));
+        return SiteFileController::draftUrl($version);
     }
 
     private function embedUrl(Business $business): string

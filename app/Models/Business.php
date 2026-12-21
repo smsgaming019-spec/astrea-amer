@@ -21,6 +21,7 @@ class Business extends Model
     protected $fillable = [
         'slug', 'name_en', 'name_ar', 'category', 'timezone', 'default_locale', 'currency',
         'contact_phone', 'contact_email', 'address', 'latitude', 'longitude',
+        'whatsapp', 'maps_url', 'description_en', 'description_ar',
     ];
 
     protected function casts(): array

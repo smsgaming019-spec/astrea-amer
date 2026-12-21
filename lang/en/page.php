@@ -51,6 +51,7 @@ return [
         'tiktok' => 'TikTok',
         'google_review' => 'Leave a Google review',
         'whatsapp' => 'WhatsApp',
+        'whatsapp_group' => 'Join our WhatsApp group',
         'maps' => 'Find us on the map',
         'menu' => 'Menu',
         'custom' => 'Link',

@@ -18,7 +18,7 @@
     ])->first(fn ($m) => $ent->isEnabled($business, $m[1]) && $user->hasBusinessPermission($m[2]))[0] ?? null;
     $nav = array_values(array_filter([
         ['dashboard.home', 'nav_home', true, null],
-        ['dashboard.page.edit', 'nav_page', $user->hasBusinessPermission('page.edit'), null],
+        ['dashboard.website.edit', 'nav_page', $user->hasBusinessPermission('page.edit'), null],
         ['dashboard.cards.index', 'nav_cards', $user->hasBusinessPermission('page.edit'), null],
         ['dashboard.analytics', 'nav_analytics', $ent->isEnabled($business, 'analytics') && $user->hasBusinessPermission('analytics.view'), null],
         ['dashboard.loyalty.index', 'nav_loyalty', $loyaltyOn && ($user->isOwner() || collect(['customers.view', 'customers.reset_pin', 'redemptions.redeem', 'prizes.manage', 'fraud.review'])->contains(fn ($p) => $user->hasBusinessPermission($p))), null],

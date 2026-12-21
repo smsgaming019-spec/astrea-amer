@@ -7,6 +7,7 @@
         ],
         'nav_group_clients' => [
             ['admin.businesses.index', 'nav_businesses', null],
+            ['admin.websites.index', 'nav_websites', null],
             ['admin.accounts.index', 'nav_accounts', null],
             ['admin.nfc.index', 'nav_nfc', null],
         ],

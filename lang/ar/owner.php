@@ -3,7 +3,7 @@
 return [
     'nav_label' => 'أقسام لوحة التحكم',
     'nav_home' => 'الرئيسية',
-    'nav_page' => 'صفحتي',
+    'nav_page' => 'موقعي',
     'nav_bundles' => 'الباقات',
     'nav_staff' => 'الموظفون',
     'nav_billing' => 'الخطة والفواتير',

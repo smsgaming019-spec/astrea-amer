@@ -1,11 +1,23 @@
 # PROGRESS.md
 
-_Last updated: 2026-12-20_
+_Last updated: 2026-12-21_
 
 ## Current phase
-**Unified brief, part 1 of 6 (Plans) done and verified — waiting for the owner's review before part 2 (website editor + automatic NFC/QR).** Nothing is deployed.
+**Unified brief, part 2 of 6 (Website editor + automatic NFC/QR) done and verified — waiting for the owner's review before part 3 (Growth tools).** Nothing is deployed.
 
-Brief parts: 1 Plans ✔ · 2 Website editor + automatic NFC/QR · 3 Growth tools · 4 Premium loyalty (cashier-confirmed) · 5 Super Admin Overview, Websites list, NFC/QR controls · 6 Black/ivory/gold design, GSAP, plan illustrations.
+Brief parts: 1 Plans ✔ · 2 Website editor + automatic NFC/QR ✔ · 3 Growth tools · 4 Premium loyalty (cashier-confirmed) · 5 Super Admin Overview, Websites list, NFC/QR controls · 6 Black/ivory/gold design, GSAP, plan illustrations.
+
+## Done — Website editor + automatic NFC/QR (unified brief part 2)
+- One editor for both sides: Super Admin → **Websites** (`/admin/websites`, list with search, live/draft filter, owner, plan, design type, last change; **+ Add New Website**) and owner → **My website** (`/dashboard/website`, needs `page.edit`). Opening a business's editor as Super Admin is audited (`website.editor_opened`).
+- Three steps on one page (typed text is never lost when moving between steps), a live phone/desktop preview beside the form (full-screen on phones), and an action bar: Save draft · Preview · Publish website (confirm). Saves go to the draft without reloading; the live site changes only on Publish.
+- Step 1 Business information: names, category, language, phone, WhatsApp, email, address, map link, short descriptions, logo. Website address (slug, unique + reserved check, final URL shown) and time zone are Super Admin-only. Add New Website also sets currency and can invite the owner (normal one-time setup link).
+- Step 2 Design & links: **Generate website** from a theme using the real details (headline, description, WhatsApp and map links); **Upload HTML** (one file, 2 MB) and **Upload ZIP** (index.html + CSS/JS/fonts/images, relative paths kept, 400 files, 60 MB) — Super Admin only. Uploads are checked: server code and unknown types skipped, unsafe paths refuse the ZIP, missing files / `/`-paths / forms / external hosts / slots reported in plain words. Designs are served only in the sandbox (no same-origin, no server execution); draft files use a signed link that expires after 2 hours. A new design replaces only the draft design. Links manager: 9 link types incl. WhatsApp group, labels, icons, show/hide, reorder, and binding of `data-astrea-link="…"` buttons in uploaded designs.
+- Step 3 Plan features grouped Digital presence / Offers & marketing / Loyalty & rewards: current plan, blocks with on/off, position (below top section / above menu link / near the end, or `data-astrea-slot="…"`), how-to, Configure link, Show in preview; locked rows name the minimum plan (checked again on the server). New websites start with every block off; turning one off keeps its settings. Offer slider: add the first offer right there. Preview shows editor-only “add …” notes for empty blocks; visitors never see them.
+- Blocks are inserted into uploaded designs as text (the design stays byte-identical), once each, with ASTREA's widget styles scoped under `.astrea-w`.
+- Automatic NFC & QR: every new website gets a permanent NFC link (`/t/…`) and a QR code (`/q/…`), shown in the editor and on the owner's Cards page with Copy, Preview QR, Download PNG/SVG, Test destination (not counted) and real 30-day NFC vs QR visit counts. Both keep working after design, slug or destination changes. Available on every plan.
+- Tests: `WebsiteEditorTest` (14) + updated public page / admin access tests. Full suite green (see TESTING.md).
+- Kept, linked from Step 2: the older page screen for background image and version history.
+- Known limits: engagement screens still have their own “show on page” switches alongside the editor switches; polls are not built yet (shown as “Not built yet”); live sites with an old page keep showing every block they showed before until the owner changes a switch.
 
 ## Done — Plans: Essential / Growth / Premium (owner brief 2026-12-20)
 - One catalog (`app/Support/PlanCatalog.php`): Essential 10 USD/month (5 benefits), Growth 15 (12), Premium 25 (19 — the monthly draw added to Premium, owner decision 2026-12-20). 12 months = 12 × monthly, no discount. Each plan includes the one before. Bilingual benefit texts in `lang/*/plans.php`.

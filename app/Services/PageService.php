@@ -28,9 +28,10 @@ class PageService
     }
 
     /** The page of a business, created with an empty draft the first time. */
-    public function ensure(Business $business, ?User $actor = null): Page
+    /** @param array $initial extra draft settings for a NEW page only (e.g. every website feature off for a new website) */
+    public function ensure(Business $business, ?User $actor = null, array $initial = []): Page
     {
-        return $this->tenant->forBusiness($business->id, fn () => DB::transaction(function () use ($business, $actor) {
+        return $this->tenant->forBusiness($business->id, fn () => DB::transaction(function () use ($business, $actor, $initial) {
             Business::whereKey($business->id)->lockForUpdate()->first();
 
             $page = Page::with('draft')->where('business_id', $business->id)->first();
@@ -49,7 +50,7 @@ class PageService
             $draft = new PageVersion;
             $draft->forceFill([
                 'business_id' => $business->id, 'page_id' => $page->id, 'version_no' => 0, 'status' => 'draft',
-                'mode' => 'builder', 'settings' => $this->defaults($business), 'created_by' => $actor?->id,
+                'mode' => 'builder', 'settings' => array_replace($this->defaults($business), $initial), 'created_by' => $actor?->id,
             ])->save();
 
             $page->forceFill(['draft_version_id' => $draft->id])->save();
@@ -63,8 +64,8 @@ class PageService
         return [
             'headline_en' => $business->name_en,
             'headline_ar' => $business->name_ar,
-            'intro_en' => null,
-            'intro_ar' => null,
+            'intro_en' => $business->description_en ? \Illuminate\Support\Str::limit($business->description_en, 280, '') : null,
+            'intro_ar' => $business->description_ar ? \Illuminate\Support\Str::limit($business->description_ar, 280, '') : null,
             'logo' => null,
             'background_image' => null,
             'colors' => self::DEFAULT_COLORS,
@@ -84,7 +85,7 @@ class PageService
         });
     }
 
-    /** @param array<int, array{type: string, url: string, label_en?: ?string, label_ar?: ?string, is_visible?: bool}> $links */
+    /** @param array<int, array{type: string, url: string, label_en?: ?string, label_ar?: ?string, icon?: ?string, is_visible?: bool}> $links */
     public function replaceLinks(Page $page, array $links, User $actor): void
     {
         DB::transaction(function () use ($page, $links, $actor) {
@@ -95,7 +96,7 @@ class PageService
             foreach (array_values($links) as $i => $link) {
                 (new PageLink)->forceFill([
                     'business_id' => $page->business_id, 'page_version_id' => $draft->id, 'type' => $link['type'], 'url' => $link['url'],
-                    'label_en' => $link['label_en'] ?? null, 'label_ar' => $link['label_ar'] ?? null,
+                    'label_en' => $link['label_en'] ?? null, 'label_ar' => $link['label_ar'] ?? null, 'icon' => ($link['icon'] ?? null) ?: null,
                     'sort' => $i, 'is_visible' => (bool) ($link['is_visible'] ?? true),
                 ])->save();
             }
@@ -131,7 +132,7 @@ class PageService
 
         return DB::transaction(function () use ($page, $version, $actor) {
             $draft = PageVersion::whereKey($page->draft_version_id)->lockForUpdate()->firstOrFail();
-            $draft->forceFill(['settings' => $version->settings, 'mode' => $version->mode, 'custom_html_path' => $version->custom_html_path])->save();
+            $draft->forceFill(['settings' => $version->settings, 'mode' => $version->mode, 'custom_html_path' => $version->custom_html_path, 'asset_root' => $version->asset_root, 'import_report' => $version->import_report])->save();
             $draft->links()->delete();
             foreach ($version->links as $link) {
                 $link->replicate()->forceFill(['page_version_id' => $draft->id])->save();
@@ -151,7 +152,7 @@ class PageService
 
         DB::transaction(function () use ($page, $path, $actor, $html) {
             $draft = PageVersion::whereKey($page->draft_version_id)->lockForUpdate()->firstOrFail();
-            $draft->forceFill(['mode' => 'custom_html', 'custom_html_path' => $path])->save();
+            $draft->forceFill(['mode' => 'custom_html', 'custom_html_path' => $path, 'asset_root' => null, 'import_report' => app(\App\Services\Website\SiteImporter::class)->analyse($html, null) + ['kind' => 'html', 'files' => 1, 'bytes' => strlen($html), 'skipped' => []]])->save();
             $this->audit->log('page.custom_html_set', $draft, after: ['bytes' => strlen($html), 'sha256' => hash('sha256', $html)], actor: $actor, businessId: $page->business_id);
         });
     }
@@ -169,6 +170,7 @@ class PageService
         $version->forceFill(array_merge([
             'business_id' => $page->business_id, 'page_id' => $page->id, 'mode' => $from->mode,
             'settings' => $from->settings, 'custom_html_path' => $from->custom_html_path,
+            'asset_root' => $from->asset_root, 'import_report' => $from->import_report,
         ], $attributes))->save();
 
         foreach ($from->links as $link) {

@@ -597,4 +597,5 @@ Nothing is enabled. Recorded in the activity log.',
     'att_legacy' => 'Move to a plan',
     'legacy_row' => 'On a retired bundle — access kept until you record a plan.',
     'record_plan' => 'Record plan',
+    'nav_websites' => 'Websites',
 ];

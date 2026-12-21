@@ -1,4 +1,7 @@
 <x-layouts.owner :title="__('owner.nav_cards')" :purpose="__('nfc.owner.purpose')">
+    @if ($siteLinks)
+        <div class="mb-10 -mt-6">@include('website._site-links')</div>
+    @endif
     <section aria-labelledby="qr-title">
         <h2 id="qr-title" class="section-label border-b border-ink pb-2">{{ __('nfc.owner.qr_codes') }}</h2>
         @foreach ($qrCodes as $qr)

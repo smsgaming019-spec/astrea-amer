@@ -49,7 +49,7 @@ class NfcCard extends Model
 
     protected function casts(): array
     {
-        return ['assigned_at' => 'datetime', 'last_chip_counter' => 'integer'];
+        return ['assigned_at' => 'datetime', 'last_chip_counter' => 'integer', 'is_website_link' => 'boolean'];
     }
 
     public function business(): BelongsTo

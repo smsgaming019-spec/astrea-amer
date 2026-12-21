@@ -3,6 +3,7 @@
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\SiteFileController;
 use App\Http\Controllers\TrackController;
 use App\Services\Tracking\CodeGenerator;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,12 @@ Route::get('/q/{code}', [TrackController::class, 'qr'])->where('code', CodeGener
 Route::get('/l/{link}', [TrackController::class, 'link'])->whereNumber('link')->name('track.link');
 
 Route::get('/media/{uuid}', MediaController::class)->whereUuid('uuid')->name('media.show');
+
+// Uploaded website designs: the entry page (with ASTREA blocks injected) and its static files, sandboxed.
+Route::get('/_site/{slug}/{version}/{path}', [SiteFileController::class, 'published'])
+    ->where(['slug' => PublicPageController::SLUG_PATTERN, 'version' => '[0-9]+', 'path' => '.+'])->name('site.file');
+Route::get('/_sandbox/d/{version}/{expires}/{sig}/{path}', [SiteFileController::class, 'draft'])
+    ->where(['version' => '[0-9]+', 'expires' => '[0-9]+', 'sig' => '[a-f0-9]{32}', 'path' => '.+'])->name('site.draft-file');
 
 Route::get('/_sandbox/draft/{version}', [PublicPageController::class, 'draftEmbed'])
     ->whereNumber('version')->middleware('signed:relative')->name('page.sandbox.draft');

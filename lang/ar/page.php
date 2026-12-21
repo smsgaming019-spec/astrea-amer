@@ -51,6 +51,7 @@ return [
         'tiktok' => 'تيك توك',
         'google_review' => 'اترك تقييماً على Google',
         'whatsapp' => 'واتساب',
+        'whatsapp_group' => 'انضم إلى مجموعة واتساب',
         'maps' => 'موقعنا على الخريطة',
         'menu' => 'القائمة',
         'custom' => 'رابط',

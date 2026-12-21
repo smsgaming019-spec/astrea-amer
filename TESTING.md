@@ -4,11 +4,12 @@
 - Tests use database `astrea_platform_test` (`phpunit.xml`, `.env.testing`). `pdo_sqlite` is not installed in XAMPP PHP, so SQLite is not used.
 - Every test uses `RefreshDatabase`.
 
-## Last run — 2026-12-17
-**267 tests, all passed.**
+## Last run — 2026-12-21
+**305 tests, all passed.**
 
 | File | Covers |
 |---|---|
+| WebsiteEditorTest | Add New Website (business, owner invite, draft, NFC link + QR), unique/reserved slug, Generate from real details, draft vs live until Publish, NFC/QR URLs unchanged after publish, unreadable colours refused, HTML upload admin-only + missing-file report, ZIP upload (assets served, server code skipped, signed draft links, published files), path traversal refused, slot/fallback placement + link binding + no duplicates, plan locks on the server + upgrade unlocks, first offer from the editor + editor-only placeholder, Test destination not counted, QR PNG/SVG, tenant isolation, owner-only info, staff permissions, EN/AR rendering, audited admin opening |
 | Auth/LoginTest | EN/AR login page + RTL, owner/staff/super admin role redirect, 2FA challenge (valid + wrong code), intended URL of another role ignored, wrong password, unknown email (same message), rate limit (429), remember-me cookie, logout, registration disabled |
 | Auth/SuspendedAccountTest | suspended user blocked, status hidden on wrong password, suspended mid-session → logged out, suspended business blocks owner, business suspended mid-session logs staff out |
 | Auth/SessionExpiryTest | guests redirected, invalidated session → login, session store discards sessions after lifetime, stale CSRF token → login with "session expired" |

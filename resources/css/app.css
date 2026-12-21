@@ -3,6 +3,7 @@
 @import '@fontsource/ibm-plex-sans-arabic/600.css';
 @import 'tailwindcss';
 @import './tokens.css';
+@import './editor.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

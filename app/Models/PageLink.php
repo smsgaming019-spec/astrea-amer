@@ -9,7 +9,10 @@ class PageLink extends Model
 {
     use BelongsToBusiness;
 
-    public const TYPES = ['instagram', 'facebook', 'tiktok', 'google_review', 'whatsapp', 'maps', 'menu', 'custom'];
+    public const TYPES = ['menu', 'instagram', 'tiktok', 'facebook', 'whatsapp', 'whatsapp_group', 'google_review', 'maps', 'custom'];
+
+    /** Icons the owner can pick for a link (generic shapes, not brand logos). */
+    public const ICONS = ['menu', 'instagram', 'tiktok', 'facebook', 'whatsapp', 'whatsapp_group', 'google_review', 'maps', 'custom', 'phone', 'star', 'none'];
 
     protected $guarded = ['*'];
 

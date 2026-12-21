@@ -84,7 +84,9 @@ class PublicPageTest extends TestCase
             ->assertSee('sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"', false)
             ->assertDontSee('<h1>Custom</h1>', false);
 
-        $embed = $this->get('/'.$this->business->slug.'/embed')->assertOk()->assertSee('<h1>Custom</h1>', false);
+        // The old /embed address forwards to the versioned file address the page now frames.
+        $target = $this->get('/'.$this->business->slug.'/embed')->assertRedirect()->headers->get('Location');
+        $embed = $this->get($target)->assertOk()->assertSee('<h1>Custom</h1>', false);
         $csp = $embed->headers->get('Content-Security-Policy');
         $this->assertStringContainsString('sandbox allow-scripts', $csp);
         $this->assertStringNotContainsString('allow-same-origin', $csp);

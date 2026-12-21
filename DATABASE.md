@@ -20,7 +20,7 @@ Database: `astrea_platform` (MariaDB 10.4, utf8mb4). Tests: `astrea_platform_tes
 **initial_password_tokens**: user_id, token_hash, expires_at, used_at. One-time link for first password setup.
 
 ## 2. Businesses [P1]
-**businesses**: id, uuid, slug (unique, not in reserved list), name_en, name_ar, category, timezone (e.g. `Asia/Beirut`), default_locale, currency, status (`active|suspended|archived`), is_demo, contact_phone, contact_email, address, latitude, longitude, created_by, timestamps, soft deletes.
+**businesses**: id, uuid, slug (unique, not in reserved list), name_en, name_ar, category, timezone (e.g. `Asia/Beirut`), default_locale, currency, status (`active|suspended|archived`), is_demo, contact_phone, contact_email, address, latitude, longitude, whatsapp, maps_url, description_en, description_ar (website editor, Phase 2 of the unified brief), created_by, timestamps, soft deletes.
 
 ## 3. Catalogue, subscriptions and billing [P1 tables, P2 UI]
 **bundles**: id, key, name_en/ar, description_en/ar, is_active, sort, tier [2026-12-20]. Plans = `essential` (tier 1), `growth` (2), `premium` (3); each includes the lower tiers' features (`PlanCatalog`). Retired bundles `loyalty|marketing|engagement` keep tier null and is_active false.
@@ -44,12 +44,12 @@ Database: `astrea_platform` (MariaDB 10.4, utf8mb4). Tests: `astrea_platform_tes
 ## 4. Public page and themes [P3]
 **themes**: id, key, name_en/ar, is_system, tokens (json: colours, fonts, spacing), adjustable (json: which tokens owners may change and limits), custom_html_path (optional, Super Admin only), is_active, created_by, timestamps.
 **pages**: id, business_id (unique), theme_id, draft_version_id, published_version_id.
-**page_versions**: id, business_id, page_id, version_no, status (`draft|published|archived`), mode (`builder|custom_html`), settings (json: logo, background, colours, layout), custom_html_path, created_by, published_by, published_at, timestamps.
-**page_links**: id, business_id, page_version_id, type (`instagram|facebook|tiktok|google_review|whatsapp|maps|menu|custom`), url, label_en/ar, sort, is_visible.
+**page_versions**: id, business_id, page_id, version_no, status (`draft|published|archived`), mode (`builder|custom_html`), settings (json: logo, background, colours, layout, `widgets` {key: {on, position}}, `bindings` {design link name: link type}), custom_html_path, asset_root (folder of an uploaded ZIP design; null for a single HTML file), import_report (json: upload check — missing files, skipped files, slots, external hosts, forms, link names), created_by, published_by, published_at, timestamps.
+**page_links**: id, business_id, page_version_id, type (`instagram|facebook|tiktok|google_review|whatsapp|whatsapp_group|maps|menu|custom`), url, label_en/ar, icon (null = automatic from type), sort, is_visible.
 **media**: id, uuid (public random ID used in URLs), business_id, purpose (`logo|background|offer|prize|theme|other`), disk, path, mime, size, width, height, checksum, uploaded_by, timestamps. Files stored outside public root, served via controlled route; type and size validated.
 
 ## 5. NFC and QR center [P4]
-**nfc_cards**: id, uid (unique public code in URL; chip = /t/uid, printed QR = /q/uid), business_id (nullable until assigned), purpose (`main_page|loyalty`), chip_type (`ntag213|ntag215|ntag424`), card_color (`black|white`), form (`card|stand`), status (`unassigned|active|inactive|lost`), label, destination_url (null = business page), last_chip_counter, assigned_at, notes, created_by, timestamps. Fail-closed tenant scope; only the platform creates or moves cards.
+**nfc_cards**: id, uid (unique public code in URL; chip = /t/uid, printed QR = /q/uid), business_id (nullable until assigned), purpose (`main_page|loyalty`), chip_type (`ntag213|ntag215|ntag424`), card_color (`black|white`), form (`card|stand`), status (`unassigned|active|inactive|lost`), label, destination_url (null = business page), last_chip_counter, assigned_at, notes, is_website_link (the website's permanent NFC link, made automatically with the website), created_by, timestamps. Fail-closed tenant scope; only the platform creates or moves cards.
 **qr_codes**: id, code (unique, shared namespace with card uids), business_id, purpose (`main_page|loyalty`), label (null = the business's main QR), destination_url, status (`active|inactive`), created_by, timestamps.
 **page_visits**: id, business_id, source (`nfc|qr|direct`), nfc_card_id, qr_code_id, visited_at, local_date, ip_hash, device_hash, user_agent (truncated), referrer, chip_counter. Real requests only.
 **link_clicks**: id, business_id, page_link_id, page_visit_id, link_type, link_url (kept because links are copied on each publish), clicked_at, local_date.

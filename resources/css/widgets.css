@@ -1,0 +1,70 @@
+/*
+ * ASTREA feature blocks placed inside an UPLOADED website design (offers slider, event countdown,
+ * feedback, monthly draw). Everything is scoped under .astrea-w so the design itself is never restyled.
+ * Colours come from --bg / --fg / --ac set on .astrea-w by the injector (the page colours chosen in the editor).
+ */
+.astrea-w { --bg: #ffffff; --fg: #231f20; --ac: #8a6a32; box-sizing: border-box; display: block; max-width: 40rem; margin: 1.5rem auto; padding: 1.25rem; background: var(--bg); color: var(--fg); border-radius: 14px; font: 400 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "IBM Plex Sans Arabic", sans-serif; text-align: start; scroll-margin-top: 1.5rem; }
+.astrea-w *, .astrea-w *::before, .astrea-w *::after { box-sizing: border-box; }
+.astrea-w a { color: inherit; }
+.astrea-w h2, .astrea-w h3, .astrea-w p { color: inherit; }
+.astrea-w > section, .astrea-w > p { margin-top: 0 !important; }
+.astrea-w .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.astrea-w .editor-empty { margin: 0; padding: 1rem; border: 1px dashed color-mix(in srgb, var(--fg) 35%, transparent); font-size: 13px; opacity: .8; text-align: center; }
+.astrea-w:target { animation: astrea-placed 1.6s cubic-bezier(.22,.61,.36,1) both; }
+@keyframes astrea-placed { 0%, 70% { outline: 2px solid var(--ac); outline-offset: 4px; } 100% { outline: 2px solid transparent; outline-offset: 4px; } }
+@media (prefers-reduced-motion: reduce) { .astrea-w:target { animation: none; outline: 2px solid var(--ac); } }
+
+/* Event banner: one strong block, live countdown. */
+.astrea-w .event { margin: 1.75rem 0 0; padding: 1.25rem 1.25rem 1.1rem; border: 2px solid var(--ac); }
+.astrea-w .event-type { margin: 0; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ac); font-weight: 600; }
+.astrea-w .event h2 { margin: .35rem 0 0; font-size: 1.35rem; line-height: 1.2; font-weight: 600; }
+.astrea-w .event-text { margin: .5rem 0 0; opacity: .85; }
+.astrea-w .event-items { list-style: none; padding: 0; margin: .9rem 0 0; display: grid; gap: .35rem; font-size: 15px; }
+.astrea-w .event-value { font-weight: 700; color: var(--ac); margin-inline-end: .35rem; }
+.astrea-w .countdown { margin: 1rem 0 0; font-size: 13px; opacity: .8; }
+.astrea-w .countdown [data-countdown] { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; opacity: 1; }
+.astrea-w .event.is-over { display: none; }
+
+/* Offers slider: native scroll-snap (swipe works everywhere); page.js adds auto-advance and dots. */
+.astrea-w .offers { margin: 2.5rem 0 0; }
+.astrea-w .offers-title { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; margin: 0 0 .9rem; opacity: .7; }
+.astrea-w .offers-track { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; scroll-behavior: smooth; }
+.astrea-w .offers-track::-webkit-scrollbar { display: none; }
+.astrea-w .offers-track:focus-visible { outline-offset: 4px; }
+.astrea-w .offer { scroll-snap-align: start; padding-inline-end: 1px; }
+.astrea-w .offer img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.astrea-w .offer h3 { margin: .9rem 0 0; font-size: 1.1rem; font-weight: 600; line-height: 1.25; }
+.astrea-w .price { margin: .4rem 0 0; display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.astrea-w .price s { opacity: .55; font-size: 15px; }
+.astrea-w .price strong { font-size: 1.75rem; line-height: 1.1; color: var(--ac); font-weight: 700; font-variant-numeric: tabular-nums; }
+.astrea-w .until { margin: .35rem 0 0; font-size: 12px; opacity: .6; }
+.astrea-w .dots { display: flex; gap: .45rem; margin-top: 1rem; }
+.astrea-w .dots button { width: 1.5rem; height: 3px; padding: 0; border: 0; background: color-mix(in srgb, var(--fg) 22%, transparent); cursor: pointer; transition: background .3s, width .3s; }
+.astrea-w .dots button[aria-current=true] { background: var(--ac); width: 2.5rem; }
+.astrea-w .dots button::before { content: ''; display: block; height: 24px; margin-top: -10px; } /* bigger touch target */
+
+@media (prefers-reduced-motion: reduce) {
+    .astrea-w .offers-track { scroll-behavior: auto; }
+    .astrea-w .dots button { transition: none; }
+}
+.astrea-w .offer-text { border-top: 2px solid var(--ac); padding-top: .25rem; }
+.astrea-w .offer-text h3 { font-size: 1.35rem; }
+.astrea-w .offers-title, .astrea-w .font-serif .offers-title { font-family: inherit; }
+
+/* Bundle Three: feedback links (review, survey) and the separate monthly draw card. */
+.astrea-w .feedback { margin: 2.5rem 0 0; }
+.astrea-w .card-link { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem .25rem; border-top: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); text-decoration: none; transition: transform .35s cubic-bezier(.22,.61,.36,1); }
+.astrea-w .card-link:last-child { border-bottom: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); }
+.astrea-w .card-link::after { content: '→'; color: var(--ac); }
+[dir=rtl] .astrea-w .card-link::after { content: '←'; }
+.astrea-w .card-link:hover, .astrea-w .card-link:focus-visible { transform: translateX(4px); }
+[dir=rtl] .astrea-w .card-link:hover, [dir=rtl] .astrea-w .card-link:focus-visible { transform: translateX(-4px); }
+.astrea-w .card-link strong { display: block; font-weight: 600; }
+.astrea-w .card-link small { display: block; font-size: 13px; opacity: .7; margin-top: .15rem; }
+.astrea-w .draw-card { margin: 2.5rem 0 0; padding: 1.25rem; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.astrea-w .draw-card h2 { margin: .35rem 0 0; font-size: 1.25rem; font-weight: 600; }
+.astrea-w .draw-cta { display: block; margin-top: 1rem; padding: .9rem 1rem; text-align: center; text-decoration: none; font-weight: 600; background: var(--fg); color: var(--bg); transition: opacity .25s; }
+.astrea-w .draw-cta:hover { opacity: .88; }
+.astrea-w .draw-fine { margin: .7rem 0 0; font-size: 12px; opacity: .65; }
+@media (prefers-reduced-motion: reduce) { .astrea-w .card-link { transition: none; } .astrea-w .card-link:hover, .astrea-w .card-link:focus-visible { transform: none; } }
+

@@ -126,3 +126,12 @@ h1 { font-size: 1.85rem; line-height: 1.15; letter-spacing: -0.02em; font-weight
 .draw-cta:hover { opacity: .88; }
 .draw-fine { margin: .7rem 0 0; font-size: 12px; opacity: .65; }
 @media (prefers-reduced-motion: reduce) { .card-link { transition: none; } .card-link:hover, .card-link:focus-visible { transform: none; } }
+
+/* Website editor: link icons, editor-only placeholders and the "just placed" highlight. */
+.link-icon { flex: none; opacity: .85; }
+.links .link-label { flex: 1; }
+.editor-empty { margin: 2rem 0 0; padding: 1rem; border: 1px dashed color-mix(in srgb, var(--fg) 35%, transparent); font-size: 13px; opacity: .8; text-align: center; }
+.astrea-w { scroll-margin-top: 1.5rem; }
+.astrea-w:target { animation: placed 1.6s cubic-bezier(.22,.61,.36,1) both; }
+@keyframes placed { 0% { outline: 2px solid var(--ac); outline-offset: 6px; } 70% { outline: 2px solid var(--ac); outline-offset: 6px; } 100% { outline: 2px solid transparent; outline-offset: 6px; } }
+@media (prefers-reduced-motion: reduce) { .astrea-w:target { animation: none; outline: 2px solid var(--ac); outline-offset: 6px; } }
