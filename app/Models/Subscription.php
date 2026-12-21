@@ -21,6 +21,7 @@ class Subscription extends Model
             'warned_7d_at' => 'datetime',
             'warned_3d_at' => 'datetime',
             'warned_expired_at' => 'datetime',
+            'review_flagged_at' => 'datetime',
         ];
     }
 }

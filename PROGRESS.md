@@ -1,9 +1,22 @@
 # PROGRESS.md
 
-_Last updated: 2026-12-17_
+_Last updated: 2026-12-20_
 
 ## Current phase
-**Phase 7 complete and verified — all roadmap phases are done.** Waiting for the owner's review. Nothing is deployed (needs written approval and the decisions in DEPLOYMENT.md §0).
+**Unified brief, part 1 of 6 (Plans) done and verified — waiting for the owner's review before part 2 (website editor + automatic NFC/QR).** Nothing is deployed.
+
+Brief parts: 1 Plans ✔ · 2 Website editor + automatic NFC/QR · 3 Growth tools · 4 Premium loyalty (cashier-confirmed) · 5 Super Admin Overview, Websites list, NFC/QR controls · 6 Black/ivory/gold design, GSAP, plan illustrations.
+
+## Done — Plans: Essential / Growth / Premium (owner brief 2026-12-20)
+- One catalog (`app/Support/PlanCatalog.php`): Essential 10 USD/month (5 benefits), Growth 15 (12), Premium 25 (19 — the monthly draw added to Premium, owner decision 2026-12-20). 12 months = 12 × monthly, no discount. Each plan includes the one before. Bilingual benefit texts in `lang/*/plans.php`.
+- Reversible migration `2026_12_25_100000_introduce_plans`: `bundles.tier`, request quote/period/receipt fields, legacy review flag. On the dev DB (backup taken first) the old Loyalty / Marketing / Engagement bundles were retired (kept, inactive) and their open subscriptions kept running but flagged “Move to a plan” for the Super Admin. Nothing deleted.
+- One plan at a time: recording a plan replaces the other open subscriptions (audited `subscription.replaced`); access is recomputed from all open subscriptions. A plan is the base plan: when it ends with nothing else open, the business is suspended (existing rule).
+- Owner → Plans & Features: current plan, 3 plan cards (price, 12-month total, state, key benefits, Live demo, action), Compare all features (table on desktop, groups on phones), request history. Request window: what the plan adds, monthly / 12 months with amounts, payment instructions, optional or required receipt (JPG/PNG/WebP/PDF, 5 MB, private storage), amount + reference, message. Price quoted at request time is stored. One pending request at a time; a plan at or below the current one is refused. While pending, the page checks every 20 s and offers a reload when ASTREA decides — no sign-out needed. `/dashboard/bundles` redirects here.
+- Super Admin: Prices page now per plan + period (adding a price ends the old one) and payment instructions (EN/AR, receipt required on/off). Request page shows plan, current plan, period, quoted price, receipt (admin-only, served with nosniff + sandbox). Approval form pre-filled with the period and end date. Requests for retired bundles can only be rejected. Overview has a “Move to a plan” queue. New subscriptions can only be plans.
+- Analytics (Visits) is now a Growth benefit (12): Essential owners no longer see it.
+- Public website Plans & pricing page shows the three plans, benefits and current prices.
+- Not yet built (later parts): polls tool (3), cashier confirmation of points (4), Essential live demo (6). The benefit lists already describe them — the public page and owner cards say what the plan will include.
+
 
 ## Done — Phase 1 (approved)
 - Environment: PHP 8.3.37, Composer 2.11.4, Node 24.16 / npm 11.13, Git 2.55, MariaDB 10.4.32 (XAMPP). Laravel 13.48.0 + Laravel Fortify 1.45.
@@ -143,7 +156,9 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - Videos: `marketing-videos/astrea-{loyalty,marketing,engagement}-{en,ar}.webm` (1280×664, 25–40 s, 0.5–1.5 MB), recorded from the tours with the installed Chrome (`tools/record-tours.mjs`, no downloads). Git-ignored; re-record after design changes. WebM plays in Chrome/Android/WhatsApp Web; iPhone and Instagram prefer MP4 — converting needs a free tool (ffmpeg), not installed.
 
 ## Verified
-- **267 automated tests, all passing** (see TESTING.md), including a crawl that opens every screen as Super Admin, owner, staff and visitor in English and Arabic.
+- **291 automated tests, all passing** (2026-12-20, incl. `PlansTest`: counts 5/12/19, prices, per-tier server locks, request/duplicate/not-higher/quote/receipt, approve upgrade, reject keeps access, expiry, legacy flag, staff and tenant limits).
+- Plans browser check (2026-12-20): website Plans & pricing EN + AR on a phone; owner Plans page desktop, request window, Arabic on a 375 px phone (no sideways scroll, compare groups open); Super Admin Overview queue, Prices + payment instructions, retired-bundle request. Fixed during the check: compare rows in code-style caps, request window without padding, “bundle” wording on admin pages, “Ask for a quote” on fixed prices. Test accounts locked again.
+- Previously: **267 automated tests, all passing** (see TESTING.md), including a crawl that opens every screen as Super Admin, owner, staff and visitor in English and Arabic.
 - Phase 7 browser check: NFC technology and Features pages (EN desktop, AR); System health (real results: scheduler not running locally, disk 5% free, debug on, no HTTPS, mail to log — all expected locally except disk space); backup run from the web; dashboard preview of Smoke Test Café — gold bar, owner view, save attempt refused and nothing changed, End preview, start/end in the activity log. Fixed during the check: backups failed under the local dev server (Windows network variable missing for mysqldump); a misleading “check the highlighted fields” banner on backup/preview errors; owner's Sign out/account link hidden during preview; preview end time labelled UTC. Temporary test accounts locked again.
 - Demo browser check: loyalty played to the 7th visit → wheel → prize code; marketing event + campaign (Midnight theme on top, 4 offers, countdown ticking); Arabic engagement demo on a phone — survey (required rating enforced, average updated to 3.9 from 7 answers), draw entry, spin → wheel stopped on the winner; no sideways scroll; desktop layout; Demos index. Fixed during the check: an 8th stamp could be added after the 7th; inline JSON broke the page; index page missed its styles; sample entrant names were Latin in Arabic.
 - Bundle Three browser check (dev server): review link saved; phone-size page shows the feedback links and the separate draw card with prize under the Festive event theme; draw entry as a customer; three test entries → spin → wheel stops on the server's winner, name and tap-to-call number shown; Arabic survey on a phone → answer appears in the owner's results with average 4/5. Fixed during the check: hidden anti-bot field made Arabic pages scroll sideways (content off-screen); scale labels were under the wrong ends in Arabic; wheel showed first names only (ambiguous) and two dark slices touched with an odd count.

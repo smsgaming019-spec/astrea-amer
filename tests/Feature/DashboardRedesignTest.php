@@ -36,7 +36,7 @@ class DashboardRedesignTest extends TestCase
 
     private function loyalty(): Bundle
     {
-        return Bundle::where('key', 'loyalty')->firstOrFail();
+        return Bundle::where('key', 'premium')->firstOrFail();
     }
 
     public function test_owner_bundles_show_state_and_actions_in_both_languages(): void
@@ -44,9 +44,9 @@ class DashboardRedesignTest extends TestCase
         foreach (['en', 'ar'] as $locale) {
             $this->owner->forceFill(['locale' => $locale])->save();
             app()->setLocale($locale);
-            $this->actingAs($this->owner)->get(route('dashboard.bundles.index'))->assertOk()
-                ->assertSee(__('owner.bundle_state.locked'))
-                ->assertSee(__('owner.try_demo'))
+            $this->actingAs($this->owner)->get(route('dashboard.plans.index'))->assertOk()
+                ->assertSee(__('owner.plan_state.locked'))
+                ->assertSee(__('owner.live_demo'))
                 ->assertSee(__('owner.request_activation'))
                 ->assertSee('data-demo-open="marketing"', false);
         }
@@ -56,9 +56,9 @@ class DashboardRedesignTest extends TestCase
     {
         $staff = User::factory()->staff($this->business)->create();
         $staff->permissions()->sync(Permission::whereIn('key', ['page.edit'])->pluck('id'));
-        $this->actingAs($staff)->get(route('dashboard.bundles.index'))->assertOk()
-            ->assertSee(__('owner.try_demo'))->assertSee(__('owner.ask_owner'))
-            ->assertDontSee(route('dashboard.bundles.request', $this->loyalty()));
+        $this->actingAs($staff)->get(route('dashboard.plans.index'))->assertOk()
+            ->assertSee(__('owner.live_demo'))->assertSee(__('owner.ask_owner'))
+            ->assertDontSee(route('dashboard.plans.request', $this->loyalty()));
     }
 
     public function test_embedded_demo_shows_one_panel_without_site_chrome_and_writes_nothing(): void
@@ -78,8 +78,8 @@ class DashboardRedesignTest extends TestCase
     public function test_owner_reports_payment_admin_verifies_and_only_approval_enables(): void
     {
         $bundle = $this->loyalty();
-        $this->actingAs($this->owner)->post(route('dashboard.bundles.request', $bundle), [
-            'payment_amount' => '25.50', 'payment_reference' => 'TRX-991', 'message' => 'Paid by transfer',
+        $this->actingAs($this->owner)->post(route('dashboard.plans.request', $bundle), [
+            'period' => 'monthly', 'payment_amount' => '25.50', 'payment_reference' => 'TRX-991', 'message' => 'Paid by transfer',
         ])->assertRedirect();
 
         $req = $this->platform(fn () => ActivationRequest::firstOrFail());
@@ -109,7 +109,7 @@ class DashboardRedesignTest extends TestCase
         $this->assertSame('approved', $req->refresh()->status);
         $this->assertSame('active', app(EntitlementService::class)->bundleStatuses($this->business->fresh())[$bundle->id]);
 
-        $this->actingAs($this->owner)->get(route('dashboard.bundles.index'))->assertSee(__('owner.bundle_state.active'))->assertSee(__('owner.manage'));
+        $this->actingAs($this->owner)->get(route('dashboard.plans.index'))->assertSee(__('owner.plan_state.current'))->assertSee(__('owner.open_tools'));
     }
 
     public function test_overview_puts_needs_attention_first_with_links_and_empty_states(): void
@@ -170,7 +170,7 @@ class DashboardRedesignTest extends TestCase
         }
         $this->assertNotSame(__('webjs', [], 'en')['tour.l.1'], __('webjs', [], 'ar')['tour.l.1']);
         // The owner's "Watch how it works" opens the same isolated demo with the tour on.
-        $this->actingAs($this->owner)->get(route('dashboard.bundles.index'))->assertSee('data-demo-tour="1"', false)->assertSee(__('owner.watch_demo'));
+        $this->actingAs($this->owner)->get(route('dashboard.plans.index'))->assertSee('data-demo-tour="1"', false)->assertSee(__('owner.live_demo'));
         $this->get('/demos?embed=engagement&tour=1')->assertOk()->assertSee('data-tour="engagement"', false)->assertDontSee('data-tour="loyalty"', false);
     }
     public function test_tours_show_on_dashboards_for_enabled_bundles_too(): void
@@ -180,8 +180,8 @@ class DashboardRedesignTest extends TestCase
         app(\App\Services\SubscriptionService::class)->create($this->business, $bundle, ['amount' => 10, 'currency' => 'USD', 'period' => 'monthly', 'starts_at' => now()->subDay(), 'expires_at' => null, 'grace_days' => 3, 'notes' => null], auth()->user());
         $this->get(route('admin.bundles.index'))->assertOk()->assertSee('data-demo-tour="1"', false)->assertSee('data-demo-dialog', false);
 
-        $this->actingAs($this->owner)->get(route('dashboard.bundles.index'))->assertOk()
-            ->assertSee(__('owner.bundle_state.active'))->assertSee('data-demo-open="loyalty"', false)->assertSee(__('owner.watch_demo'));
-        $this->get(route('dashboard.home'))->assertOk()->assertSee(__('owner.how_bundles'))->assertSee('data-demo-open="engagement"', false);
+        $this->actingAs($this->owner)->get(route('dashboard.plans.index'))->assertOk()
+            ->assertSee(__('owner.plan_state.current'))->assertSee('data-demo-open="loyalty"', false)->assertSee(__('owner.live_demo'));
+        $this->get(route('dashboard.home'))->assertOk()->assertSee(__('owner.how_bundles'))->assertSee('data-demo-open="marketing"', false);
     }
 }

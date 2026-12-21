@@ -57,9 +57,12 @@ class BundleController extends Controller
                 'name_ar' => $data['name_ar'],
                 'description_en' => $data['description_en'] ?? null,
                 'description_ar' => $data['description_ar'] ?? null,
-                'is_active' => (bool) ($data['is_active'] ?? false),
+                // A plan's contents and availability are the fixed catalog (PlanCatalog): only its text is edited here.
+                'is_active' => $bundle->isPlan() ? true : (bool) ($data['is_active'] ?? false),
             ])->save();
-            $bundle->features()->sync(Feature::where('is_core', false)->whereIn('id', $data['features'] ?? [])->pluck('id'));
+            if (! $bundle->isPlan()) {
+                $bundle->features()->sync(Feature::where('is_core', false)->whereIn('id', $data['features'] ?? [])->pluck('id'));
+            }
         });
 
         $entitlements->syncAllBusinesses();

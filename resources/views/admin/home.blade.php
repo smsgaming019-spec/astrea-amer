@@ -59,6 +59,21 @@
                 @endforeach
             </x-admin.queue>
 
+            {{-- Moved to plans 2026-12-20: businesses still on a retired bundle keep access until the Super Admin records a plan. --}}
+            @if ($legacyCount)
+            <x-admin.queue id="att-legacy" :title="__('admin.att_legacy')" :count="$legacyCount" :more="route('admin.subscriptions.index')" :empty="''">
+                @foreach ($legacy as $s)
+                    <li class="queue-row">
+                        <div class="min-w-0">
+                            <p class="font-medium truncate">{{ $name($s->business_id) }}</p>
+                            <p class="text-[12.5px] text-mute">{{ __('admin.legacy_row') }}</p>
+                        </div>
+                        <a href="{{ route('admin.subscriptions.create', ['business' => $s->business_id]) }}" class="btn btn-quiet btn-sm">{{ __('admin.record_plan') }}</a>
+                    </li>
+                @endforeach
+            </x-admin.queue>
+            @endif
+
             {{-- Ended, still working during grace. --}}
             <x-admin.queue id="att-grace" :title="__('admin.att_grace')" :count="$graceCount" :more="route('admin.subscriptions.index', ['status' => 'grace'])"
                            :empty="__('admin.no_grace')">

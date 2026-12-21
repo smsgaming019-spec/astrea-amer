@@ -24,6 +24,7 @@ class HomeController extends Controller
         $renewals = $attention->upcomingRenewals();
         $grace = $attention->inGrace();
         $suspended = $attention->suspended();
+        $legacy = $attention->legacyReview();
 
         return view('admin.home', [
             'requests' => $requests->take(self::ROWS),
@@ -34,6 +35,8 @@ class HomeController extends Controller
             'graceCount' => $grace->count(),
             'suspended' => $suspended->take(self::ROWS),
             'suspendedCount' => $suspended->count(),
+            'legacy' => $legacy->take(self::ROWS),
+            'legacyCount' => $legacy->count(),
             'renewalDays' => AdminAttention::RENEWAL_DAYS,
             'businessesActive' => Business::where('is_demo', false)->where('status', BusinessStatus::Active)->count(),
             'unpaid' => Invoice::where('status', 'issued')->selectRaw('currency, SUM(total) as total, COUNT(*) as n')->groupBy('currency')->get(),

@@ -57,7 +57,7 @@ class MarketingTest extends TestCase
 
     private function unlock(Business $b): void
     {
-        $bundle = $this->platform(fn () => Bundle::where('key', 'marketing')->first());
+        $bundle = $this->platform(fn () => Bundle::where('key', 'growth')->first());
         app(SubscriptionService::class)->create($b, $bundle, ['period' => 'monthly', 'amount' => 10, 'currency' => 'USD', 'starts_at' => now()->subDay(), 'expires_at' => now()->addMonths(2), 'grace_days' => 3], $this->admin);
     }
 

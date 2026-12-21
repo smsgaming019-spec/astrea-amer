@@ -44,28 +44,27 @@ class SiteTest extends TestCase
         $this->get('/faq?lang=fr')->assertOk()->assertSee('<html lang="en"', false);
     }
 
-    public function test_pricing_shows_only_current_prices_from_the_database(): void
+    public function test_pricing_shows_only_current_plan_prices_from_the_database(): void
     {
-        $this->get('/bundles')->assertOk()->assertSee(__('web.bundles.price_on_request'));
+        // Seeded plan sheet prices: 10 / 15 / 25 USD a month, 12 months = 12 × monthly.
+        $this->get('/bundles')->assertOk()->assertSee('10 USD')->assertSee('120 USD')->assertSee('300 USD');
 
-        $bundle = $this->platform(fn () => Bundle::where('is_active', true)->orderBy('sort')->first());
-        $this->platform(function () use ($bundle) {
-            Price::create(['bundle_id' => null, 'period' => 'monthly', 'amount' => 123.00, 'currency' => 'AED']);
-            Price::create(['bundle_id' => $bundle->id, 'period' => 'monthly', 'amount' => 45.50, 'currency' => 'AED']);
-            Price::create(['bundle_id' => $bundle->id, 'period' => 'monthly', 'amount' => 999.00, 'currency' => 'AED', 'active_to' => now()->subDay()]);
+        $growth = $this->platform(fn () => Bundle::where('key', 'growth')->first());
+        $this->platform(function () use ($growth) {
+            Price::where('bundle_id', $growth->id)->where('period', 'monthly')->update(['active_to' => now()->subDay()]);
+            Price::create(['bundle_id' => $growth->id, 'period' => 'monthly', 'amount' => 45.50, 'currency' => 'USD', 'active_from' => now()->toDateString()]);
         });
 
-        $this->get('/bundles')->assertOk()
-            ->assertSee('123')
-            ->assertSee('45.50')
-            ->assertDontSee('999')
-            ->assertSee($bundle->label);
+        $this->get('/bundles')->assertOk()->assertSee('45.50')->assertSee($growth->label);
     }
 
-    public function test_bundles_are_shown_as_unlocked_on_request(): void
+    public function test_plans_are_shown_each_including_the_one_before(): void
     {
-        $this->get('/bundles')->assertSee(__('web.bundles.on_request'))->assertSee('id="loyalty"', false);
-        $this->get('/bundles?lang=ar')->assertSee(__('web.bundles.on_request', [], 'ar'));
+        $this->get('/bundles')->assertOk()
+            ->assertSee('id="essential"', false)->assertSee('id="growth"', false)->assertSee('id="premium"', false)
+            ->assertSee(__('plans.benefits_count', ['count' => 5]))->assertSee(__('plans.benefits_count', ['count' => 12]))->assertSee(__('plans.benefits_count', ['count' => 19]))
+            ->assertSee(__('plans.b.15'));
+        $this->get('/bundles?lang=ar')->assertOk()->assertSee(__('plans.groups.loyalty', [], 'ar'))->assertSee(__('plans.b.1', [], 'ar'));
     }
 
     public function test_merged_pages_redirect_to_their_new_place(): void

@@ -59,44 +59,84 @@ class EntitlementService
         return (bool) $row->is_core || in_array($row->status, ['active', 'grace'], true);
     }
 
-    /** @param  'active'|'grace'  $status */
-    public function unlockBundle(Business $business, Bundle $bundle, Subscription $subscription, ?User $actor, string $status = 'active'): void
+    /**
+     * Recalculate every optional feature of a business from its open subscriptions. A feature is
+     * active if any active subscription grants it, grace if only subscriptions in grace do, else
+     * locked. Plans overlap (Growth includes Essential), so features are never locked per bundle.
+     */
+    public function recompute(Business $business, ?User $actor = null): void
     {
         $this->syncLockedFeatures($business);
 
-        $this->tenant->asPlatform(function () use ($business, $bundle, $subscription, $actor, $status) {
-            BusinessFeature::where('business_id', $business->id)
-                ->whereIn('feature_id', $bundle->features()->pluck('features.id'))
-                ->update([
-                    'status' => $status,
-                    'subscription_id' => $subscription->id,
-                    'unlocked_by' => $actor?->id,
-                    'unlocked_at' => now(),
-                    'locked_at' => null,
-                    'updated_at' => now(),
-                ]);
-        });
+        $this->tenant->asPlatform(function () use ($business, $actor) {
+            $granted = []; // feature_id => ['status' => active|grace, 'subscription_id' => id]
+            Subscription::where('business_id', $business->id)->whereIn('status', ['active', 'grace'])->whereNotNull('bundle_id')
+                ->orderByRaw("status = 'active' desc")->orderByDesc('id')->get()
+                ->each(function (Subscription $sub) use (&$granted) {
+                    $bundle = Bundle::with('features')->find($sub->bundle_id);
+                    foreach ($bundle?->features ?? [] as $feature) {
+                        if (! isset($granted[$feature->id]) || ($granted[$feature->id]['status'] === 'grace' && $sub->status === 'active')) {
+                            $granted[$feature->id] = ['status' => $sub->status, 'subscription_id' => $sub->id];
+                        }
+                    }
+                });
 
+            BusinessFeature::where('business_id', $business->id)->get()->each(function (BusinessFeature $row) use ($granted, $actor) {
+                $want = $granted[$row->feature_id] ?? null;
+                if ($want === null) {
+                    if ($row->status !== 'locked') {
+                        $row->forceFill(['status' => 'locked', 'locked_at' => now()])->save();
+                    }
+
+                    return;
+                }
+                if ($row->status !== $want['status'] || $row->subscription_id !== $want['subscription_id']) {
+                    $row->forceFill([
+                        'status' => $want['status'],
+                        'subscription_id' => $want['subscription_id'],
+                        'unlocked_by' => $row->status === 'locked' ? $actor?->id : $row->unlocked_by,
+                        'unlocked_at' => $row->status === 'locked' ? now() : $row->unlocked_at,
+                        'locked_at' => null,
+                    ])->save();
+                }
+            });
+        });
+    }
+
+    /** @param  'active'|'grace'  $status  kept for callers; the subscription's own status decides. */
+    public function unlockBundle(Business $business, Bundle $bundle, Subscription $subscription, ?User $actor, string $status = 'active'): void
+    {
+        $this->recompute($business, $actor);
         $this->audit->log('bundle.unlocked', $subscription, after: ['bundle' => $bundle->key, 'status' => $status], actor: $actor, businessId: $business->id);
     }
 
+    /** Locks what this bundle granted, except features another open subscription still grants. */
     public function lockBundle(Business $business, Bundle $bundle, ?User $actor, string $reason): void
     {
-        $this->tenant->asPlatform(function () use ($business, $bundle) {
-            BusinessFeature::where('business_id', $business->id)
-                ->whereIn('feature_id', $bundle->features()->pluck('features.id'))
-                ->update(['status' => 'locked', 'locked_at' => now(), 'updated_at' => now()]);
-        });
-
+        $this->recompute($business, $actor);
         $this->audit->log('bundle.locked', $business, after: ['bundle' => $bundle->key, 'reason' => $reason], actor: $actor, businessId: $business->id);
     }
 
+    /** The highest open plan of a business (active or in grace), or null. */
+    public function currentPlan(Business $business): ?Bundle
+    {
+        return $this->tenant->asPlatform(fn () => Bundle::whereNotNull('tier')
+            ->whereIn('id', Subscription::where('business_id', $business->id)->whereIn('status', ['active', 'grace'])->select('bundle_id'))
+            ->orderByDesc('tier')->first());
+    }
     /** Status of each bundle for one business: locked | active | grace | partial. */
     public function bundleStatuses(Business $business): array
     {
         $rows = $this->tenant->asPlatform(fn () => BusinessFeature::where('business_id', $business->id)->get()->keyBy('feature_id'));
 
-        return Bundle::with('features')->orderBy('sort')->get()->mapWithKeys(function (Bundle $bundle) use ($rows) {
+        // Plans follow the current plan: it and every lower plan share its status, higher plans are locked.
+        $current = $this->currentPlan($business);
+        $currentStatus = $current ? ($this->tenant->asPlatform(fn () => Subscription::where('business_id', $business->id)->where('bundle_id', $current->id)->whereIn('status', ['active', 'grace'])->value('status')) ?? 'active') : null;
+
+        return Bundle::with('features')->orderBy('sort')->get()->mapWithKeys(function (Bundle $bundle) use ($rows, $current, $currentStatus) {
+            if ($bundle->isPlan()) {
+                return [$bundle->id => $current && $bundle->tier <= $current->tier ? $currentStatus : 'locked'];
+            }
             $statuses = $bundle->features->map(fn ($f) => $rows[$f->id]->status ?? 'locked')->unique()->values();
 
             return [$bundle->id => $statuses->count() === 1 ? $statuses->first() : ($statuses->isEmpty() ? 'locked' : 'partial')];

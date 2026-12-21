@@ -209,3 +209,41 @@ dialog.demo-dialog iframe { border: 0; display: block; }
 .bundle--open { border-color: color-mix(in srgb, var(--color-ok) 30%, var(--color-rule)); }
 .queue-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 0; font-size: 14px; }
 .queue-row:first-child { padding-top: .4rem; }
+
+/* ---- Plans & Features ------------------------------------------------------------------- */
+.plan-card {
+    display: flex; flex-direction: column; min-width: 0; padding: 1.5rem;
+    background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: var(--radius-m);
+    transition: border-color .25s var(--ease-soft), box-shadow .25s var(--ease-soft), transform .25s var(--ease-soft);
+}
+.plan-card:hover, .plan-card:focus-within { border-color: color-mix(in srgb, var(--color-gold) 70%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-gold) 35%, transparent); }
+.plan-card--premium { border-top: 3px solid var(--color-gold); }
+.plan-card.is-current { border-color: var(--color-ink); box-shadow: 0 0 0 1px var(--color-ink); }
+.plan-card.is-locked .plan-card__price { opacity: .9; }
+.plan-card__list { display: grid; gap: .45rem; font-size: 13.5px; }
+.plan-card__list li { position: relative; padding-inline-start: 1.25rem; line-height: 1.45; }
+.plan-card__list li::before { content: ''; position: absolute; inset-inline-start: 0; top: .5em; width: .55rem; height: .3rem; border-inline-start: 1.5px solid var(--color-gold-deep); border-bottom: 1.5px solid var(--color-gold-deep); transform: rotate(-45deg); }
+[dir="rtl"] .plan-card__list li::before { transform: rotate(45deg); }
+.compare th.is-current, .compare td.is-current { background: color-mix(in srgb, var(--color-gold) 7%, transparent); }
+.compare__group th { background: var(--color-mist); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+/* Row headers are benefit sentences: body text, not table-label caps. */
+.compare tbody th[scope="row"] { font-family: var(--font-sans); text-transform: none; letter-spacing: 0; font-size: 13.5px; color: var(--color-ink); white-space: normal; line-height: 1.45; }
+.compare th:first-child, .compare td:first-child { padding-inline-start: 1rem; }
+.compare__yes { color: var(--color-ok); font-weight: 600; }
+.compare__no { color: var(--color-mute); opacity: .6; }
+.compare-group summary { list-style: none; }
+.compare-group summary::-webkit-details-marker { display: none; }
+.chip-plan { font-size: 12px; padding: .1rem .5rem; border-radius: 999px; border: 1px solid var(--color-rule); color: var(--color-mute); }
+.chip-plan.is-on { color: var(--color-ink); border-color: color-mix(in srgb, var(--color-ok) 45%, transparent); }
+.period-option { display: grid; gap: .15rem; padding: .7rem .8rem; border: 1px solid var(--color-rule); border-radius: var(--radius-s); cursor: pointer; }
+.period-option:has(input:checked) { border-color: var(--color-ink); box-shadow: 0 0 0 1px var(--color-ink); }
+.period-option input { position: absolute; opacity: 0; pointer-events: none; }
+.period-option:has(input:focus-visible) { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+dialog.plan-dialog { width: min(34rem, calc(100vw - 2rem)); max-width: 34rem; max-height: calc(100dvh - 2rem); overflow: auto; }
+dialog.plan-dialog > form { padding: 1.5rem; }
+@media (max-width: 480px) { dialog.plan-dialog > form { padding: 1.1rem; } }
+.plan-changed { display: flex; align-items: center; gap: .75rem; }
+.plan-changed span:nth-child(2) { flex: 1; }
+.plan-changed__mark { width: 1.1rem; height: 1.1rem; border-radius: 999px; border: 1.5px solid var(--color-ok); position: relative; flex: none; }
+.plan-changed.is-approved .plan-changed__mark::after { content: ''; position: absolute; inset: .22rem .2rem .3rem .26rem; border-inline-start: 1.5px solid var(--color-ok); border-bottom: 1.5px solid var(--color-ok); transform: rotate(-45deg); animation: rise .4s var(--ease-soft) both; }
+@media (prefers-reduced-motion: reduce) { .plan-card { transition: none; } .plan-changed__mark::after { animation: none; } }

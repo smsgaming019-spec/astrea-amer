@@ -42,7 +42,7 @@ class ActivationAndSubscriptionTest extends TestCase
         $this->business = Business::factory()->create(['timezone' => 'Asia/Beirut']);
         app(EntitlementService::class)->syncLockedFeatures($this->business);
         $this->owner = User::factory()->owner($this->business)->create();
-        $this->loyalty = Bundle::where('key', 'loyalty')->first();
+        $this->loyalty = Bundle::where('key', 'premium')->first();
     }
 
     private function enabled(string $feature = 'loyalty_card'): bool
@@ -87,7 +87,7 @@ class ActivationAndSubscriptionTest extends TestCase
         $this->assertSame('approved', $this->platform(fn () => $req->fresh()->status));
         $this->assertTrue($this->enabled('loyalty_card'));
         $this->assertTrue($this->enabled('spin_wheel'));
-        $this->assertFalse($this->enabled('offers'));
+        $this->assertTrue($this->enabled('offers')); // Premium includes Growth
         $this->assertTrue(AuditLog::where('action', 'bundle.unlocked')->exists());
 
         // The end date is the end of that day in the business's timezone.
@@ -113,7 +113,7 @@ class ActivationAndSubscriptionTest extends TestCase
     public function test_price_of_another_bundle_is_refused(): void
     {
         $req = app(ActivationService::class)->request($this->business, $this->loyalty, $this->owner, null);
-        $other = Price::create(['bundle_id' => Bundle::where('key', 'marketing')->first()->id, 'period' => 'monthly', 'amount' => 9, 'currency' => 'USD']);
+        $other = Price::create(['bundle_id' => Bundle::where('key', 'growth')->first()->id, 'period' => 'monthly', 'amount' => 9, 'currency' => 'USD']);
 
         $this->post("/admin/requests/{$req->id}/approve", $this->subData(['price_id' => $other->id]))->assertSessionHasErrors('price_id');
         $this->assertFalse($this->enabled());
@@ -195,8 +195,10 @@ class ActivationAndSubscriptionTest extends TestCase
         $this->assertSame('expired', $this->platform(fn () => $sub->fresh())->status);
         $this->assertFalse($this->enabled());
         $this->assertSame(1, $this->platform(fn () => Subscription::count()));
-        $this->assertSame(10, $this->platform(fn () => BusinessFeature::where('business_id', $this->business->id)->count()));
-        Notification::assertSentTo($this->owner, SubscriptionStage::class, fn ($n) => $n->toArray($this->owner)['stage'] === 'expired');
+        $this->assertSame(12, $this->platform(fn () => BusinessFeature::where('business_id', $this->business->id)->count()));
+        // The plan is the base plan now: when it ends and no other plan is open, the business is suspended (data kept).
+        Notification::assertSentTo($this->owner, SubscriptionStage::class, fn ($n) => $n->toArray($this->owner)['stage'] === 'suspended');
+        $this->assertSame('base_plan_expired', $this->business->fresh()->suspension_cause);
     }
 
     public function test_zero_grace_locks_at_once(): void
@@ -273,16 +275,20 @@ class ActivationAndSubscriptionTest extends TestCase
             ->assertSessionHasNoErrors();
         $this->assertSame(3, $this->platform(fn () => Subscription::first())->grace_days);
 
-        $this->post('/admin/subscriptions', $this->subData(['business_id' => $this->business->id, 'bundle_id' => Bundle::where('key', 'marketing')->first()->id, 'grace_days' => '0']))
+        $this->post('/admin/subscriptions', $this->subData(['business_id' => $this->business->id, 'bundle_id' => Bundle::where('key', 'growth')->first()->id, 'grace_days' => '0']))
             ->assertSessionHasNoErrors();
         $this->assertSame(0, $this->platform(fn () => Subscription::latest('id')->first())->grace_days);
     }
 
-    public function test_base_plan_subscription_unlocks_no_bundle(): void
+    public function test_only_plans_can_be_recorded_now(): void
     {
-        $this->post('/admin/subscriptions', $this->subData(['business_id' => $this->business->id, 'bundle_id' => '']))->assertSessionHasNoErrors();
+        // The old "base plan only" and retired bundles are no longer sold (owner decision 2026-12-20).
+        $this->post('/admin/subscriptions', $this->subData(['business_id' => $this->business->id, 'bundle_id' => '']))->assertSessionHasErrors('bundle_id');
+        $this->assertSame(0, $this->platform(fn () => Subscription::count()));
 
-        $this->assertNull($this->platform(fn () => Subscription::first())->bundle_id);
+        $essential = Bundle::where('key', 'essential')->first();
+        $this->post('/admin/subscriptions', $this->subData(['business_id' => $this->business->id, 'bundle_id' => $essential->id]))->assertSessionHasNoErrors();
+        $this->assertTrue($this->enabled('google_review'));
         $this->assertFalse($this->enabled());
     }
 
@@ -336,7 +342,7 @@ class ActivationAndSubscriptionTest extends TestCase
         $this->assertSame(\App\Enums\BusinessStatus::Suspended, $this->business->fresh()->status);
     }
 
-    public function test_new_base_plan_reactivates_auto_suspended_business_but_bundle_expiry_does_not_suspend(): void
+    public function test_new_plan_reactivates_auto_suspended_business(): void
     {
         Notification::fake();
         app(SubscriptionService::class)->create($this->business, $this->loyalty, [
@@ -348,9 +354,10 @@ class ActivationAndSubscriptionTest extends TestCase
         app(SubscriptionService::class)->sweep();
         $this->assertSame('base_plan_expired', $this->business->fresh()->suspension_cause);
 
-        $this->post('/admin/subscriptions', $this->subData(['business_id' => $this->business->id, 'bundle_id' => '']))->assertSessionHasNoErrors();
+        // Recording a plan (Essential) reactivates; what Essential does not include stays locked.
+        $this->post('/admin/subscriptions', $this->subData(['business_id' => $this->business->id, 'bundle_id' => Bundle::where('key', 'essential')->first()->id]))->assertSessionHasNoErrors();
         $this->assertSame(\App\Enums\BusinessStatus::Active, $this->business->fresh()->status);
-        $this->assertFalse($this->enabled()); // the expired bundle stays locked
+        $this->assertFalse($this->enabled());
     }
 
     public function test_subscription_list_filters(): void

@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Models\ActivationRequest;
 use App\Models\Bundle;
 use App\Models\Business;
+use App\Models\Price;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Notifications\ActivationRequested;
@@ -27,31 +28,55 @@ class ActivationService
     ) {
     }
 
-    /** Called by the owner dashboard (Phase 3). */
-    /** $bundle null = request to renew the base plan (from the renewal-only page). */
-    public function request(Business $business, ?Bundle $bundle, User $owner, ?string $message, array $payment = []): ActivationRequest
+    /**
+     * The owner asks for a plan (or, from the renewal-only page, to renew). One open request per
+     * business: a second one, even sent at the same moment, is refused. The price is captured from
+     * the catalog on the server, never taken from the browser. Nothing is unlocked here.
+     *
+     * @param  array{amount?: ?float, reference?: ?string}  $payment  what the owner reports paying (a claim)
+     */
+    public function request(Business $business, ?Bundle $bundle, User $owner, ?string $message, array $payment = [], ?string $period = null, ?string $receiptPath = null): ActivationRequest
     {
-        return $this->tenant->forBusiness($business->id, function () use ($business, $bundle, $owner, $message, $payment) {
-            if (ActivationRequest::where('bundle_id', $bundle?->id)->where('status', 'pending')->exists()) {
+        return DB::transaction(fn () => $this->tenant->forBusiness($business->id, function () use ($business, $bundle, $owner, $message, $payment, $period, $receiptPath) {
+            Business::whereKey($business->id)->lockForUpdate()->first();
+
+            if (ActivationRequest::where('status', 'pending')->exists()) {
                 throw ValidationException::withMessages(['bundle_id' => __('admin.request_already_pending')]);
             }
 
+            $current = app(EntitlementService::class)->currentPlan($business);
+            if ($bundle?->isPlan() && $current && $current->tier >= $bundle->tier) {
+                throw ValidationException::withMessages(['bundle_id' => __('owner.plan_not_higher')]);
+            }
+
+            $price = $bundle && $period
+                ? Price::where('bundle_id', $bundle->id)->where('period', $period)->whereNull('active_to')->latest('id')->first()
+                : null;
+
             $request = new ActivationRequest([
                 'bundle_id' => $bundle?->id,
+                'current_bundle_id' => $current?->id,
+                'period' => $period,
+                'quoted_amount' => $price?->amount,
+                'quoted_currency' => $price?->currency,
                 'message' => $message,
                 'payment_amount' => $payment['amount'] ?? null,
-                'payment_currency' => isset($payment['amount']) ? $business->currency : null,
+                'payment_currency' => isset($payment['amount']) ? ($price?->currency ?? $business->currency) : null,
                 'payment_reference' => $payment['reference'] ?? null,
+                'receipt_path' => $receiptPath,
             ]);
             $request->forceFill(['requested_by' => $owner->id, 'status' => 'pending'])->save();
 
-            $this->audit->log('activation.requested', $request, after: ['bundle' => $bundle?->key ?? 'base_plan', 'payment_reported' => $request->paymentReported()], actor: $owner, businessId: $business->id);
+            $this->audit->log('activation.requested', $request, after: [
+                'bundle' => $bundle?->key ?? 'base_plan', 'from' => $current?->key, 'period' => $period,
+                'quoted' => $price ? $price->amount.' '.$price->currency : null, 'payment_reported' => $request->paymentReported(),
+                'receipt' => $receiptPath !== null,
+            ], actor: $owner, businessId: $business->id);
             Notification::send(User::where('role', Role::SuperAdmin->value)->where('status', 'active')->get(), new ActivationRequested($request));
 
             return $request;
-        });
+        }));
     }
-
     public function approve(ActivationRequest $request, array $subscriptionData, User $actor, ?string $note = null): Subscription
     {
         return $this->tenant->asPlatform(fn () => DB::transaction(function () use ($request, $subscriptionData, $actor, $note) {

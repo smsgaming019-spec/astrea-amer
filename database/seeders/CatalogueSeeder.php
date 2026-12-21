@@ -4,49 +4,57 @@ namespace Database\Seeders;
 
 use App\Models\Bundle;
 use App\Models\Feature;
+use App\Models\Price;
+use App\Support\PlanCatalog;
 use Illuminate\Database\Seeder;
 
 /**
- * The real bundle catalogue from REQUIREMENTS.md. No prices are seeded: the Super Admin sets them.
+ * The plan catalog (owner decision 2026-12-20): Essential ⊂ Growth ⊂ Premium. See App\Support\PlanCatalog.
+ * A plan with no price at all gets the plan sheet prices (USD, monthly and 12 months = 12 × monthly).
+ * After that only the Super Admin changes prices (ending one keeps it in history).
  */
 class CatalogueSeeder extends Seeder
 {
+    /** Every feature: key => [en, ar, core]. */
+    public const FEATURES = [
+        'public_page' => ['Public business page', 'الصفحة العامة للنشاط', true],
+        'themes' => ['Themes', 'السمات', false],
+        'google_review' => ['Google review link', 'رابط تقييم Google', false],
+        'offers' => ['Offers slider', 'شريط العروض', false],
+        'events' => ['Happy Hour and events', 'الساعة السعيدة والمناسبات', false],
+        'campaigns' => ['Holiday and special-event campaigns', 'حملات الأعياد والمناسبات', false],
+        'survey' => ['Feedback and suggestions', 'الملاحظات والاقتراحات', false],
+        'polls' => ['Customer polls', 'استطلاعات العملاء', false],
+        'analytics' => ['Views, clicks and votes', 'المشاهدات والنقرات والتصويت', false],
+        'loyalty_card' => ['Loyalty Card', 'بطاقة الولاء', false],
+        'spin_wheel' => ['Spinning Wheel', 'عجلة الحظ', false],
+        'scratch_win' => ['Scratch and Win', 'اكشط واربح', false],
+        'monthly_draw' => ['Monthly draw', 'السحب الشهري', false],
+    ];
+
+    public const PLAN_NAMES = [
+        'essential' => ['Essential', 'الأساسية'],
+        'growth' => ['Growth', 'النمو'],
+        'premium' => ['Premium', 'المميزة'],
+    ];
+
     public function run(): void
     {
-        $core = [
-            ['public_page', 'Public business page', 'الصفحة العامة للنشاط'],
-        ];
-        foreach ($core as $i => [$key, $en, $ar]) {
-            Feature::updateOrCreate(['key' => $key], ['name_en' => $en, 'name_ar' => $ar, 'is_core' => true, 'sort' => $i]);
+        $sort = 0;
+        foreach (self::FEATURES as $key => [$en, $ar, $core]) {
+            Feature::updateOrCreate(['key' => $key], ['name_en' => $en, 'name_ar' => $ar, 'is_core' => $core, 'sort' => $sort++]);
         }
 
-        $bundles = [
-            'loyalty' => ['Loyalty', 'الولاء', [
-                ['loyalty_card', 'Loyalty Card', 'بطاقة الولاء'],
-                ['spin_wheel', 'Spinning Wheel', 'عجلة الحظ'],
-                ['scratch_win', 'Scratch and Win', 'اكشط واربح'],
-            ]],
-            'marketing' => ['Offers and Smart Marketing', 'العروض والتسويق الذكي', [
-                ['offers', 'Offers slider', 'شريط العروض'],
-                ['events', 'Events', 'المناسبات'],
-                ['themes', 'Themes', 'السمات'],
-                ['campaigns', 'Smart Campaigns', 'الحملات الذكية'],
-            ]],
-            'engagement' => ['Reviews and Engagement', 'التقييمات والتفاعل', [
-                ['google_review', 'Google review link', 'رابط تقييم Google'],
-                ['survey', 'Satisfaction survey', 'استبيان الرضا'],
-                ['monthly_draw', 'Monthly draw', 'السحب الشهري'],
-            ]],
-        ];
+        foreach (PlanCatalog::PLANS as $key => $tier) {
+            [$en, $ar] = self::PLAN_NAMES[$key];
+            $bundle = Bundle::updateOrCreate(['key' => $key], ['name_en' => $en, 'name_ar' => $ar, 'tier' => $tier, 'sort' => $tier, 'is_active' => true]);
+            $bundle->features()->sync(Feature::whereIn('key', PlanCatalog::featureKeys($key))->pluck('id'));
 
-        $sort = 0;
-        foreach ($bundles as $key => [$en, $ar, $features]) {
-            $bundle = Bundle::updateOrCreate(['key' => $key], ['name_en' => $en, 'name_ar' => $ar, 'sort' => $sort++, 'is_active' => true]);
-            $ids = [];
-            foreach ($features as $i => [$fkey, $fen, $far]) {
-                $ids[] = Feature::updateOrCreate(['key' => $fkey], ['name_en' => $fen, 'name_ar' => $far, 'is_core' => false, 'sort' => $i])->id;
+            if (! Price::where('bundle_id', $bundle->id)->exists()) {
+                foreach (PlanCatalog::PERIODS as $period => $months) {
+                    Price::create(['bundle_id' => $bundle->id, 'period' => $period, 'amount' => PlanCatalog::DEFAULT_PRICES[$key] * $months, 'currency' => 'USD', 'active_from' => now()->toDateString()]);
+                }
             }
-            $bundle->features()->sync($ids);
         }
     }
 }

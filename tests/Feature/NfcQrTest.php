@@ -210,8 +210,22 @@ class NfcQrTest extends TestCase
         });
     }
 
+    /** Analytics is a Growth benefit (12). */
+    private function growth(): void
+    {
+        app(\App\Services\SubscriptionService::class)->create($this->business, \App\Models\Bundle::where('key', 'growth')->first(), ['amount' => 15, 'currency' => 'USD', 'period' => 'monthly', 'starts_at' => now()->subDay(), 'expires_at' => null, 'grace_days' => 3], $this->admin);
+    }
+
+    public function test_analytics_are_a_growth_benefit(): void
+    {
+        $this->actingAs($this->owner)->get(route('dashboard.analytics'))->assertForbidden();
+        $this->growth();
+        $this->get(route('dashboard.analytics'))->assertOk();
+    }
+
     public function test_analytics_show_real_counts_by_source_and_export_csv(): void
     {
+        $this->growth();
         $card = $this->card();
         $this->phone()->get('/t/'.$card->uid);
         $this->phone()->get('/t/'.$card->uid);
@@ -232,6 +246,7 @@ class NfcQrTest extends TestCase
 
     public function test_analytics_never_mix_businesses_and_respect_staff_permission(): void
     {
+        $this->growth();
         $other = Business::factory()->create();
         $theirCard = $this->card($other);
         $this->phone()->get('/t/'.$theirCard->uid);

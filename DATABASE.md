@@ -23,7 +23,7 @@ Database: `astrea_platform` (MariaDB 10.4, utf8mb4). Tests: `astrea_platform_tes
 **businesses**: id, uuid, slug (unique, not in reserved list), name_en, name_ar, category, timezone (e.g. `Asia/Beirut`), default_locale, currency, status (`active|suspended|archived`), is_demo, contact_phone, contact_email, address, latitude, longitude, created_by, timestamps, soft deletes.
 
 ## 3. Catalogue, subscriptions and billing [P1 tables, P2 UI]
-**bundles**: id, key (`loyalty|marketing|engagement`), name_en/ar, description_en/ar, is_active, sort.
+**bundles**: id, key, name_en/ar, description_en/ar, is_active, sort, tier [2026-12-20]. Plans = `essential` (tier 1), `growth` (2), `premium` (3); each includes the lower tiers' features (`PlanCatalog`). Retired bundles `loyalty|marketing|engagement` keep tier null and is_active false.
 **features**: id, key (e.g. `loyalty_card`, `spin_wheel`, `scratch_win`, `offers`, `events`, `themes`, `campaigns`, `google_review`, `survey`, `monthly_draw`), name_en/ar, description_en/ar, is_core (core = always on, e.g. public page), sort.
 **bundle_features**: bundle_id, feature_id. Super Admin edits bundle contents here.
 **prices**: id, bundle_id (null = base plan), period (`monthly|yearly|one_time`), amount, currency, active_from, active_to.
@@ -31,6 +31,9 @@ Database: `astrea_platform` (MariaDB 10.4, utf8mb4). Tests: `astrea_platform_tes
 **subscriptions**: id, business_id, bundle_id (null = base plan), price_id, amount, currency, period, starts_at, expires_at, grace_days, grace_ends_at, status (`scheduled|active|grace|expired|cancelled`), warned_7d_at, warned_3d_at, warned_expired_at, activation_request_id, cancelled_at, cancel_reason, notes, created_by, timestamps. Rule (service-enforced, row-locked): at most one open (scheduled/active/grace) subscription per business + bundle. [P2]
 **business_features**: id, business_id, feature_id, subscription_id, status (`locked|active|grace|expired`), unlocked_by, unlocked_at, locked_at. **The single server-side source of truth for "is this feature on?"** Default for every optional feature = `locked`.
 **activation_requests.bundle_id** is nullable [P2]: null = owner's request to renew the base plan.
+**activation_requests plan quote** [2026-12-20]: current_bundle_id (plan when asked), period (`monthly|yearly`), quoted_amount, quoted_currency (price at request time), receipt_path (private disk). One pending request per business (service-enforced, row-locked).
+**subscriptions review flag** [2026-12-20]: review_flagged_at, review_note (`legacy_bundle` = pre-plans subscription to move to a plan). Recording a plan cancels the other open subscriptions (`cancel_reason = replaced_by_plan:<key>`).
+**settings `payment_instructions`** (business_id null): {en, ar, receipt_required}.
 **activation_requests payment report** [2026-12-19]: payment_amount, payment_currency, payment_reference (reported by the owner, optional), payment_verified_at, payment_verified_by (Super Admin). Verification never enables a bundle; approval does.
 
 **businesses.suspension_cause** [P2]: null | `manual` | `base_plan_expired`.

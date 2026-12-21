@@ -104,6 +104,7 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('/prices', [Admin\PriceController::class, 'index'])->name('prices.index');
         Route::post('/prices', [Admin\PriceController::class, 'store'])->name('prices.store');
+        Route::post('/prices/payment', [Admin\PriceController::class, 'payment'])->name('prices.payment');
         Route::post('/prices/{price}/end', [Admin\PriceController::class, 'end'])->name('prices.end');
         Route::get('/themes', [Admin\ThemeController::class, 'index'])->name('themes.index');
         Route::get('/themes/new', [Admin\ThemeController::class, 'form'])->name('themes.create');
@@ -115,6 +116,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/requests/{activationRequest}', [Admin\ActivationRequestController::class, 'show'])->name('requests.show');
         Route::post('/requests/{activationRequest}/approve', [Admin\ActivationRequestController::class, 'approve'])->name('requests.approve');
         Route::post('/requests/{activationRequest}/verify-payment', [Admin\ActivationRequestController::class, 'verifyPayment'])->name('requests.verify-payment');
+        Route::get('/requests/{activationRequest}/receipt', [Admin\ActivationRequestController::class, 'receipt'])->name('requests.receipt');
         Route::post('/requests/{activationRequest}/reject', [Admin\ActivationRequestController::class, 'reject'])->name('requests.reject');
 
         Route::get('/subscriptions', [Admin\SubscriptionController::class, 'index'])->name('subscriptions.index');
@@ -164,8 +166,11 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/notifications/read-all', [Dashboard\NotificationController::class, 'readAll'])->name('notifications.read-all');
         Route::post('/notifications/{id}/read', [Dashboard\NotificationController::class, 'read'])->name('notifications.read');
 
-        Route::get('/bundles', [Dashboard\BundleController::class, 'index'])->name('bundles.index');
-        Route::post('/bundles/{bundle}/request', [Dashboard\BundleController::class, 'request'])->middleware('permission:owner')->name('bundles.request');
+        // Plans & Features (owner decision 2026-12-20). /dashboard/bundles stays as an old link.
+        Route::get('/plans', [Dashboard\PlanController::class, 'index'])->name('plans.index');
+        Route::get('/plans/status', [Dashboard\PlanController::class, 'status'])->name('plans.status');
+        Route::post('/plans/{bundle}/request', [Dashboard\PlanController::class, 'request'])->middleware(['permission:owner', 'throttle:uploads'])->name('plans.request');
+        Route::redirect('/bundles', '/dashboard/plans')->name('bundles.index');
 
         Route::get('/billing', Dashboard\BillingController::class)->middleware('permission:billing.view')->name('billing');
 
@@ -263,7 +268,7 @@ Route::middleware(['auth'])->group(function () {
                 Route::post('/draw/{draw}/{action}', [Dashboard\EngagementController::class, 'drawAction'])->whereNumber('draw')->whereIn('action', ['pick', 'again', 'confirm'])->name('draw.action');
             });
         });
-        Route::middleware('permission:analytics.view')->group(function () {
+        Route::middleware(['feature:analytics', 'permission:analytics.view'])->group(function () {
             Route::get('/analytics', [Dashboard\AnalyticsController::class, 'show'])->name('analytics');
             Route::get('/analytics.csv', [Dashboard\AnalyticsController::class, 'csv'])->name('analytics.csv');
         });

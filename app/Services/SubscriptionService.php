@@ -63,6 +63,9 @@ class SubscriptionService
                 'created_by' => $actor->id,
             ])->save();
 
+            if ($bundle?->isPlan()) {
+                $this->replaceOtherPlans($sub, $bundle, $actor);
+            }
             if ($bundle && $sub->status === 'active') {
                 $this->entitlements->unlockBundle($business, $bundle, $sub, $actor);
             }
@@ -206,8 +209,14 @@ class SubscriptionService
         }
         $this->audit->log('subscription.expired', $sub);
 
-        if ($bundle === null) {
+        if ($this->isBase($sub)) {
+            if ($this->hasOpenBase($sub)) {
+                $this->notify($sub, 'expired');
+
+                return;
+            }
             // Owner decision 2026-12-17: an ended base plan suspends the page and dashboard. Data is kept.
+            // Since 2026-12-20 the plan (Essential/Growth/Premium) is the base plan.
             $this->suspendForBasePlan($this->businessOf($sub));
             $this->notify($sub, 'suspended');
 
@@ -231,7 +240,7 @@ class SubscriptionService
     /** A base plan became active again: lift only a suspension that the system made itself. */
     private function reactivateAfterBasePlan(Subscription $sub, ?User $actor): void
     {
-        if ($sub->bundle_id !== null || $sub->status !== 'active') {
+        if (! $this->isBase($sub) || $sub->status !== 'active') {
             return;
         }
 
@@ -250,6 +259,41 @@ class SubscriptionService
         })->where('status', 'active')->get();
 
         Notification::send($recipients, new SubscriptionStage($sub, $stage));
+    }
+
+    /** The base plan of old (no bundle) or a plan: either one keeps the page and dashboard open. */
+    private function isBase(Subscription $sub): bool
+    {
+        return $sub->bundle_id === null || (bool) Bundle::whereKey($sub->bundle_id)->whereNotNull('tier')->exists();
+    }
+
+    private function hasOpenBase(Subscription $sub): bool
+    {
+        return Subscription::where('business_id', $sub->business_id)->whereKeyNot($sub->id)->whereIn('status', self::OPEN)
+            ->where(fn ($q) => $q->whereNull('bundle_id')->orWhereIn('bundle_id', Bundle::whereNotNull('tier')->select('id')))
+            ->exists();
+    }
+
+    /**
+     * A business has one plan. Recording a plan ends every other open plan, old base plan and
+     * retired bundle of the business: now if the new plan starts now, otherwise when it starts.
+     * Saved settings and data of features that end are kept (only access is locked).
+     */
+    private function replaceOtherPlans(Subscription $new, Bundle $plan, User $actor): void
+    {
+        $others = Subscription::where('business_id', $new->business_id)->whereKeyNot($new->id)->whereIn('status', self::OPEN)
+            ->get();
+
+        foreach ($others as $old) {
+            $before = $old->only(['status', 'expires_at']);
+            if ($new->status === 'active') {
+                $old->forceFill(['status' => 'cancelled', 'cancelled_at' => now(), 'cancel_reason' => 'replaced_by_plan:'.$plan->key, 'review_flagged_at' => null])->save();
+            } else {
+                $end = $old->expires_at && $old->expires_at->lt($new->starts_at) ? $old->expires_at : $new->starts_at;
+                $old->forceFill(['expires_at' => $end, 'grace_days' => 0, 'review_flagged_at' => null])->save();
+            }
+            $this->audit->log('subscription.replaced', $old, before: $before, after: $old->only(['status', 'expires_at']) + ['by_plan' => $plan->key, 'new_subscription_id' => $new->id], actor: $actor);
+        }
     }
 
     private function hasOtherOpen(Subscription $sub): bool

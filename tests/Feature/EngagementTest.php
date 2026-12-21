@@ -52,7 +52,7 @@ class EngagementTest extends TestCase
 
     private function unlock(Business $b): void
     {
-        $bundle = $this->platform(fn () => Bundle::where('key', 'engagement')->first());
+        $bundle = $this->platform(fn () => Bundle::where('key', 'premium')->first());
         app(SubscriptionService::class)->create($b, $bundle, ['period' => 'monthly', 'amount' => 10, 'currency' => 'USD', 'starts_at' => now()->subDay(), 'expires_at' => now()->addMonths(2), 'grace_days' => 3], $this->admin);
     }
 

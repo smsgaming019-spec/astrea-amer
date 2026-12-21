@@ -26,8 +26,8 @@ class RenewalController extends Controller
         // Tenant scope is set to the owner's business by SetTenantContext.
         return view('renewal.show', [
             'business' => $user->business()->first(),
-            'ended' => Subscription::whereNull('bundle_id')->where('status', 'expired')->latest('expires_at')->first(),
-            'pending' => ActivationRequest::whereNull('bundle_id')->where('status', 'pending')->latest('id')->first(),
+            'ended' => $this->ended(),
+            'pending' => ActivationRequest::where('status', 'pending')->latest('id')->first(),
         ]);
     }
 
@@ -37,8 +37,20 @@ class RenewalController extends Controller
         abort_unless($user->isRenewalOnly(), 403);
 
         $data = $request->validate(['message' => ['nullable', 'string', 'max:1000']]);
-        $activations->request($user->business()->first(), null, $user, $data['message'] ?? null);
+        // Renew the plan that ended (or the old base plan). Same plan, its own period; ASTREA confirms the price.
+        $ended = $this->ended();
+        $plan = $ended?->bundle_id ? \App\Models\Bundle::whereKey($ended->bundle_id)->whereNotNull('tier')->first() : null;
+        $period = in_array($ended?->period, array_keys(\App\Support\PlanCatalog::PERIODS), true) ? $ended->period : 'monthly';
+        $activations->request($user->business()->first(), $plan, $user, $data['message'] ?? null, [], $plan ? $period : null);
 
         return redirect()->route('renewal.show')->with('status', __('renewal.sent'));
+    }
+
+    /** The base plan or plan whose end suspended the business. */
+    private function ended(): ?Subscription
+    {
+        return Subscription::where('status', 'expired')
+            ->where(fn ($q) => $q->whereNull('bundle_id')->orWhereIn('bundle_id', \App\Models\Bundle::whereNotNull('tier')->select('id')))
+            ->latest('expires_at')->first();
     }
 }

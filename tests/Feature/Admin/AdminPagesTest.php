@@ -34,7 +34,7 @@ class AdminPagesTest extends TestCase
         $this->get('/admin/subscriptions/create')->assertOk()->assertSee(__('admin.no_active_businesses'));
         $this->get('/admin/invoices')->assertOk()->assertSee(__('admin.no_invoices'));
         $this->get('/admin/invoices/create')->assertOk()->assertSee(__('admin.no_businesses'));
-        $this->get('/admin/prices')->assertOk()->assertSee(__('admin.no_prices'));
+        $this->get('/admin/prices')->assertOk()->assertSee('25.00 USD'); // plan sheet prices are seeded
         $this->get('/admin/notifications')->assertOk()->assertSee(__('admin.no_notifications'));
         $this->get('/admin/search')->assertOk()->assertSee(__('admin.search_hint_title'));
     }
@@ -48,10 +48,10 @@ class AdminPagesTest extends TestCase
         app(\App\Services\EntitlementService::class)->syncLockedFeatures($business);
         $owner = User::factory()->owner($business)->create();
         $staff = User::factory()->staff($business)->create();
-        $bundle = Bundle::where('key', 'loyalty')->first();
+        $bundle = Bundle::where('key', 'premium')->first();
 
         $request = app(ActivationService::class)->request($business, $bundle, $owner, 'Please unlock');
-        $sub = app(SubscriptionService::class)->create($business, Bundle::where('key', 'marketing')->first(), [
+        $sub = app(SubscriptionService::class)->create($business, Bundle::where('key', 'growth')->first(), [
             'amount' => 20, 'currency' => 'USD', 'period' => 'monthly', 'starts_at' => now()->subDay(), 'expires_at' => now()->addDays(5), 'grace_days' => 3,
         ], $admin);
         $invoice = app(InvoiceService::class)->createDraft($business, ['currency' => 'USD', 'items' => [['description' => 'Marketing, 1 month', 'quantity' => 1, 'unit_price' => 20]], 'subscription_id' => $sub->id], $admin);

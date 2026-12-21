@@ -141,3 +141,52 @@ document.querySelector('[data-nav-toggle]')?.addEventListener('click', (event) =
     button.setAttribute('aria-expanded', String(open));
     nav.classList.toggle('hidden', !open);
 });
+
+/*
+ * Plain dialogs: [data-open-dialog="id"] opens <dialog id>, [data-close-dialog] closes it.
+ * A dialog marked data-open-on-load opens at once (it came back with validation errors).
+ */
+document.addEventListener('click', (event) => {
+    const opener = event.target.closest('[data-open-dialog]');
+    if (opener) {
+        const d = document.getElementById(opener.dataset.openDialog);
+        if (d && !d.open) { d.showModal(); d.opener = opener; }
+        return;
+    }
+    const closer = event.target.closest('[data-close-dialog]');
+    if (closer) closer.closest('dialog')?.close();
+});
+document.querySelectorAll('dialog[data-open-on-load]').forEach((d) => d.showModal());
+document.querySelectorAll('dialog.plan-dialog').forEach((d) => {
+    d.addEventListener('close', () => d.opener?.focus());
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+});
+
+/*
+ * Plan watch: while a request waits, check every 20 s whether ASTREA decided. On a change, show a
+ * note with a button to reload — never a forced reload, so unsaved work on the page is kept.
+ */
+const planWatch = document.querySelector('[data-plan-watch]');
+if (planWatch && planWatch.dataset.requestStatus === 'pending') {
+    const startPlan = planWatch.dataset.planKey || '';
+    const timer = setInterval(async () => {
+        if (document.hidden) return;
+        try {
+            const res = await fetch(planWatch.dataset.planWatch, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+            if (!res.ok) return;
+            const s = await res.json();
+            if (s.request_status === 'pending') return;
+            clearInterval(timer);
+            const approved = (s.plan || '') !== startPlan;
+            const note = document.createElement('div');
+            note.className = 'flash flash-success plan-changed';
+            note.setAttribute('role', 'status');
+            note.innerHTML = `<span class="plan-changed__mark" aria-hidden="true"></span><span></span><button type="button" class="btn btn-sm"></button>`;
+            note.querySelector('span:nth-child(2)').textContent = approved ? planWatch.dataset.approvedText : planWatch.dataset.rejectedText;
+            note.querySelector('button').textContent = planWatch.dataset.reloadText;
+            note.querySelector('button').addEventListener('click', () => window.location.reload());
+            if (approved) note.classList.add('is-approved');
+            planWatch.before(note);
+        } catch { /* offline: try again next time */ }
+    }, 20000);
+}

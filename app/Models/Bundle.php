@@ -13,15 +13,21 @@ class Bundle extends Model
 
     use HasFactory;
 
-    protected $fillable = ['key', 'name_en', 'name_ar', 'description_en', 'description_ar', 'is_active', 'sort'];
+    protected $fillable = ['key', 'tier', 'name_en', 'name_ar', 'description_en', 'description_ar', 'is_active', 'sort'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'tier' => 'integer'];
     }
 
     public function features(): BelongsToMany
     {
         return $this->belongsToMany(Feature::class, 'bundle_features');
+    }
+
+    /** A plan (Essential/Growth/Premium) rather than a retired bundle. */
+    public function isPlan(): bool
+    {
+        return $this->tier !== null;
     }
 }

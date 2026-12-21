@@ -62,7 +62,7 @@ class LoyaltyTest extends TestCase
 
     private function unlock(Business $business): void
     {
-        $bundle = $this->platform(fn () => Bundle::where('key', 'loyalty')->first());
+        $bundle = $this->platform(fn () => Bundle::where('key', 'premium')->first());
         app(SubscriptionService::class)->create($business, $bundle, ['period' => 'monthly', 'amount' => 10, 'currency' => 'USD', 'starts_at' => now()->subDay(), 'expires_at' => now()->addMonth(), 'grace_days' => 3], $this->admin);
     }
 
@@ -115,8 +115,10 @@ class LoyaltyTest extends TestCase
 
     public function test_locked_bundle_shows_the_notice_and_issues_no_token(): void
     {
-        $bundle = $this->platform(fn () => Bundle::where('key', 'loyalty')->first());
-        app(\App\Services\EntitlementService::class)->lockBundle($this->business, $bundle, $this->admin, 'test');
+        // Downgrade to Growth: Premium is replaced, the loyalty card locks, its data stays.
+        $growth = $this->platform(fn () => Bundle::where('key', 'growth')->first());
+        app(SubscriptionService::class)->create($this->business, $growth, ['period' => 'monthly', 'amount' => 15, 'currency' => 'USD', 'starts_at' => now(), 'expires_at' => now()->addMonth(), 'grace_days' => 3], $this->admin);
+        $this->assertFalse(app(\App\Services\EntitlementService::class)->isEnabled($this->business->fresh(), 'loyalty_card'));
         $this->withHeader('User-Agent', self::PHONE_UA)->get('/t/'.$this->card->uid)->assertOk()->assertSee(__('nfc.public.loyalty_not_ready'));
         $this->assertSame(0, $this->platform(fn () => TapToken::count()));
     }

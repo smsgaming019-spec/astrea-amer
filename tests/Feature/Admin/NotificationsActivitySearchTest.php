@@ -43,8 +43,10 @@ class NotificationsActivitySearchTest extends TestCase
     public function test_mark_all_read(): void
     {
         $owner = User::factory()->owner($this->business)->create();
-        app(ActivationService::class)->request($this->business, Bundle::where('key', 'loyalty')->first(), $owner, null);
-        app(ActivationService::class)->request($this->business, Bundle::where('key', 'marketing')->first(), $owner, null);
+        app(ActivationService::class)->request($this->business, Bundle::where('key', 'premium')->first(), $owner, null);
+        // One request at a time per business: a second business sends the second one.
+        $other = Business::factory()->create();
+        app(ActivationService::class)->request($other, Bundle::where('key', 'growth')->first(), User::factory()->owner($other)->create(), null);
 
         $this->get('/admin/notifications?show=unread')->assertSee(__('admin.mark_all_read'));
         $this->post('/admin/notifications/read-all')->assertSessionHas('success');

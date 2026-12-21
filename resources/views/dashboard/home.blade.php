@@ -65,8 +65,8 @@
                 <h2 id="how-bundles-h" class="font-semibold text-[15px]">{{ __('owner.how_bundles') }}</h2>
                 <p class="text-[13px] text-mute mt-1 mb-3">{{ __('owner.how_bundles_text') }}</p>
                 <ul class="space-y-2">
-                    @foreach (\App\Models\Bundle::where('is_active', true)->whereIn('key', \App\Http\Controllers\Dashboard\BundleController::DEMOS)->orderBy('sort')->get() as $b)
-                        <li><button type="button" class="btn btn-quiet w-full justify-between" data-demo-open="{{ $b->key }}" data-demo-name="{{ $b->label }}" data-demo-tour="1" aria-haspopup="dialog"><span>{{ $b->label }}</span><span aria-hidden="true">▶</span></button></li>
+                    @foreach (\App\Support\PlanCatalog::plans()->filter(fn ($p) => isset(\App\Http\Controllers\Dashboard\PlanController::DEMOS[$p->key])) as $b)
+                        <li><button type="button" class="btn btn-quiet w-full justify-between" data-demo-open="{{ \App\Http\Controllers\Dashboard\PlanController::DEMOS[$b->key] }}" data-demo-name="{{ $b->label }}" data-demo-tour="1" aria-haspopup="dialog"><span>{{ $b->label }}</span><span aria-hidden="true">▶</span></button></li>
                     @endforeach
                 </ul>
             </section>

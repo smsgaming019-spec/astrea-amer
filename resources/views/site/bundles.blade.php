@@ -1,8 +1,9 @@
 <x-layouts.site :title="__('web.bundles.title')" page="bundles">
     @php
-        // Only bundles the Super Admin keeps active are shown. Copy per bundle lives in lang/*/web.php.
-        $shown = $bundles->filter(fn ($b) => in_array($b->key, ['loyalty', 'marketing', 'engagement'], true))->values();
+        // The plan catalog (App\Support\PlanCatalog) and the current prices. Nothing here is invented.
+        $plans = \App\Support\PlanCatalog::plans();
         $money = fn ($p) => number_format((float) $p->amount, (float) $p->amount == floor((float) $p->amount) ? 0 : 2);
+        $demos = \App\Http\Controllers\Dashboard\PlanController::DEMOS;
     @endphp
     <section class="page-hero t-light sheet" data-theme="light" aria-labelledby="bd-h">
         <div class="wrap page-hero__grid">
@@ -11,11 +12,10 @@
                 <h1 class="display" id="bd-h" data-enter>{{ __('web.bundles.headline') }}</h1>
                 <p class="lede" data-enter>{{ __('web.bundles.lede') }}</p>
             </div>
-            {{-- Switches: the base is always on, each bundle waits for a request --}}
+            {{-- Switches: each plan switches on everything below it --}}
             <div class="page-hero__art" aria-hidden="true">
-                <div class="plan" data-demo-switch="0"><div class="plan__head"><span class="plan__name">{{ __('web.bundle_names.base') }}</span><span class="switch is-on"></span></div></div>
-                @foreach ($shown as $i => $b)
-                    <div class="plan" data-demo-switch="{{ $i + 1 }}"><div class="plan__head"><span class="plan__name">{{ __('web.bundle_names.'.$b->key) }}</span><span class="switch"></span></div></div>
+                @foreach ($plans as $i => $plan)
+                    <div class="plan" data-demo-switch="{{ $i }}"><div class="plan__head"><span class="plan__name">{{ $plan->label }}</span><span @class(['switch', 'is-on' => $i === 0])></span></div></div>
                 @endforeach
             </div>
         </div>
@@ -29,33 +29,30 @@
                 <p class="lede">{{ __('web.bundles.features_lede') }}</p>
             </div>
             <div class="bundle-list">
-                <article class="bundle t-light" id="base">
-                    <div class="bundle__head">
-                        <span class="bundle__n">{{ __('web.bundles.always_on') }}</span>
-                        <h3>{{ __('web.bundle_names.base') }}</h3>
-                        <span class="tag tag--live">{{ __('web.bundles.included') }}</span>
-                    </div>
-                    <ul class="ticks">
-                        @foreach (__('web.bundles.items.base') as $item)<li>{{ $item }}</li>@endforeach
-                    </ul>
-                </article>
-                @foreach ($shown as $i => $b)
-                    <article class="bundle t-light" id="{{ $b->key }}">
+                @foreach ($plans as $i => $plan)
+                    @php $monthly = ($bundlePrices[$plan->id] ?? collect())->firstWhere('period', 'monthly'); @endphp
+                    <article class="bundle t-light" id="{{ $plan->key }}">
                         <div class="bundle__head">
-                            <span class="bundle__n">{{ __('web.bundles.bundle_n', ['n' => $i + 1]) }}</span>
-                            <h3>{{ __('web.bundle_names.'.$b->key) }}</h3>
-                            <span class="tag">{{ __('web.bundles.on_request') }}</span>
-                            <a class="link" href="{{ site_url('site.demos') }}#{{ $b->key }}"><span>{{ __('web.try_demo') }}</span><svg class="i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                            <span class="bundle__n">{{ __('plans.benefits_count', ['count' => \App\Support\PlanCatalog::benefitCount($plan->key)]) }}</span>
+                            <h3>{{ $plan->label }}</h3>
+                            <span @class(['tag', 'tag--live' => $i === 0])>@if ($monthly){{ $money($monthly) }} {{ $monthly->currency }} {{ __('plans.per_month') }}@else{{ __('plans.price_on_request') }}@endif</span>
+                            @if ($demos[$plan->key] ?? null)
+                                <a class="link" href="{{ site_url('site.demos') }}#{{ $demos[$plan->key] }}"><span>{{ __('web.try_demo') }}</span><svg class="i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                            @endif
                         </div>
-                        <ul class="ticks">
-                            @foreach (__('web.bundles.items.'.$b->key) as $item)<li>{{ $item }}</li>@endforeach
-                        </ul>
+                        <p class="mt-1">{{ __('plans.tagline.'.$plan->key) }}</p>
+                        @foreach (\App\Support\PlanCatalog::GROUPS as $group => $tier)
+                            @continue($tier !== $plan->tier)
+                            <p class="eyebrow mt-2">{{ __('plans.groups.'.$group) }}</p>
+                            <ul class="ticks">
+                                @foreach (\App\Support\PlanCatalog::benefits()->where('group', $group) as $item)<li>{{ $item['text'] }}</li>@endforeach
+                            </ul>
+                        @endforeach
                     </article>
                 @endforeach
             </div>
         </div>
     </section>
-
     <section class="section t-ink" data-theme="dark" aria-labelledby="tr-h">
         <div class="wrap">
             <h2 class="h2" id="tr-h">{{ __('web.bundles.trust_title') }}</h2>
@@ -86,10 +83,7 @@
             </div>
             <dl class="specs">
                 @php
-                    $rows = [[__('web.bundle_names.base'), $basePrices]];
-                    foreach ($bundles as $b) {
-                        $rows[] = [in_array($b->key, ['loyalty', 'marketing', 'engagement'], true) ? __('web.bundle_names.'.$b->key) : $b->label, $bundlePrices[$b->id] ?? collect()];
-                    }
+                    $rows = $plans->map(fn ($plan) => [$plan->label, ($bundlePrices[$plan->id] ?? collect())->sortBy(fn ($p) => $p->period === 'monthly' ? 0 : 1)])->all();
                 @endphp
                 @foreach ($rows as [$name, $prices])
                     <div>

@@ -21,7 +21,8 @@ class SubscriptionRequest extends FormRequest
 
         return [
             'business_id' => [$fromRequest ? 'prohibited' : 'required', 'integer', 'exists:businesses,id'],
-            'bundle_id' => [$fromRequest ? 'prohibited' : 'nullable', 'integer', 'exists:bundles,id'],
+            // Only plans are recorded now (owner decision 2026-12-20); retired bundles stay in history.
+            'bundle_id' => [$fromRequest ? 'prohibited' : 'required', 'integer', Rule::exists('bundles', 'id')->whereNotNull('tier')->where('is_active', true)],
             'price_id' => ['nullable', 'integer', 'exists:prices,id'],
             'amount' => ['required_without:price_id', 'nullable', 'numeric', 'min:0', 'max:9999999'],
             'currency' => ['required_without:price_id', 'nullable', 'string', 'size:3', 'alpha'],

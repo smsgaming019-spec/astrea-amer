@@ -45,8 +45,8 @@ class SubscriptionController extends Controller
     {
         return view('admin.subscriptions.create', [
             'businesses' => Business::where('is_demo', false)->where('status', 'active')->orderBy('name_en')->get(['id', 'name_en', 'name_ar', 'currency', 'timezone']),
-            'bundles' => Bundle::orderBy('sort')->get(),
-            'prices' => Price::whereNull('active_to')->get(),
+            'bundles' => Bundle::whereNotNull('tier')->where('is_active', true)->orderBy('tier')->get(),
+            'prices' => Price::whereNull('active_to')->whereIn('bundle_id', Bundle::whereNotNull('tier')->select('id'))->get(),
             'selectedBusiness' => $request->integer('business') ?: null,
             'selectedBundle' => $request->integer('bundle') ?: null,
         ]);

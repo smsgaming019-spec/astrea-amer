@@ -37,10 +37,9 @@ class QaCrawlTest extends TestCase
 
         $pages = app(PageService::class);
         $this->platform(fn () => $pages->publish($pages->ensure($this->business, $admin), $admin));
-        foreach (['loyalty', 'marketing', 'engagement'] as $key) {
-            $bundle = $this->platform(fn () => Bundle::where('key', $key)->first());
-            app(SubscriptionService::class)->create($this->business, $bundle, ['period' => 'monthly', 'amount' => 10, 'currency' => 'USD', 'starts_at' => now()->subDay(), 'expires_at' => now()->addMonths(2), 'grace_days' => 3], $admin);
-        }
+        // Premium includes every tool.
+        $bundle = $this->platform(fn () => Bundle::where('key', 'premium')->first());
+        app(SubscriptionService::class)->create($this->business, $bundle, ['period' => 'monthly', 'amount' => 25, 'currency' => 'USD', 'starts_at' => now()->subDay(), 'expires_at' => now()->addMonths(2), 'grace_days' => 3], $admin);
     }
 
     /** @return list<string> GET urls of named routes with this prefix and no required parameters */
@@ -49,6 +48,7 @@ class QaCrawlTest extends TestCase
         $skip = [
             'admin.businesses.analytics.csv', 'admin.nfc.export', // downloads, covered elsewhere
             'dashboard.analytics.csv', 'dashboard.cards.qr',
+            'dashboard.bundles.index', // old address, redirects to the plans page
         ];
 
         return collect(Router::getRoutes()->getRoutes())

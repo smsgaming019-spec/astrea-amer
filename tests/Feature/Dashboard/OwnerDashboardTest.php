@@ -44,7 +44,7 @@ class OwnerDashboardTest extends TestCase
         foreach (['en', 'ar'] as $locale) {
             $this->owner->forceFill(['locale' => $locale])->save();
             $this->actingAs($this->owner->fresh());
-            foreach (['dashboard.home', 'dashboard.notifications.index', 'dashboard.bundles.index', 'dashboard.billing', 'dashboard.profile.edit', 'dashboard.staff.index', 'dashboard.staff.create', 'dashboard.page.edit', 'dashboard.page.preview'] as $route) {
+            foreach (['dashboard.home', 'dashboard.notifications.index', 'dashboard.plans.index', 'dashboard.billing', 'dashboard.profile.edit', 'dashboard.staff.index', 'dashboard.staff.create', 'dashboard.page.edit', 'dashboard.page.preview'] as $route) {
                 $this->get(route($route))->assertOk();
             }
         }
@@ -69,7 +69,7 @@ class OwnerDashboardTest extends TestCase
         $this->get(route('dashboard.billing'))->assertForbidden();
         $this->get(route('dashboard.profile.edit'))->assertForbidden();
         $this->get(route('dashboard.staff.index'))->assertForbidden();
-        $this->post(route('dashboard.bundles.request', Bundle::first()))->assertForbidden();
+        $this->post(route('dashboard.plans.request', Bundle::first()), ['period' => 'monthly'])->assertForbidden();
 
         $editor = $this->staffWith(['page.edit']);
         $this->actingAs($editor)->get(route('dashboard.page.edit'))->assertOk();
@@ -116,12 +116,12 @@ class OwnerDashboardTest extends TestCase
     public function test_owner_requests_a_locked_bundle_once_and_hears_the_decision(): void
     {
         $bundle = Bundle::first();
-        $this->actingAs($this->owner)->get(route('dashboard.bundles.index'))->assertSee($bundle->name_en)->assertSee(__('owner.request_activation'));
+        $this->actingAs($this->owner)->get(route('dashboard.plans.index'))->assertSee($bundle->name_en)->assertSee(__('owner.request_activation'));
 
-        $this->post(route('dashboard.bundles.request', $bundle), ['message' => 'Please'])->assertRedirect();
-        $this->post(route('dashboard.bundles.request', $bundle))->assertRedirect();
+        $this->post(route('dashboard.plans.request', $bundle), ['period' => 'monthly', 'message' => 'Please'])->assertRedirect();
+        $this->post(route('dashboard.plans.request', $bundle), ['period' => 'monthly'])->assertSessionHasErrors('bundle_id');
         $this->assertSame(1, $this->platform(fn () => ActivationRequest::where('business_id', $this->business->id)->count()));
-        $this->get(route('dashboard.bundles.index'))->assertDontSee(route('dashboard.bundles.request', $bundle));
+        $this->get(route('dashboard.plans.index'))->assertDontSee(route('dashboard.plans.request', $bundle))->assertSee(__('owner.pending_approval'));
 
         $admin = User::factory()->superAdmin()->withTwoFactor()->create();
         $request = $this->platform(fn () => ActivationRequest::first());

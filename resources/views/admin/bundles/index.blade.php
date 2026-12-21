@@ -10,8 +10,13 @@
                         <x-admin.status :value="$bundle->is_active ? 'active' : 'inactive'" />
                     </div>
                     <p class="text-mute mt-1 max-w-[60ch]">{{ (app()->getLocale() === 'ar' ? $bundle->description_ar : $bundle->description_en) ?: __('admin.no_description') }}</p>
-                    @if (in_array($bundle->key, \App\Http\Controllers\Dashboard\BundleController::DEMOS, true))
-                        <x-demo.buttons :bundle="$bundle" class="mt-4" />
+                    @if ($bundle->isPlan())
+                        <p class="text-[13px] mt-2">{{ __('plans.benefits_count', ['count' => \App\Support\PlanCatalog::benefitCount($bundle->key)]) }} · {{ __('plans.tagline.'.$bundle->key) }}</p>
+                    @else
+                        <p class="text-[13px] mt-2 text-mute">{{ __('admin.retired_bundle') }}</p>
+                    @endif
+                    @if ($demo = \App\Http\Controllers\Dashboard\PlanController::DEMOS[$bundle->key] ?? null)
+                        <x-demo.buttons :bundle="$bundle" :demo="$demo" class="mt-4" />
                     @endif
                     <table class="table mt-4">
                         <thead><tr><th>{{ __('admin.feature') }}</th><th>{{ __('admin.description') }}</th><th></th></tr></thead>

@@ -41,7 +41,7 @@ class BusinessManagementTest extends TestCase
         $this->assertSame('USD', $business->currency);
 
         $rows = $this->platform(fn () => BusinessFeature::where('business_id', $business->id)->get());
-        $this->assertSame(10, $rows->count());
+        $this->assertSame(12, $rows->count());
         $this->assertTrue($rows->every(fn ($r) => $r->status === 'locked'));
         $this->assertTrue(AuditLog::where('action', 'business.created')->exists());
     }

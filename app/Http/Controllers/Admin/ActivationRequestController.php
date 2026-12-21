@@ -41,7 +41,9 @@ class ActivationRequestController extends Controller
             'req' => $activationRequest,
             'business' => Business::withTrashed()->findOrFail($activationRequest->business_id),
             'bundle' => $activationRequest->bundle_id ? Bundle::findOrFail($activationRequest->bundle_id) : null,
-            'prices' => Price::where('bundle_id', $activationRequest->bundle_id)->whereNull('active_to')->get(),
+            'prices' => $prices = Price::where('bundle_id', $activationRequest->bundle_id)->whereNull('active_to')->get(),
+            'current' => $activationRequest->current_bundle_id ? Bundle::find($activationRequest->current_bundle_id) : null,
+            'defaults' => $this->defaults($activationRequest, $prices),
             'requester' => $activationRequest->requested_by ? User::withTrashed()->find($activationRequest->requested_by) : null,
             'decider' => $activationRequest->decided_by ? User::withTrashed()->find($activationRequest->decided_by) : null,
             'verifier' => $activationRequest->payment_verified_by ? User::withTrashed()->find($activationRequest->payment_verified_by) : null,
@@ -53,6 +55,10 @@ class ActivationRequestController extends Controller
     public function approve(SubscriptionRequest $request, ActivationRequest $activationRequest)
     {
         $business = Business::findOrFail($activationRequest->business_id);
+        // Retired bundles (before plans) are no longer sold: such a request can only be rejected.
+        if ($activationRequest->bundle_id && ! Bundle::find($activationRequest->bundle_id)?->isPlan()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['status' => __('admin.retired_bundle_request')]);
+        }
         $priceId = $request->validated('price_id');
         if ($priceId && Price::find($priceId)?->bundle_id !== $activationRequest->bundle_id) {
             throw \Illuminate\Validation\ValidationException::withMessages(['price_id' => __('admin.price_mismatch')]);
@@ -76,5 +82,29 @@ class ActivationRequestController extends Controller
         $this->service->reject($activationRequest, $request->user(), $request->validated('reason'));
 
         return redirect()->route('admin.requests.index')->with('success', __('admin.request_rejected'));
+    }
+
+    /** The receipt the owner uploaded. Private file, Super Admin only, shown inline but never as HTML. */
+    public function receipt(ActivationRequest $activationRequest)
+    {
+        abort_unless($activationRequest->receipt_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($activationRequest->receipt_path), 404);
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->response($activationRequest->receipt_path, 'receipt-'.$activationRequest->id.'.'.pathinfo($activationRequest->receipt_path, PATHINFO_EXTENSION), [
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
+        ]);
+    }
+
+    /** Approval form starts from what was asked: the plan price of the chosen period, from today. */
+    private function defaults(ActivationRequest $r, $prices): array
+    {
+        $months = \App\Support\PlanCatalog::PERIODS[$r->period] ?? null;
+        $tz = Business::withTrashed()->find($r->business_id)?->timezone ?? config('app.timezone');
+
+        return [
+            'price_id' => $prices->firstWhere('period', $r->period)?->id,
+            'period' => $r->period ?? 'monthly',
+            'expires_at' => $months ? now($tz)->addMonthsNoOverflow($months)->subDay()->toDateString() : null,
+        ];
     }
 }
