@@ -216,4 +216,7 @@ return [
     'plan_now_active' => 'Your plan changed. New tools are ready.',
     'plan_request_was_rejected' => 'ASTREA replied to your request.',
     'plan_show_tools' => 'Show my tools',
+    'edit_website' => 'Edit website',
+    'my_website' => 'My website',
+    'home_no_plan' => 'Choose one in Plans & Features; ASTREA enables it after your payment is confirmed.',
 ];

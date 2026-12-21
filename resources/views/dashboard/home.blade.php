@@ -47,7 +47,44 @@
             </section>
         </div>
 
-        <aside class="space-y-8">
+        <aside class="contents lg:block lg:space-y-8">
+            {{-- Plan and renewal date first, with the one action owners use most: Edit Website.
+                 Plan details follow the billing permission, the button follows the website permission. --}}
+            @php
+                $seePlan = auth()->user()->hasBusinessPermission('billing.view');
+                $canEdit = auth()->user()->hasBusinessPermission('page.edit');
+            @endphp
+            @if ($seePlan || $canEdit)
+                <section class="panel order-first lg:order-none" aria-labelledby="home-plan-h">
+                    @if ($seePlan)
+                        <p class="section-label">{{ __('owner.your_plan') }}</p>
+                        <h2 id="home-plan-h" class="text-[22px] font-semibold tracking-[-0.015em] mt-1">{{ $plan?->label ?? __('owner.no_plan_yet') }}</h2>
+                        <p class="text-[13.5px] text-mute mt-1">
+                            @if ($planSub?->status === 'grace')
+                                {{ __('owner.plan_in_grace', ['date' => fmt_date($planSub->grace_ends_at, tz: $business->timezone)]) }}
+                            @elseif ($planSub?->expires_at)
+                                {{ __('owner.plan_renews', ['date' => fmt_date($planSub->expires_at, tz: $business->timezone)]) }}
+                            @elseif ($planSub)
+                                {{ __('owner.plan_no_end') }}
+                            @else
+                                {{ __('owner.home_no_plan') }}
+                            @endif
+                        </p>
+                    @else
+                        <h2 id="home-plan-h" class="section-label">{{ __('owner.my_website') }}</h2>
+                    @endif
+                    @if ($canEdit)
+                        <a href="{{ route('dashboard.website.edit') }}" class="btn w-full justify-center mt-5" data-home-edit-website>{{ __('owner.edit_website') }}</a>
+                    @endif
+                    @if ($seePlan)
+                        <div class="mt-4 grid gap-1 text-[13.5px]">
+                            @if ($canEdit)<a href="{{ route('dashboard.website.edit') }}">{{ __('owner.my_website') }} →</a>@endif
+                            <a href="{{ route('dashboard.plans.index') }}">{{ __('owner.nav_plans') }} →</a>
+                            <a href="{{ route('dashboard.plans.index') }}#req-h">{{ __('owner.your_requests') }} →</a>
+                        </div>
+                    @endif
+                </section>
+            @endif
             <section class="border-t border-ink pt-4">
                 <h2 class="section-label mb-3">{{ __('owner.your_page') }}</h2>
                 @if ($page?->published_version_id)
@@ -56,9 +93,6 @@
                 @else
                     <p class="text-[13px] text-mute">{{ __('owner.page_not_live') }}</p>
                 @endif
-                @can('business-permission', 'page.edit')
-                    <a href="{{ route('dashboard.page.edit') }}" class="btn btn-quiet mt-4">{{ __('owner.edit_page') }}</a>
-                @endcan
             </section>
             {{-- How each bundle works: the self-playing demos, sample data only. --}}
             <section class="panel" aria-labelledby="how-bundles-h">

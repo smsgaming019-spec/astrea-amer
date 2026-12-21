@@ -27,7 +27,7 @@ class AdminPagesTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->signInAdmin();
 
-        $this->get('/admin')->assertOk()->assertSee(__('admin.no_pending_requests'))->assertSee(__('admin.nothing_expiring'));
+        $this->get('/admin')->assertOk()->assertSee(__('admin.no_pending_requests'))->assertSee(__('overview.empty_chart'));
         $this->get('/admin/businesses')->assertOk()->assertSee(__('admin.no_businesses'));
         $this->get('/admin/requests')->assertOk()->assertSee(__('admin.no_requests'));
         $this->get('/admin/subscriptions')->assertOk()->assertSee(__('admin.no_subscriptions'));
@@ -77,7 +77,7 @@ class AdminPagesTest extends TestCase
         }
 
         $admin->forceFill(['locale' => 'en'])->save();
-        $this->get('/admin')->assertSee('Shine and Go')->assertSee(__('admin.needs_attention'));
+        $this->get('/admin')->assertSee('Shine and Go')->assertSee(__('overview.action_title'));
         $this->get('/admin/search?q=shine')->assertSee('Shine and Go');
         $this->get("/admin/businesses/{$business->id}")->assertSee($owner->email)->assertSee(__('admin.status.locked'));
     }

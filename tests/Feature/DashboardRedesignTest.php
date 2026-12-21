@@ -115,8 +115,8 @@ class DashboardRedesignTest extends TestCase
     public function test_overview_puts_needs_attention_first_with_links_and_empty_states(): void
     {
         $this->signInAdmin();
-        $this->get('/admin')->assertOk()->assertSeeInOrder([__('admin.needs_attention'), __('admin.unpaid_invoices')])
-            ->assertSee(__('admin.no_pending_requests'))->assertSee(__('admin.no_suspended'));
+        $this->get('/admin')->assertOk()->assertSeeInOrder([__('overview.action_title'), __('overview.analytics_title')])
+            ->assertSee(__('admin.no_pending_requests'))->assertSee(__('overview.action_none'));
 
         $req = $this->platform(function () {
             $r = new ActivationRequest(['bundle_id' => $this->loyalty()->id]);

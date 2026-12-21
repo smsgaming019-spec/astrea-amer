@@ -131,6 +131,6 @@ class InvoiceTest extends TestCase
         $this->travel(3)->days();
 
         $this->get('/admin/invoices?filter=overdue')->assertSee($invoice->fresh()->number)->assertSee(__('admin.overdue'));
-        $this->get('/admin')->assertSee(trans_choice('admin.n_overdue', 1, ['n' => 1]));
+        $this->get('/admin')->assertSee(__('overview.act_overdue'))->assertSee($invoice->fresh()->number)->assertSee(route('admin.invoices.show', $invoice), false);
     }
 }

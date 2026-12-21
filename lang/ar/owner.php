@@ -216,4 +216,7 @@ return [
     'plan_now_active' => 'تغيّرت خطتك. الأدوات الجديدة جاهزة.',
     'plan_request_was_rejected' => 'ردّت ASTREA على طلبك.',
     'plan_show_tools' => 'اعرض أدواتي',
+    'edit_website' => 'تعديل الموقع',
+    'my_website' => 'موقعي',
+    'home_no_plan' => 'اختر واحدة من الخطط والمزايا؛ تفعّلها ASTREA بعد تأكيد الدفع.',
 ];
