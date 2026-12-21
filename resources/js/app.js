@@ -181,12 +181,15 @@ if (planWatch && planWatch.dataset.requestStatus === 'pending') {
             const note = document.createElement('div');
             note.className = 'flash flash-success plan-changed';
             note.setAttribute('role', 'status');
-            note.innerHTML = `<span class="plan-changed__mark" aria-hidden="true"></span><span></span><button type="button" class="btn btn-sm"></button>`;
+            note.innerHTML = approved
+                ? `<svg class="lockcheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="lc-lock"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path class="lc-shackle" d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></g><path class="lc-check" d="m5 12.5 4.5 4.5L19 7.5"/></svg><span></span><button type="button" class="btn btn-sm"></button>`
+                : `<span class="plan-changed__mark" aria-hidden="true"></span><span></span><button type="button" class="btn btn-sm"></button>`;
             note.querySelector('span:nth-child(2)').textContent = approved ? planWatch.dataset.approvedText : planWatch.dataset.rejectedText;
             note.querySelector('button').textContent = planWatch.dataset.reloadText;
             note.querySelector('button').addEventListener('click', () => window.location.reload());
             if (approved) note.classList.add('is-approved');
             planWatch.before(note);
+            if (approved) lockToCheck(note.querySelector('.lockcheck'));
         } catch { /* offline: try again next time */ }
     }, 20000);
 }
@@ -204,4 +207,24 @@ if (claimsBox) {
         setTimeout(refresh, 6000);
     };
     setTimeout(refresh, 6000);
+}
+
+/*
+ * Part 6 motion. GSAP loads only when the visitor allows motion and the page has something to move.
+ * Lock → check: shown only after the server confirmed the approval (plan watch above).
+ */
+const motionOn = document.documentElement.classList.contains('motion');
+if (motionOn && document.querySelector('[data-reveal-group], [data-illus], main details')) import('./motion.js');
+
+async function lockToCheck(svg) {
+    if (!svg) return;
+    const check = svg.querySelector('.lc-check');
+    if (!motionOn) { svg.querySelector('.lc-lock').style.display = 'none'; return; }
+    const { gsap } = await import('gsap');
+    const len = check.getTotalLength();
+    gsap.set(check, { strokeDasharray: len, strokeDashoffset: len });
+    gsap.timeline()
+        .to(svg.querySelector('.lc-shackle'), { y: -3, duration: 0.25, ease: 'power2.out' })
+        .to(svg.querySelector('.lc-lock'), { opacity: 0, scale: 0.6, svgOrigin: '12 15', duration: 0.25, ease: 'power2.in' })
+        .to(check, { strokeDashoffset: 0, duration: 0.4, ease: 'power2.out' }, '-=0.05');
 }

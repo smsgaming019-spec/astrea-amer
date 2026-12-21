@@ -118,7 +118,7 @@ class OverviewTest extends TestCase
         $a = Business::factory()->create();
         $this->paidInvoice($a, 30, now()->subDays(5));
         $this->paidInvoice($a, 20, now()->subDays(40)); // previous 30-day window
-        $this->paidInvoice($a, 50, now()->subDays(2), 'EUR'); // other currency: listed, never added
+        $this->paidInvoice($a, 40, now()->subDays(2), 'EUR'); // other currency: listed, never added
         $this->visit($a, 'qr', now()->subDays(3));
 
         $an = $this->platform(fn () => app(OverviewService::class)->analytics(\Carbon\CarbonImmutable::today()->subDays(29), \Carbon\CarbonImmutable::today()));
@@ -130,7 +130,7 @@ class OverviewTest extends TestCase
         $this->assertSame(50.0, $an['totals']['revenue']['change']);
         $this->assertSame(1, $an['totals']['qr']['now']);
         $this->assertNull($an['totals']['qr']['change']); // nothing before → no fake percentage
-        $this->assertEquals(50, $an['other_currencies']['EUR']);
+        $this->assertEquals(40, $an['other_currencies']['EUR']);
 
         $this->get(route('admin.home', ['range' => '30d']))->assertOk()->assertSee('+50.0%');
         $this->get(route('admin.home', ['from' => '2026-01-01', 'to' => '2026-12-31']))->assertOk();

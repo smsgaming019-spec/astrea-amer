@@ -62,10 +62,11 @@
                 $demo = PlanController::DEMOS[$plan->key] ?? null;
             @endphp
             <article @class(['plan-card', 'plan-card--'.$plan->key, 'is-current' => $state === 'current', 'is-locked' => $state === 'locked']) aria-labelledby="plan-{{ $plan->key }}">
+                <x-plan-illustration :plan="$plan->key" />
                 <header class="flex items-start justify-between gap-3">
                     <div>
                         <h3 id="plan-{{ $plan->key }}" class="text-[20px] font-semibold tracking-[-0.015em]">{{ $plan->label }}</h3>
-                        <p class="text-[12.5px] text-mute mt-0.5">{{ __('plans.benefits_count', ['count' => PlanCatalog::benefitCount($plan->key)]) }}</p>
+                        <p class="text-[12.5px] text-mute mt-0.5">{{ trans_choice('plans.benefits_count', PlanCatalog::benefitCount($plan->key), ['count' => PlanCatalog::benefitCount($plan->key)]) }}</p>
                     </div>
                     <span @class(['status', 'status-on' => in_array($state, ['current', 'included'], true), 'status-alert' => $state === 'pending', 'status-off' => $state === 'locked'])>
                         @if ($state === 'locked')<span aria-hidden="true">🔒︎</span>@endif {{ __('owner.plan_state.'.$state) }}

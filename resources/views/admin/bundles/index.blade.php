@@ -11,7 +11,7 @@
                     </div>
                     <p class="text-mute mt-1 max-w-[60ch]">{{ (app()->getLocale() === 'ar' ? $bundle->description_ar : $bundle->description_en) ?: __('admin.no_description') }}</p>
                     @if ($bundle->isPlan())
-                        <p class="text-[13px] mt-2">{{ __('plans.benefits_count', ['count' => \App\Support\PlanCatalog::benefitCount($bundle->key)]) }} · {{ __('plans.tagline.'.$bundle->key) }}</p>
+                        <p class="text-[13px] mt-2">{{ trans_choice('plans.benefits_count', \App\Support\PlanCatalog::benefitCount($bundle->key), ['count' => \App\Support\PlanCatalog::benefitCount($bundle->key)]) }} · {{ __('plans.tagline.'.$bundle->key) }}</p>
                     @else
                         <p class="text-[13px] mt-2 text-mute">{{ __('admin.retired_bundle') }}</p>
                     @endif

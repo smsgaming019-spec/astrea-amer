@@ -62,7 +62,7 @@ class SiteTest extends TestCase
     {
         $this->get('/bundles')->assertOk()
             ->assertSee('id="essential"', false)->assertSee('id="growth"', false)->assertSee('id="premium"', false)
-            ->assertSee(__('plans.benefits_count', ['count' => 5]))->assertSee(__('plans.benefits_count', ['count' => 12]))->assertSee(__('plans.benefits_count', ['count' => 19]))
+            ->assertSee(trans_choice('plans.benefits_count', 5, ['count' => 5]))->assertSee(trans_choice('plans.benefits_count', 12, ['count' => 12]))->assertSee(trans_choice('plans.benefits_count', 19, ['count' => 19]))
             ->assertSee(__('plans.b.15'));
         $this->get('/bundles?lang=ar')->assertOk()->assertSee(__('plans.groups.loyalty', [], 'ar'))->assertSee(__('plans.b.1', [], 'ar'));
     }

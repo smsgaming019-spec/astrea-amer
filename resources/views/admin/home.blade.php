@@ -17,7 +17,7 @@
     {{-- 1. Key numbers --}}
     <section aria-labelledby="kpi-h">
         <h2 id="kpi-h" class="sr-only">{{ __('overview.kpi_title') }}</h2>
-        <div class="kpis">
+        <div class="kpis" data-reveal-group>
             <a class="kpi" href="{{ route('admin.businesses.index') }}">
                 <span class="kpi-label">{{ __('overview.businesses') }}</span>
                 <span class="figure">{{ number_format($kpi['businesses']) }}</span>
@@ -52,7 +52,7 @@
             <h2 id="action-h" class="text-[19px] font-semibold tracking-[-0.01em]">{{ __('overview.action_title') }}</h2>
             <p class="text-[13px] text-mute">{{ $actionTotal ? trans_choice('admin.attention_total', $actionTotal, ['n' => $actionTotal]) : __('overview.action_none') }}</p>
         </div>
-        <div class="grid grid-cols-2 lg:grid-cols-5 gap-px bg-rule border border-rule rounded-[var(--radius-m)] overflow-hidden">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-px bg-rule border border-rule rounded-[var(--radius-m)] overflow-hidden" data-reveal-group>
             @foreach ([
                 [route('admin.requests.index', ['status' => 'pending']), $act['requests']->count(), __('overview.act_requests')],
                 [route('admin.subscriptions.index', ['filter' => 'expiring']), $act['expiring']->count(), __('overview.act_expiring', ['n' => \App\Services\Admin\OverviewService::EXPIRING_DAYS])],
@@ -60,7 +60,7 @@
                 [route('admin.invoices.index', ['filter' => 'overdue']), $act['overdue']->count(), __('overview.act_overdue')],
                 [route('admin.notifications.index'), $act['unread'], __('overview.act_notifications')],
             ] as [$href, $n, $label])
-                <a href="{{ $href }}" class="bg-paper p-4 sm:p-5 no-underline group hover:bg-wash transition-colors">
+                <a href="{{ $href }}" class="lift bg-paper p-4 sm:p-5 no-underline group hover:bg-wash">
                     <span @class(['figure block', 'text-stone' => $n === 0, 'text-danger' => $n > 0 && $loop->index === 3])>{{ $n }}</span>
                     <span class="block mt-2 text-[13px] text-mute group-hover:text-ink transition-colors">{{ $label }}</span>
                 </a>
@@ -212,7 +212,7 @@
                 ['qr', __('overview.qr'), route('admin.websites.index'), fn ($v) => number_format($v)],
             ] as [$k, $label, $href, $f])
                 @php $t = $an['totals'][$k]; @endphp
-                <a href="{{ $href }}" class="bg-paper p-4 no-underline hover:bg-wash transition-colors">
+                <a href="{{ $href }}" class="lift bg-paper p-4 no-underline hover:bg-wash">
                     <dt class="text-[12px] text-mute">{{ $label }}</dt>
                     <dd class="text-[22px] font-semibold tabular-nums mt-1">{{ $f($t['now']) }}</dd>
                     <dd @class(['text-[12px] tabular-nums mt-0.5', 'text-ok' => ($t['change'] ?? 0) > 0, 'text-danger' => ($t['change'] ?? 0) < 0, 'text-mute' => ! $t['change']])>{{ $pct($t['change']) }}</dd>
@@ -229,7 +229,7 @@
             $maxBiz = max(1, max(array_column($b, 'businesses') ?: [0]));
             $maxVis = max(1, max(array_merge(array_column($b, 'nfc'), array_column($b, 'qr')) ?: [0]));
         @endphp
-        <div class="grid lg:grid-cols-2 gap-5">
+        <div class="grid lg:grid-cols-2 gap-5" data-reveal-group>
             @foreach ([['revenue', __('overview.revenue', ['currency' => $an['currency']]), $maxRev], ['businesses', __('overview.new_businesses'), $maxBiz]] as [$k, $label, $max])
                 <figure class="panel chart" aria-labelledby="ch-{{ $k }}">
                     <figcaption id="ch-{{ $k }}" class="section-label mb-4">{{ $label }}</figcaption>
@@ -359,7 +359,7 @@
             </table></div>
             <div class="flex flex-wrap items-center justify-between gap-3 mt-4">
                 {{ $rows->fragment('businesses')->links() }}
-                <a href="{{ route('admin.businesses.index') }}" class="text-[13px]">{{ __('overview.all_businesses') }} →</a>
+                <a href="{{ route('admin.businesses.index') }}" class="text-[13px]">{{ __('overview.all_businesses') }} <span class="arrow" aria-hidden="true">→</span></a>
             </div>
         @endif
     </section>
@@ -368,7 +368,7 @@
     <section id="activity" class="mt-12 scroll-mt-24" aria-labelledby="activity-h">
         <div class="flex flex-wrap items-baseline justify-between gap-3 mb-3">
             <h2 id="activity-h" class="text-[19px] font-semibold tracking-[-0.01em]">{{ __('overview.activity_title') }}</h2>
-            <a href="{{ route('admin.activity.index') }}" class="text-[13px]">{{ __('overview.full_history') }} →</a>
+            <a href="{{ route('admin.activity.index') }}" class="text-[13px]">{{ __('overview.full_history') }} <span class="arrow" aria-hidden="true">→</span></a>
         </div>
         <nav class="mb-3 border-b border-rule overflow-x-auto" aria-label="{{ __('overview.activity_title') }}">
             <ul class="flex gap-5 text-[13px] whitespace-nowrap">

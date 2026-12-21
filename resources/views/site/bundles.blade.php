@@ -33,7 +33,7 @@
                     @php $monthly = ($bundlePrices[$plan->id] ?? collect())->firstWhere('period', 'monthly'); @endphp
                     <article class="bundle t-light" id="{{ $plan->key }}">
                         <div class="bundle__head">
-                            <span class="bundle__n">{{ __('plans.benefits_count', ['count' => \App\Support\PlanCatalog::benefitCount($plan->key)]) }}</span>
+                            <span class="bundle__n">{{ trans_choice('plans.benefits_count', \App\Support\PlanCatalog::benefitCount($plan->key), ['count' => \App\Support\PlanCatalog::benefitCount($plan->key)]) }}</span>
                             <h3>{{ $plan->label }}</h3>
                             <span @class(['tag', 'tag--live' => $i === 0])>@if ($monthly){{ $money($monthly) }} {{ $monthly->currency }} {{ __('plans.per_month') }}@else{{ __('plans.price_on_request') }}@endif</span>
                             @if ($demos[$plan->key] ?? null)

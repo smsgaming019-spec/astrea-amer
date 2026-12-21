@@ -33,7 +33,7 @@ return [
         'growth' => 'Everything in Essential, plus offers, campaigns and customer feedback.',
         'premium' => 'Everything in Growth, plus loyalty points, reward games and a monthly draw.',
     ],
-    'benefits_count' => ':count benefits',
+    'benefits_count' => '{1} 1 benefit|[2,*] :count benefits',
     'per_month' => '/ month',
     'per_year' => 'for 12 months',
     'year_total' => ':amount for 12 months',
@@ -45,5 +45,10 @@ return [
         'essential' => 'Essential',
         'growth' => 'Growth',
         'premium' => 'Premium',
+    ],
+    'illus' => [
+        'essential' => 'A phone comes near the ASTREA stand and the business menu opens on its screen.',
+        'growth' => 'A Happy Hour countdown starts and an offer slides in.',
+        'premium' => 'The seventh loyalty point fills in and the reward wheel turns.',
     ],
 ];

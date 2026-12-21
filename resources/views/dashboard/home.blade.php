@@ -78,9 +78,9 @@
                     @endif
                     @if ($seePlan)
                         <div class="mt-4 grid gap-1 text-[13.5px]">
-                            @if ($canEdit)<a href="{{ route('dashboard.website.edit') }}">{{ __('owner.my_website') }} →</a>@endif
-                            <a href="{{ route('dashboard.plans.index') }}">{{ __('owner.nav_plans') }} →</a>
-                            <a href="{{ route('dashboard.plans.index') }}#req-h">{{ __('owner.your_requests') }} →</a>
+                            @if ($canEdit)<a href="{{ route('dashboard.website.edit') }}">{{ __('owner.my_website') }} <span class="arrow" aria-hidden="true">→</span></a>@endif
+                            <a href="{{ route('dashboard.plans.index') }}">{{ __('owner.nav_plans') }} <span class="arrow" aria-hidden="true">→</span></a>
+                            <a href="{{ route('dashboard.plans.index') }}#req-h">{{ __('owner.your_requests') }} <span class="arrow" aria-hidden="true">→</span></a>
                         </div>
                     @endif
                 </section>

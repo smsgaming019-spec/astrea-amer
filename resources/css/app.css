@@ -291,3 +291,73 @@ dialog.plan-dialog > form { padding: 1.5rem; }
     .bars--grow .bar { transform-origin: bottom; animation: bar-rise .8s var(--ease-soft) both; }
     @keyframes bar-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 }
+
+/* ───────────── Part 6: black, ivory and gold ─────────────
+   Ivory canvas, Ink Black chrome with the gold mark, white glass surfaces, gold only as the accent
+   (never small gold text on white: Deep Gold is used for that). */
+@layer components {
+    /* Ink chrome: Super Admin rail and owner header. */
+    .chrome { background: var(--color-ink); color: var(--color-ivory); }
+    .chrome a:not(.btn), .chrome .linkbtn { color: var(--color-ivory); text-decoration-color: rgb(244 239 230 / .3); }
+    .chrome a:not(.btn):hover, .chrome .linkbtn:hover { text-decoration-color: var(--color-gold); }
+    .chrome :focus-visible { outline-color: var(--color-gold); }
+    .chrome-glass { background: rgb(20 18 19 / .92); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); border-bottom: 1px solid rgb(195 153 86 / .22); }
+    .chrome-label { color: var(--color-stone) !important; }
+    .chrome-link { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem .75rem; border-radius: var(--radius-s); font-size: 13.5px; text-decoration: none !important; color: rgb(244 239 230 / .72) !important; position: relative; transition: background-color .25s var(--ease-soft), color .25s var(--ease-soft); }
+    .chrome-link:hover { background: rgb(244 239 230 / .06); color: var(--color-ivory) !important; }
+    .chrome-link.is-on { background: rgb(244 239 230 / .09); color: var(--color-paper) !important; font-weight: 600; }
+    .chrome-link.is-on::before { content: ''; position: absolute; inset-inline-start: 0; top: .55rem; bottom: .55rem; width: 2px; border-radius: 2px; background: var(--color-gold); }
+    .chrome-link .icon, .chrome-pill .icon { flex: none; opacity: .85; }
+    .chrome-link.is-on .icon { color: var(--color-gold); opacity: 1; }
+    .chrome-count { min-width: 1.25rem; height: 1.25rem; padding: 0 .35rem; border-radius: 999px; background: var(--color-gold); color: var(--color-ink); font-size: 11px; font-weight: 600; display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
+    .chrome-pill { display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .85rem; border-radius: 999px; text-decoration: none !important; color: rgb(244 239 230 / .72) !important; transition: background-color .25s var(--ease-soft), color .25s var(--ease-soft); }
+    .chrome-pill:hover { background: rgb(244 239 230 / .07); color: var(--color-ivory) !important; }
+    .chrome-pill.is-on { background: var(--color-ivory); color: var(--color-ink) !important; font-weight: 500; }
+    .chrome-pill.is-on .icon { color: var(--color-gold-deep); opacity: 1; }
+    .btn-on-ink { background: transparent; color: var(--color-ivory); border-color: rgb(244 239 230 / .3); }
+    .btn-on-ink:hover { background: rgb(244 239 230 / .08); border-color: var(--color-gold); }
+
+    /* Light glass bar (Super Admin search row) over the ivory canvas. */
+    .glass-bar { background: rgb(244 239 230 / .82); backdrop-filter: blur(14px) saturate(1.15); -webkit-backdrop-filter: blur(14px) saturate(1.15); border-bottom: 1px solid var(--color-rule); }
+
+    /* White glass surfaces on ivory: translucent white, a hairline edge and a soft top highlight. No blur
+       (cheap on phones; the ivory behind is flat, so blur would add nothing). */
+    .panel, .plan-card, .empty { background: var(--color-glass); box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 1px 2px rgb(20 18 19 / .03); }
+    .table { background: transparent; }
+
+    /* Soft gold edge on hover and keyboard focus for every card that is a link or holds one action. */
+    .kpi, .lift { transition: background-color .25s var(--ease-soft), box-shadow .25s var(--ease-soft); }
+    .kpi:hover, .kpi:focus-visible, .lift:hover, .lift:focus-visible, .lift:focus-within { box-shadow: inset 0 0 0 1px rgb(195 153 86 / .75); outline: none; }
+    .bundle:hover, .bundle:focus-within, .panel.lift:hover { border-color: rgb(195 153 86 / .7); }
+}
+
+/* Premium wears the plan sheet's warm gold; the plan the business has is marked in ink, so the two never look alike. */
+.plan-card--premium { background: #fbf6ec; border-color: rgb(195 153 86 / .55); border-top: 3px solid var(--color-gold); }
+.plan-card.is-current { border-color: var(--color-ink); box-shadow: 0 0 0 1px var(--color-ink); }
+.plan-card.is-current .plan-card__badge { display: inline-flex; }
+.plan-card__badge { display: none; align-items: center; gap: .35rem; font-size: 11.5px; font-weight: 600; padding: .2rem .6rem; border-radius: 999px; background: var(--color-ink); color: var(--color-ivory); }
+
+/* Sequenced reveal (GSAP, motion.js). Content is hidden only once JS has armed the group, so it never
+   disappears if a script fails; a CSS fallback shows it after 2.5 s regardless. */
+html.motion [data-reveal-group]:not(.is-armed) > * { opacity: 0; animation: reveal-safety 0s 2.5s forwards; }
+@keyframes reveal-safety { to { opacity: 1; } }
+html.motion main.rise:has([data-reveal-group]) { animation: none; }
+
+/* Plan illustrations: inline SVG, final frame without JS or with reduced motion. */
+.illus { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; border-radius: var(--radius-s); background: var(--color-canvas); margin-bottom: 1.1rem; overflow: hidden; }
+.plan-card--premium .illus { background: #f3e9d6; }
+.illus .ink { fill: var(--color-ink); }
+.illus .gold { fill: var(--color-gold); }
+.illus .paper { fill: #fff; }
+.illus .line { stroke: var(--color-ink); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.illus .gline { stroke: var(--color-gold); stroke-width: 2; fill: none; stroke-linecap: round; }
+.illus .soft { fill: var(--color-rule); }
+.illus .stone { fill: var(--color-stone); }
+.illus text { font: 600 13px/1 var(--font-mono); fill: var(--color-ivory); }
+
+/* Lock → check after a confirmed approval. */
+.lockcheck { width: 1.4rem; height: 1.4rem; flex: none; color: var(--color-ok); }
+
+/* Arrows that point "forward": flipped for Arabic (RTL). */
+.arrow { display: inline-block; }
+[dir="rtl"] .arrow { transform: scaleX(-1); }

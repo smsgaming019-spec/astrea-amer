@@ -3,10 +3,20 @@
 _Last updated: 2026-12-21_
 
 ## Current phase
-**Unified brief, part 5 of 6 (Super Admin Overview, Websites list, NFC/QR controls) done and verified — waiting for the owner's review before part 6 (black/ivory/gold design, GSAP, plan illustrations).** Nothing is deployed.
+**Unified brief, all 6 parts done and verified — waiting for the owner's review.** Nothing is deployed.
 
-Brief parts: 1 Plans ✔ · 2 Website editor + automatic NFC/QR ✔ · 3 Growth tools ✔ · 4 Premium loyalty (cashier-confirmed) ✔ · 5 Super Admin Overview, Websites list, NFC/QR controls ✔ · 6 Black/ivory/gold design, GSAP, plan illustrations.
+Brief parts: 1 Plans ✔ · 2 Website editor + automatic NFC/QR ✔ · 3 Growth tools ✔ · 4 Premium loyalty (cashier-confirmed) ✔ · 5 Super Admin Overview, Websites list, NFC/QR controls ✔ · 6 Black/ivory/gold design, GSAP, plan illustrations ✔.
 
+## Done — Black, ivory and gold dashboards with motion (unified brief part 6)
+- Both dashboards sit on Brand Book Ivory (#F4EFE6). The Super Admin rail and the owner header are Ink Black with the official mark in gold (the Brand Book primary colourway; never gold on white). White glass cards, light glass top bar, a soft gold edge on hover and keyboard focus. Premium wears the plan sheet's warm gold; the business's own plan is marked in ink, so the two never look alike.
+- One line-icon set (`<x-icon>`) for both navigations.
+- GSAP (already installed) in `resources/js/motion.js`, loaded only when the visitor allows motion: cards reveal in sequence (12 px rise, 70 ms apart) when they come into view, `<details>` panels open and close smoothly, and the lock turns into a check only after the server confirms an approval. No blocking intro, no looping effects, controls stay usable; reduced motion shows everything at once.
+- Plan illustrations (`<x-plan-illustration>`, text alternative in EN/AR): Essential — a phone comes near the NFC stand and the menu opens; Growth — the Happy Hour countdown starts and an offer slides in; Premium — the seventh point fills gold and the reward wheel turns. They play once when visible, pause off-screen and replay on hover/focus.
+- The new widget already animates into the live preview (part 2).
+- Fixed on the way: arrows now point the right way in Arabic; Arabic benefit counts use the right plural (5 ميزات, 12 ميزة).
+- Tests: `DesignMotionTest` (3); `BrandingTest` now expects the gold mark on the ink rail; `OverviewTest` no longer depends on a currency tie.
+- Browser check: Super Admin Overview desktop; owner Plans desktop and 375 px phone in Arabic (no sideways scroll, illustrations, numbers left-to-right). Reduced motion was checked in code only (the browser pane cannot emulate it).
+- Not done: the public website and sign-in screens keep their own design (the brief covers the dashboards).
 ## Done — Super Admin Overview + owner home (unified brief part 5)
 - **Overview rebuilt in the brief's order** (`App\Services\Admin\OverviewService`, `Admin\HomeController`): 1 key numbers (businesses with active/inactive, published websites, money collected this month and this year from paid invoices per currency, active plans, NFC taps · QR scans); 2 action required (pending requests, plans ending in 7 days, expired in the last 30 days, overdue invoices, unread notifications, plus grace, suspended and legacy lists when not empty); 3 trends with period buttons (30 / 90 days, 12 months, this year) or custom dates — revenue, new businesses, NFC vs QR (ink vs champagne gold, legend + table view) and businesses per plan, each with % change against the previous period of the same length (no percentage when there is nothing to compare); 4 business table (logo, name, owner email, plan, payment state, end date and days left, Open / Website / Plan actions; search by name, address or owner email; status and plan filters; 10 per page); 5 recent activity tabs (new businesses, payments & renewals, plan changes, website publications, admin activity).
 - Every number links to its filtered list; plan bars filter the business table. Real records only; demo businesses are left out everywhere; money in different currencies is never added together (charts use the main currency, others listed beside). Bars rise once on load only when the visitor allows motion (GSAP is part 6).

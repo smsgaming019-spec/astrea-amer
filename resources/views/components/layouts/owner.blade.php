@@ -17,17 +17,17 @@
         ['dashboard.engagement.draw', 'monthly_draw', 'draw.manage'],
     ])->first(fn ($m) => $ent->isEnabled($business, $m[1]) && $user->hasBusinessPermission($m[2]))[0] ?? null;
     $nav = array_values(array_filter([
-        ['dashboard.home', 'nav_home', true, null],
-        ['dashboard.website.edit', 'nav_page', $user->hasBusinessPermission('page.edit'), null],
-        ['dashboard.cards.index', 'nav_cards', $user->hasBusinessPermission('page.edit'), null],
-        ['dashboard.analytics', 'nav_analytics', $ent->isEnabled($business, 'analytics') && $user->hasBusinessPermission('analytics.view'), null],
-        ['dashboard.loyalty.index', 'nav_loyalty', $loyaltyOn && ($user->isOwner() || collect(['customers.view', 'customers.reset_pin', 'redemptions.redeem', 'prizes.manage', 'fraud.review'])->contains(fn ($p) => $user->hasBusinessPermission($p))), null],
-        [$marketingRoute ?? 'dashboard.home', 'nav_marketing', $marketingRoute !== null, null],
-        [$engagementRoute ?? 'dashboard.home', 'nav_engagement', $engagementRoute !== null, null],
-        ['dashboard.plans.index', 'nav_plans', true, null],
-        ['dashboard.staff.index', 'nav_staff', $user->isOwner(), null],
-        ['dashboard.billing', 'nav_billing', $user->hasBusinessPermission('billing.view'), null],
-        ['dashboard.notifications.index', 'nav_notifications', true, $unreadCount ?: null],
+        ['dashboard.home', 'nav_home', true, null, 'home'],
+        ['dashboard.website.edit', 'nav_page', $user->hasBusinessPermission('page.edit'), null, 'globe'],
+        ['dashboard.cards.index', 'nav_cards', $user->hasBusinessPermission('page.edit'), null, 'qr'],
+        ['dashboard.analytics', 'nav_analytics', $ent->isEnabled($business, 'analytics') && $user->hasBusinessPermission('analytics.view'), null, 'chart'],
+        ['dashboard.loyalty.index', 'nav_loyalty', $loyaltyOn && ($user->isOwner() || collect(['customers.view', 'customers.reset_pin', 'redemptions.redeem', 'prizes.manage', 'fraud.review'])->contains(fn ($p) => $user->hasBusinessPermission($p))), null, 'star'],
+        [$marketingRoute ?? 'dashboard.home', 'nav_marketing', $marketingRoute !== null, null, 'tag'],
+        [$engagementRoute ?? 'dashboard.home', 'nav_engagement', $engagementRoute !== null, null, 'message'],
+        ['dashboard.plans.index', 'nav_plans', true, null, 'layers'],
+        ['dashboard.staff.index', 'nav_staff', $user->isOwner(), null, 'users'],
+        ['dashboard.billing', 'nav_billing', $user->hasBusinessPermission('billing.view'), null, 'receipt'],
+        ['dashboard.notifications.index', 'nav_notifications', true, $unreadCount ?: null, 'bell'],
     ], fn ($i) => $i[2]));
     $rtl = app()->getLocale() === 'ar';
 @endphp
@@ -37,11 +37,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#141213">
     <title>{{ $title }} — {{ $business->label }}</title>
     <x-brand.head />
+    {{-- Motion is armed before first paint only when the visitor allows it (no flash, no hidden content without JS). --}}
+    <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-paper" @isset($adminPreview) data-admin-preview @endisset>
+<body class="min-h-screen bg-canvas" @isset($adminPreview) data-admin-preview @endisset>
 @isset($adminPreview)
     <div class="preview-bar" role="region" aria-label="{{ __('admin.dashboard_preview') }}">
         <div class="max-w-[68rem] mx-auto px-5 py-2.5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12.5px]">
@@ -52,12 +55,12 @@
     </div>
 @endisset
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 btn">{{ __('admin.skip') }}</a>
-<header class="sticky top-0 z-30 bg-paper/90 backdrop-blur border-b border-rule">
+<header class="chrome chrome-glass sticky top-0 z-30">
     <div class="max-w-[68rem] mx-auto px-5 pt-3 sm:pt-4 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3 min-w-0">
-            <a href="{{ route('dashboard.home') }}" class="no-underline shrink-0" aria-label="ASTREA — {{ __('owner.nav_home') }}"><x-brand.logo variant="symbol" tone="ink" /></a>
-            <span class="h-6 w-px bg-rule" aria-hidden="true"></span>
-            <span class="text-[15px] font-semibold truncate">{{ $business->label }}</span>
+            <a href="{{ route('dashboard.home') }}" class="no-underline shrink-0" aria-label="ASTREA — {{ __('owner.nav_home') }}"><x-brand.logo variant="symbol" tone="gold" /></a>
+            <span class="h-6 w-px bg-graphite" aria-hidden="true"></span>
+            <span class="text-[15px] font-semibold truncate text-ivory">{{ $business->label }}</span>
         </div>
         <div class="flex items-center gap-4 text-[13px] shrink-0">
             <form method="POST" action="{{ route('locale', $rtl ? 'en' : 'ar') }}">@csrf<button type="submit" class="linkbtn" lang="{{ $rtl ? 'en' : 'ar' }}">{{ __('astrea.language') }}</button></form>
@@ -70,11 +73,11 @@
     {{-- Sections this user may open. Scrolls sideways on phones; the current one stays in view. --}}
     <nav class="max-w-[68rem] mx-auto px-3 sm:px-4 overflow-x-auto [scrollbar-width:none]" aria-label="{{ __('owner.nav_label') }}" data-owner-nav>
         <ul class="flex gap-1 py-2.5 text-[13.5px] whitespace-nowrap">
-            @foreach ($nav as [$route, $label, $show, $count])
+            @foreach ($nav as [$route, $label, $show, $count, $icon])
                 @php $active = request()->routeIs(preg_replace('/\.(index|edit|offers|events|campaigns|reviews|survey|draw)$/', '', $route).'*') && ($route !== 'dashboard.home' || request()->routeIs('dashboard.home')); @endphp
                 <li>
-                    <a href="{{ route($route) }}" @class(['inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 no-underline transition-colors', 'bg-ink text-paper font-medium' => $active, 'text-graphite hover:bg-mist hover:text-ink' => ! $active]) @if($active) aria-current="page" @endif>
-                        {{ __('owner.'.$label) }}@if($count)<span @class(['min-w-5 h-5 px-1.5 rounded-full text-[11px] grid place-items-center tabular-nums', 'bg-gold text-ink' => $active, 'bg-ink text-paper' => ! $active])>{{ $count }}</span>@endif
+                    <a href="{{ route($route) }}" @class(['chrome-pill', 'is-on' => $active]) @if($active) aria-current="page" @endif>
+                        <x-icon :name="$icon" size="15" />{{ __('owner.'.$label) }}@if($count)<span class="chrome-count">{{ $count }}</span>@endif
                     </a>
                 </li>
             @endforeach

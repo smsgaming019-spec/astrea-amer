@@ -20,11 +20,15 @@
     --color-paper: #ffffff;
     --color-mist: #f3f3f1;
     --color-ivory: #f6f5f2;
+    /* Part 6 (black, ivory, gold): the dashboards sit on Brand Book Ivory, chrome is Ink Black, the accent Champagne Gold. */
+    --color-canvas: #f4efe6;
+    --color-glass: rgb(255 255 255 / 0.74);
+    --color-edge: #e4dccd;
     --color-gold: #c39956;
     --color-gold-deep: #8a6a32;
     --color-mute: #66625f;
-    --color-rule: #e2e0dc;
-    --color-wash: #f9f8f6;
+    --color-rule: #e4ddd0;
+    --color-wash: #faf7f1;
     --color-signal: #8a6a32;
     --color-ok: #2f7d4f;
     --color-danger: #a3261f;

@@ -41,10 +41,10 @@ class BrandingTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->signInAdmin();
 
-        // Light dashboards use the Brand Book ink colourway of the official mark (gold on white is not allowed).
+        // Part 6: the admin rail is Ink Black, so it carries the primary colourway, gold on ink (never gold on white).
         $this->get('/admin')->assertOk()
-            ->assertSee('brand/astrea-symbol-ink.svg', false)
-            ->assertDontSee('brand/astrea-symbol-gold.svg', false)
+            ->assertSee('brand/astrea-symbol-gold.svg', false)
+            ->assertSee('class="chrome ', false)
             ->assertSee('favicon.ico', false)
             ->assertDontSee('Temporary text logo');
     }
