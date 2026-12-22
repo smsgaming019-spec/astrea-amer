@@ -157,8 +157,9 @@ class OverviewTest extends TestCase
         app(\App\Services\AuditLogger::class)->log('business.created', $a, actor: $this->admin, businessId: $a->id);
         app(\App\Services\AuditLogger::class)->log('page.published', $a, actor: $this->admin, businessId: $a->id);
 
-        $this->get(route('admin.home', ['tab' => 'businesses']))->assertSee('business.created')->assertDontSee('page.published');
-        $this->get(route('admin.home', ['tab' => 'websites']))->assertSee('page.published')->assertDontSee('business.created');
+        // Actions are shown in plain words (owner walk-through 2026-12-23), not as technical keys.
+        $this->get(route('admin.home', ['tab' => 'businesses']))->assertSee('New business</span>', false)->assertDontSee('Website published')->assertDontSee('business.created');
+        $this->get(route('admin.home', ['tab' => 'websites']))->assertSee('Website published')->assertDontSee('New business</span>', false);
         $this->get(route('admin.home', ['tab' => 'nope']))->assertSessionHasErrors('tab');
     }
 

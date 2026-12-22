@@ -19,6 +19,7 @@ class BusinessService
 
     public function create(array $data, User $actor): Business
     {
+        $data = self::oneName($data);
         $business = DB::transaction(function () use ($data, $actor) {
             $business = new Business($data);
             $business->forceFill(['status' => BusinessStatus::Active, 'is_demo' => false, 'created_by' => $actor->id])->save();
@@ -39,11 +40,25 @@ class BusinessService
 
     public function update(Business $business, array $data, User $actor): Business
     {
+        $data = self::oneName($data);
         $before = $business->only(array_keys($data));
         $business->fill($data)->save();
         $this->audit->log('business.updated', $business, before: $before, after: $business->only(array_keys($data)), actor: $actor, businessId: $business->id);
 
         return $business;
+    }
+
+    /**
+     * One business name (owner decision 2026-12-23): the forms send a single name, kept in name_en and shown
+     * in both languages. A separate Arabic name is cleared when a form saves the name without one.
+     */
+    private static function oneName(array $data): array
+    {
+        if (array_key_exists('name_en', $data) && ! array_key_exists('name_ar', $data)) {
+            $data['name_ar'] = null;
+        }
+
+        return $data;
     }
 
     public function changeStatus(Business $business, BusinessStatus $status, User $actor, ?string $reason = null): Business

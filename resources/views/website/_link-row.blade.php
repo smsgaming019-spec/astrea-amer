@@ -20,6 +20,14 @@
             <input id="l{{ $i }}a" name="links[{{ $i }}][label_ar]" value="{{ $link['label_ar'] ?? '' }}" class="input" maxlength="60" dir="rtl">
         </div>
         <div class="field">
+            <label for="l{{ $i }}n">{{ __('website.links.note_en') }}</label>
+            <input id="l{{ $i }}n" name="links[{{ $i }}][note_en]" value="{{ $link['note_en'] ?? '' }}" class="input" maxlength="80" placeholder="{{ __('page.link_note.'.($link['type'] ?? 'custom'), [], 'en') }}">
+        </div>
+        <div class="field">
+            <label for="l{{ $i }}m">{{ __('website.links.note_ar') }}</label>
+            <input id="l{{ $i }}m" name="links[{{ $i }}][note_ar]" value="{{ $link['note_ar'] ?? '' }}" class="input" maxlength="80" dir="rtl" placeholder="{{ __('page.link_note.'.($link['type'] ?? 'custom'), [], 'ar') }}">
+        </div>
+        <div class="field">
             <label for="l{{ $i }}i">{{ __('website.links.icon') }}</label>
             <select id="l{{ $i }}i" name="links[{{ $i }}][icon]" class="input">
                 <option value="">{{ __('website.links.icon_auto') }}</option>

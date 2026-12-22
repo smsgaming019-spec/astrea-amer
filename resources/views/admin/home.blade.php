@@ -12,7 +12,7 @@
     $actionTotal = $act['requests']->count() + $act['expiring']->count() + $act['expired']->count() + $act['overdue']->count() + $act['unread'];
     $here = fn (array $q = [], string $anchor = '') => route('admin.home', array_filter(array_merge(request()->only(['range', 'from', 'to', 'q', 'status', 'plan', 'tab']), $q), fn ($v) => $v !== null && $v !== '')).$anchor;
 @endphp
-<x-layouts.admin :title="__('admin.overview')" :purpose="__('overview.purpose')">
+<x-layouts.admin :title="__('admin.overview')" :purpose="__('overview.purpose')" theme="night">
 
     {{-- 1. Key numbers --}}
     <section aria-labelledby="kpi-h">
@@ -22,26 +22,30 @@
                 <span class="kpi-label">{{ __('overview.businesses') }}</span>
                 <span class="figure">{{ number_format($kpi['businesses']) }}</span>
                 <span class="kpi-sub">{{ __('overview.active_inactive', ['active' => $kpi['active'], 'inactive' => $kpi['inactive']]) }}</span>
+                <span class="kpi-why">{{ __('overview.why.businesses') }}</span>
             </a>
             <a class="kpi" href="{{ route('admin.websites.index', ['status' => 'live']) }}">
                 <span class="kpi-label">{{ __('overview.websites') }}</span>
                 <span class="figure">{{ number_format($kpi['websites']) }}</span>
-                <span class="kpi-sub">{{ trans_choice('admin.n_active_businesses', $kpi['active'], ['n' => $kpi['active']]) }}</span>
+                <span class="kpi-why">{{ __('overview.why.websites', ['n' => $kpi['businesses']]) }}</span>
             </a>
             <a class="kpi" href="{{ route('admin.invoices.index', ['status' => 'paid']) }}">
                 <span class="kpi-label">{{ __('overview.revenue_month') }}</span>
                 <span class="figure figure--money">{{ $money($kpi['revenue_month']) ?? __('overview.no_revenue') }}</span>
                 <span class="kpi-sub">{{ __('overview.revenue_year') }}: {{ $money($kpi['revenue_year']) ?? '—' }}</span>
+                <span class="kpi-why">{{ __('overview.why.revenue') }}</span>
             </a>
             <a class="kpi" href="{{ route('admin.subscriptions.index', ['status' => 'active']) }}">
                 <span class="kpi-label">{{ __('overview.subscriptions') }}</span>
                 <span class="figure">{{ number_format($kpi['subscriptions']) }}</span>
                 <span class="kpi-sub">{{ collect($an['plans'])->filter(fn ($p) => $p['key'] !== 'none')->map(fn ($p) => $p['label'].' '.$p['n'])->join(' · ') }}</span>
+                <span class="kpi-why">{{ __('overview.why.subscriptions') }}</span>
             </a>
             <a class="kpi" href="#trends">
                 <span class="kpi-label">{{ __('overview.taps_scans') }}</span>
                 <span class="figure">{{ number_format($kpi['nfc']) }} <span class="text-stone">·</span> {{ number_format($kpi['qr']) }}</span>
                 <span class="kpi-sub">{{ __('overview.taps_scans_hint') }}</span>
+                <span class="kpi-why">{{ __('overview.why.taps') }}</span>
             </a>
         </div>
     </section>
@@ -49,7 +53,7 @@
     {{-- 2. Action required --}}
     <section class="mt-10" aria-labelledby="action-h">
         <div class="flex flex-wrap items-baseline justify-between gap-3 mb-4">
-            <h2 id="action-h" class="text-[19px] font-semibold tracking-[-0.01em]">{{ __('overview.action_title') }}</h2>
+            <div><h2 id="action-h" class="section-title">{{ __('overview.action_title') }}</h2><p class="section-why">{{ __('overview.why.action') }}</p></div>
             <p class="text-[13px] text-mute">{{ $actionTotal ? trans_choice('admin.attention_total', $actionTotal, ['n' => $actionTotal]) : __('overview.action_none') }}</p>
         </div>
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-px bg-rule border border-rule rounded-[var(--radius-m)] overflow-hidden" data-reveal-group>
@@ -186,8 +190,9 @@
     <section id="trends" class="mt-12 scroll-mt-24" aria-labelledby="trends-h">
         <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
             <div>
-                <h2 id="trends-h" class="text-[19px] font-semibold tracking-[-0.01em]">{{ __('overview.analytics_title') }}</h2>
-                <p class="text-[13px] text-mute mt-1"><bdi>{{ fmt_date($an['from']) }}</bdi> – <bdi>{{ fmt_date($an['to']) }}</bdi> · {!! __('overview.compared', ['from' => '<bdi>'.e(fmt_date($an['prev_from'])).'</bdi>', 'to' => '<bdi>'.e(fmt_date($an['prev_to'])).'</bdi>']) !!}</p>
+                <h2 id="trends-h" class="section-title">{{ __('overview.analytics_title') }}</h2>
+                <p class="section-why">{{ __('overview.why.trends') }}</p>
+                <p class="text-[13px] text-mute mt-1"><bdi>{{ fmt_date($an['from']) }}</bdi> – <bdi>{{ fmt_date($an['to']) }}</bdi>@if (collect($an['totals'])->contains(fn ($t) => $t['change'] !== null)) · {!! __('overview.compared', ['from' => '<bdi>'.e(fmt_date($an['prev_from'])).'</bdi>', 'to' => '<bdi>'.e(fmt_date($an['prev_to'])).'</bdi>']) !!}@endif</p>
             </div>
             <form method="GET" action="{{ route('admin.home') }}#trends" class="flex flex-wrap items-end gap-2">
                 <div class="seg" role="group" aria-label="{{ __('overview.period') }}">
@@ -297,7 +302,7 @@
     {{-- 4. Businesses --}}
     <section id="businesses" class="mt-12 scroll-mt-24" aria-labelledby="biz-h">
         <div class="flex flex-wrap items-end justify-between gap-4 mb-4">
-            <h2 id="biz-h" class="text-[19px] font-semibold tracking-[-0.01em]">{{ __('overview.biz_title') }}</h2>
+            <div><h2 id="biz-h" class="section-title">{{ __('overview.biz_title') }}</h2><p class="section-why">{{ __('overview.why.biz') }}</p></div>
             <form method="GET" action="{{ route('admin.home') }}#businesses" class="flex flex-wrap items-end gap-2" role="search">
                 <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="{{ __('overview.search') }}" aria-label="{{ __('overview.search') }}" class="input input-sm w-64">
                 <select name="status" class="input input-sm" aria-label="{{ __('overview.all_statuses') }}">
@@ -367,7 +372,7 @@
     {{-- 5. Recent activity --}}
     <section id="activity" class="mt-12 scroll-mt-24" aria-labelledby="activity-h">
         <div class="flex flex-wrap items-baseline justify-between gap-3 mb-3">
-            <h2 id="activity-h" class="text-[19px] font-semibold tracking-[-0.01em]">{{ __('overview.activity_title') }}</h2>
+            <div><h2 id="activity-h" class="section-title">{{ __('overview.activity_title') }}</h2><p class="section-why">{{ __('overview.why.activity') }}</p></div>
             <a href="{{ route('admin.activity.index') }}" class="text-[13px]">{{ __('overview.full_history') }} <span class="arrow" aria-hidden="true">→</span></a>
         </div>
         <nav class="mb-3 border-b border-rule overflow-x-auto" aria-label="{{ __('overview.activity_title') }}">
@@ -383,7 +388,7 @@
             <ul class="text-[13px] divide-y divide-rule">
                 @foreach ($activity as $log)
                     <li class="py-2.5 flex justify-between gap-4">
-                        <span class="min-w-0 truncate"><span class="chip">{{ $log->action }}</span>@if ($log->business_id) <a href="{{ route('admin.activity.index', ['business' => $log->business_id]) }}" class="text-mute">· {{ $name($log->business_id) }}</a>@endif</span>
+                        <span class="min-w-0 truncate"><span class="font-medium">{{ __('overview.act')[$log->action] ?? $log->action }}</span>@if ($log->business_id) <a href="{{ route('admin.activity.index', ['business' => $log->business_id]) }}" class="text-mute">· {{ $name($log->business_id) }}</a>@endif</span>
                         <span class="text-mute tabular-nums whitespace-nowrap">{{ fmt_date($log->created_at, true) }}</span>
                     </li>
                 @endforeach

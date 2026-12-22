@@ -85,7 +85,7 @@ class PageService
         });
     }
 
-    /** @param array<int, array{type: string, url: string, label_en?: ?string, label_ar?: ?string, icon?: ?string, is_visible?: bool}> $links */
+    /** @param array<int, array{type: string, url: string, label_en?: ?string, label_ar?: ?string, note_en?: ?string, note_ar?: ?string, icon?: ?string, is_visible?: bool}> $links */
     public function replaceLinks(Page $page, array $links, User $actor): void
     {
         DB::transaction(function () use ($page, $links, $actor) {
@@ -96,7 +96,8 @@ class PageService
             foreach (array_values($links) as $i => $link) {
                 (new PageLink)->forceFill([
                     'business_id' => $page->business_id, 'page_version_id' => $draft->id, 'type' => $link['type'], 'url' => $link['url'],
-                    'label_en' => $link['label_en'] ?? null, 'label_ar' => $link['label_ar'] ?? null, 'icon' => ($link['icon'] ?? null) ?: null,
+                    'label_en' => $link['label_en'] ?? null, 'label_ar' => $link['label_ar'] ?? null,
+                    'note_en' => $link['note_en'] ?? null, 'note_ar' => $link['note_ar'] ?? null, 'icon' => ($link['icon'] ?? null) ?: null,
                     'sort' => $i, 'is_visible' => (bool) ($link['is_visible'] ?? true),
                 ])->save();
             }

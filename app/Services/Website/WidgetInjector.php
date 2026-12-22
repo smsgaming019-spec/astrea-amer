@@ -30,12 +30,23 @@ class WidgetInjector
     public function inject(string $html, Business $business, PageVersion $version, bool $preview): array
     {
         $settings = $version->settings ?? [];
+        $original = $html;
         $html = $this->bindLinks($html, $version, $settings, $preview);
 
         $w = $this->renderer->widgets($business, $settings, $preview);
         $inserts = []; // [offset, order, html]
         $placed = [];
         $order = 0;
+
+        // Links have priority (owner 2026-12-23): every visible link the design has no button for is shown in
+        // one ASTREA links block, in its data-astrea-slot="links" or right after the design's header.
+        $rest = $this->unboundLinks($original, $version, $settings);
+        if ($rest->isNotEmpty()) {
+            $block = view('public._links-block', ['links' => $rest, 'preview' => $preview])->render();
+            $offset = $this->slotOffset($html, 'links');
+            $placed['links'] = $offset !== null ? 'slot' : 'top';
+            $inserts[] = [$offset ?? $this->positionOffset($html, 'top'), $order++, $block];
+        }
 
         foreach (Widgets::POSITIONS as $position) {
             foreach (Widgets::at($position, $w['state'], $w['visible']) as $unit) {
@@ -81,7 +92,7 @@ class WidgetInjector
         }
         $bindings = (array) ($settings['bindings'] ?? []);
 
-        return preg_replace_callback('/<(a|button)\b([^>]*?)\bdata-astrea-link\s*=\s*(["\'])([a-z0-9_-]+)\3([^>]*)>/i', function ($m) use ($links, $bindings, $preview) {
+        $html = preg_replace_callback('/<(a|button)\b([^>]*?)\bdata-astrea-link\s*=\s*(["\'])([a-z0-9_-]+)\3([^>]*)>/i', function ($m) use ($links, $bindings, $preview) {
             $name = strtolower($m[4]);
             $target = $bindings[$name] ?? $name;
             $link = $links->firstWhere('type', $target) ?? $links->first(fn ($l) => 'link-'.$l->sort === $target);
@@ -101,6 +112,58 @@ class WidgetInjector
 
             return '<button onclick="window.open(\''.$url.'\',\'_blank\',\'noopener\')"'.$attrs.'>';
         }, $html) ?? $html;
+
+        // The design's own buttons that already point at a saved link (e.g. its Instagram address): on the
+        // live site they go through the tracked ASTREA link, so the visit is counted like any other link.
+        if ($preview) {
+            return $html;
+        }
+
+        return preg_replace_callback('/<a\b([^>]*?)\bhref\s*=\s*(["\'])(.*?)\2([^>]*)>/is', function ($m) use ($links) {
+            if (str_contains($m[0], 'data-astrea-link')) {
+                return $m[0];
+            }
+            $link = $this->linkForHref($links, $m[3]);
+
+            return $link ? '<a'.$m[1].'href="'.e(route('track.link', $link->id)).'"'.$m[4].'>' : $m[0];
+        }, $html) ?? $html;
+    }
+
+    /** The saved link a design address points at (same address, ignoring a trailing slash and http/https), or null. */
+    private function linkForHref(\Illuminate\Support\Collection $links, string $href): ?\App\Models\PageLink
+    {
+        $norm = fn (string $u) => rtrim(preg_replace('~^https?://(www\.)?~i', '', strtolower(trim(html_entity_decode($u, ENT_QUOTES | ENT_HTML5)))), '/');
+        $want = $norm($href);
+
+        return $want === '' || ! preg_match('~^https?://~i', trim($href)) ? null : $links->first(fn ($l) => $norm((string) $l->url) === $want);
+    }
+
+    /** Visible links that no data-astrea-link button in the design opens (same matching as bindLinks). */
+    private function unboundLinks(string $html, PageVersion $version, array $settings): \Illuminate\Support\Collection
+    {
+        $links = $version->links->where('is_visible', true)->sortBy('sort')->values();
+        if ($links->isEmpty()) {
+            return $links;
+        }
+        $bindings = (array) ($settings['bindings'] ?? []);
+        preg_match_all('/<(?:a|button)\b[^>]*\bdata-astrea-link\s*=\s*(["\'])([a-z0-9_-]+)\1/i', $html, $m);
+        $bound = [];
+        foreach (array_unique(array_map('strtolower', $m[2])) as $name) {
+            $target = $bindings[$name] ?? $name;
+            $link = $links->firstWhere('type', $target) ?? $links->first(fn ($l) => 'link-'.$l->sort === $target);
+            if ($link) {
+                $bound[] = $link->id;
+            }
+        }
+
+        preg_match_all('/<a\b[^>]*?\bhref\s*=\s*(["\'])(.*?)\1/is', $html, $h);
+        foreach ($h[2] as $href) {
+            if ($link = $this->linkForHref($links, $href)) {
+                $bound[] = $link->id;
+            }
+        }
+
+        return $links->reject(fn ($l) => in_array($l->id, $bound, true))->values();
     }
 
     /** Offset just inside the first element marked data-astrea-slot="<name>", or null. */

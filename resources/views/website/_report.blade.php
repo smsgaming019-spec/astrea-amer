@@ -9,6 +9,9 @@
     <p class="text-[14px] mt-2">{{ __('website.report.summary', ['n' => $report['files'] ?? 1, 'size' => number_format(($report['bytes'] ?? 0) / 1024, 0).' KB']) }}</p>
 
     <ul class="report-list mt-3">
+        @if ($report['autofill'] ?? [])
+            <li class="is-ok">{{ __('website.report.autofilled', ['items' => collect($report['autofill'])->map(fn ($k) => __('website.report.filled.'.$k))->implode(app()->getLocale() === 'ar' ? '، ' : ', ')]) }}</li>
+        @endif
         @if (! $problems)
             <li class="is-ok">{{ __('website.report.all_found') }}</li>
         @endif

@@ -18,6 +18,8 @@ return [
     ],
 
     'info' => [
+        'name' => 'Business name',
+        'name_hint' => 'One name, shown the same on the Arabic and English page.',
         'name_en' => 'Business name (English)',
         'name_ar' => 'Business name (Arabic)',
         'category' => 'Category',
@@ -51,6 +53,17 @@ return [
         'save' => 'Save information',
         'create' => 'Create website',
         'create_hint' => 'It starts as a draft. Nothing is public until you publish.',
+    ],
+
+    'main_link' => [
+        'title' => 'Your main link',
+        'published' => 'Website published. Your main link is:',
+        'hint' => 'Put this link on the NFC card. It belongs to this business only and stays the same after any change.',
+        'copy' => 'Copy main link',
+        'qr_title' => 'Your QR code',
+        'qr_hint' => 'For printing on the card, the stand or a poster. It opens this business only.',
+        'print' => 'Print',
+        'qr_print_caption' => 'Scan me',
     ],
 
     'links_card' => [
@@ -89,6 +102,7 @@ return [
         'generated' => 'Website generated in the draft.',
         'theme_locked' => 'This theme needs the :plan plan.',
         'replace_note' => 'This replaces only the draft design. Business information, links, feature settings and the live website stay as they are.',
+        'autofill_note' => 'From an uploaded file, ASTREA also fills EMPTY fields it finds in the code: social, WhatsApp and map links, phone, email, description and logo. Nothing already filled in is changed.',
         'sandbox_note' => 'Uploaded designs run isolated from ASTREA and nothing in them runs on our server.',
         'html_file' => 'HTML file',
         'html_hint' => '.html or .htm, up to 2 MB, UTF-8.',
@@ -113,6 +127,8 @@ return [
 
     'report' => [
         'title' => 'Upload check',
+        'autofilled' => 'Filled from your file: :items. Check them in steps 1 and 2.',
+        'filled' => ['menu' => 'Menu', 'instagram' => 'Instagram', 'facebook' => 'Facebook', 'tiktok' => 'TikTok', 'whatsapp' => 'WhatsApp', 'whatsapp_group' => 'WhatsApp group', 'google_review' => 'Google reviews', 'maps' => 'Map link', 'custom' => 'Link', 'phone' => 'phone', 'email' => 'email', 'description' => 'short description', 'whatsapp_number' => 'WhatsApp number', 'map_link' => 'map link (business information)', 'logo' => 'logo'],
         'summary' => ':n files, :size.',
         'all_found' => 'Every file the page uses was found.',
         'missing' => ':n files the page uses are missing:',
@@ -141,6 +157,8 @@ return [
         'url' => 'Link',
         'label_en' => 'Button text (English)',
         'label_ar' => 'Button text (Arabic)',
+        'note_en' => 'Short line (English)',
+        'note_ar' => 'Short line (Arabic)',
         'icon' => 'Icon',
         'icon_auto' => 'Automatic',
         'visible' => 'Show',

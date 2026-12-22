@@ -4,7 +4,7 @@
     // Base settings + live overlays (offers, event, campaign theme) and the website's feature blocks
     // (switched on per website, placed top / middle / bottom). Nothing here changes the saved page.
     $w = $embedUrl ? null : app(\App\Services\Website\SiteRenderer::class)->widgets($business, $s, (bool) $preview, $previewCampaign ?? null);
-    $look = $w['look'] ?? ['colors' => ($s['colors'] ?? []) + \App\Services\PageService::DEFAULT_COLORS, 'font' => 'sans', 'links' => 'line'];
+    $look = $w['look'] ?? ['colors' => ($s['colors'] ?? []) + \App\Services\PageService::DEFAULT_COLORS, 'font' => 'sans', 'links' => 'card'];
     $c = $look['colors'];
     $needsJs = $w && (($w['visible']['offers'] && $w['offers']->isNotEmpty()) || ($w['visible']['event'] && $w['event']));
     $blocks = fn (string $pos) => $w ? \App\Support\Widgets::at($pos, $w['state'], $w['visible']) : [];
@@ -56,17 +56,14 @@
         @if ($intro)<p class="intro">{{ $intro }}</p>@endif
         <div class="rule" aria-hidden="true"></div>
 
-        @foreach ($blocks('top') as $key)@include('public._widget', ['key' => $key, 'w' => $w])@endforeach
-
         @if ($links->isNotEmpty())
-            <ul class="links">
-                @foreach ($links as $i => $link)
-                    <li style="--i: {{ $i }}"><a href="{{ $preview ? $link->url : route('track.link', $link->id) }}" target="_blank" rel="noopener noreferrer nofollow">@include('public._icon', ['icon' => $link->icon ?: $link->type])<span class="link-label">{{ $link->label() }}</span></a></li>
-                @endforeach
-            </ul>
+            @include('public._links', ['links' => $links, 'preview' => $preview])
         @else
             <p class="empty">{{ __('page.public.no_links') }}</p>
         @endif
+
+        {{-- Links come first (owner: links have priority); feature blocks placed at the top follow them. --}}
+        @foreach ($blocks('top') as $key)@include('public._widget', ['key' => $key, 'w' => $w])@endforeach
 
         @foreach ($blocks('middle') as $key)@include('public._widget', ['key' => $key, 'w' => $w])@endforeach
         @foreach ($blocks('bottom') as $key)@include('public._widget', ['key' => $key, 'w' => $w])@endforeach

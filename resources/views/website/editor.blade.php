@@ -19,6 +19,8 @@
     @endif
 
     <div @class(["editor", "editor--admin" => $admin]) data-editor data-preview="{{ $r('preview') }}" data-saved-label="{{ __('website.bar.saved') }}" data-saving-label="{{ __('website.bar.saving') }}" data-dirty-label="{{ __('website.bar.dirty') }}" data-error-label="{{ __('website.bar.error') }}">
+        @include('website._main-link')
+
         <nav class="editor-steps" aria-label="{{ __('website.steps_label') }}">
             @foreach ([1 => 'info', 2 => 'design', 3 => 'features'] as $n => $key)
                 <a href="#step-{{ $n }}" class="editor-step" data-step-tab="{{ $n }}" @if ($n === 1) aria-current="step" @endif>

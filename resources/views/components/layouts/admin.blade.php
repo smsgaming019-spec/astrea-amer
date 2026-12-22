@@ -1,4 +1,4 @@
-@props(['title', 'purpose' => null])
+@props(['title', 'purpose' => null, 'theme' => 'night'])
 @php
     // Grouped by job: daily work first, then money, then the catalogue, then the system.
     $groups = [
@@ -32,7 +32,7 @@
     $rtl = app()->getLocale() === 'ar';
 @endphp
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ $rtl ? 'rtl' : 'ltr' }}" data-loading="{{ __('astrea.loading') }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ $rtl ? 'rtl' : 'ltr' }}" @if($theme === 'night') class="night" @endif data-loading="{{ __('astrea.loading') }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -56,7 +56,9 @@
             </a>
             <button type="button" class="btn btn-on-ink btn-sm lg:hidden" aria-expanded="false" aria-controls="admin-nav" data-nav-toggle>{{ __('admin.menu') }}</button>
         </div>
+        <div class="nav-backdrop lg:hidden" data-nav-close aria-hidden="true"></div>
         <nav id="admin-nav" class="hidden lg:block px-3 pb-6" aria-label="{{ __('admin.nav_label') }}" data-nav>
+            <div class="nav-head lg:hidden"><span class="nav-head__title">{{ __('admin.menu') }}</span><button type="button" class="nav-close" data-nav-close>{{ __('admin.close_menu') }} <span aria-hidden="true">✕</span></button></div>
             @foreach ($groups as $group => $items)
                 @if ($group)<p class="section-label chrome-label px-3 mt-5 mb-1.5">{{ __('admin.'.$group) }}</p>@endif
                 <ul class="space-y-0.5">
@@ -75,18 +77,20 @@
     </aside>
 
     <div class="min-w-0">
-        <header class="glass-bar sticky top-0 z-30">
-            <div class="flex flex-wrap items-center gap-3 justify-between px-5 lg:px-10 py-3">
-                <form action="{{ route('admin.search') }}" method="GET" role="search" class="flex-1 min-w-[12rem] max-w-md">
+        <header class="glass-bar topbar sticky top-0 z-30">
+            <div class="flex items-center gap-3 sm:gap-4 justify-between px-5 lg:px-10 py-3">
+                <form action="{{ route('admin.search') }}" method="GET" role="search" class="topbar__search flex-1 min-w-0 max-w-md">
                     <label class="sr-only" for="global-search">{{ __('admin.search') }}</label>
-                    <input id="global-search" name="q" type="search" value="{{ request()->routeIs('admin.search') ? request('q') : '' }}" placeholder="{{ __('admin.search_placeholder') }}" class="input py-2">
+                    <x-icon name="search" :size="17" class="topbar__glass" />
+                    <input id="global-search" name="q" type="search" value="{{ request()->routeIs('admin.search') ? request('q') : '' }}" placeholder="{{ __('admin.search_placeholder') }}" class="input topbar__input">
                 </form>
-                <div class="flex items-center gap-4 text-[13px]">
-                    <form method="POST" action="{{ route('locale', $rtl ? 'en' : 'ar') }}">@csrf<button type="submit" class="linkbtn" lang="{{ $rtl ? 'en' : 'ar' }}">{{ __('astrea.language') }}</button></form>
-                    <a href="{{ route('account.security') }}" class="hidden sm:inline">{{ auth()->user()->name }}</a>
-                    <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="linkbtn">{{ __('astrea.sign_out') }}</button></form>
+                <div class="topbar__tools flex items-center gap-1.5 sm:gap-2">
+                    <form method="POST" action="{{ route('locale', $rtl ? 'en' : 'ar') }}">@csrf<button type="submit" class="topbar__pill" lang="{{ $rtl ? 'en' : 'ar' }}"><x-icon name="globe" :size="15" /><span>{{ __('astrea.language') }}</span></button></form>
+                    <a href="{{ route('account.security') }}" class="topbar__me" title="{{ auth()->user()->name }}"><span class="topbar__avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span><span class="hidden md:inline truncate max-w-[10rem]">{{ auth()->user()->name }}</span></a>
+                    <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="topbar__pill topbar__pill--out"><x-icon name="logout" :size="15" /><span class="hidden sm:inline">{{ __('astrea.sign_out') }}</span><span class="sr-only sm:hidden">{{ __('astrea.sign_out') }}</span></button></form>
                 </div>
             </div>
+            <span class="topbar__line" aria-hidden="true"></span>
         </header>
 
         <main id="main" class="px-5 lg:px-10 py-8 lg:py-10 max-w-[80rem] rise">

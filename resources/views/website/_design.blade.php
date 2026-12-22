@@ -97,7 +97,7 @@
                         <p class="hint">{{ __('website.design.'.$kind.'_hint') }}</p>
                         @error('file')<p class="error">{{ $message }}</p>@enderror
                     </div>
-                    <p class="hint">{{ __('website.design.replace_note') }} {{ __('website.design.sandbox_note') }}</p>
+                    <p class="hint">{{ __('website.design.replace_note') }} {{ __('website.design.autofill_note') }} {{ __('website.design.sandbox_note') }}</p>
                     <button type="submit" class="btn mt-2">{{ __('website.design.upload_btn') }}</button>
                 </form>
             @else

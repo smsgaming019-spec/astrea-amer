@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'purpose' => 'ASTREA في لمحة: الأرقام الرئيسية، وما يحتاجك، والاتجاهات، والأنشطة، وآخر النشاطات. سجلات حقيقية فقط؛ الأنشطة التجريبية مستبعدة.',
+    'purpose' => 'ما يحتاجك اليوم وكيف يسير ASTREA. سجلات حقيقية فقط؛ الأنشطة التجريبية مستبعدة.',
     'kpi_title' => 'الأرقام الرئيسية',
     'businesses' => 'الأنشطة',
     'active_inactive' => ':active نشط · :inactive غير نشط',
@@ -76,4 +76,30 @@ return [
     'tab' => ['businesses' => 'أنشطة جديدة', 'payments' => 'مدفوعات وتجديدات', 'subscriptions' => 'تغييرات الخطط', 'websites' => 'نشر المواقع', 'admin' => 'نشاط الإدارة'],
     'no_activity' => 'لا شيء هنا بعد.',
     'full_history' => 'السجل الكامل',
+    // شرح من سطر واحد لكل خانة (مراجعة المالك 2026-12-23).
+    'why' => [
+        'businesses' => 'الأنشطة التي أنشأتها على ASTREA.',
+        'websites' => 'صفحات عامة يستطيع الزبائن فتحها الآن، من أصل :n أنشطة.',
+        'revenue' => 'المال من الفواتير المعلَّمة كمدفوعة هذا الشهر.',
+        'subscriptions' => 'أنشطة لديها خطة سارية الآن.',
+        'taps' => 'عدد مرات فتح صفحة نشاط من بطاقة (NFC) أو رمز QR.',
+        'action' => 'أمور تنتظر ردّك. ابدأ من الأعلى.',
+        'trends' => 'كيف تغيّرت الأرقام خلال الفترة التي تختارها.',
+        'biz' => 'كل الأنشطة وخططها ومتى تنتهي. افتح أيًّا منها لإدارته.',
+        'activity' => 'آخر ما حدث على ASTREA.',
+    ],
+    'act' => [
+        'business.created' => 'نشاط جديد',
+        'invoice.paid' => 'فاتورة مدفوعة',
+        'subscription.renewed' => 'تجديد خطة',
+        'subscription.created' => 'تسجيل خطة',
+        'subscription.started' => 'بدء خطة',
+        'subscription.replaced' => 'تغيير خطة',
+        'subscription.expired' => 'انتهاء خطة',
+        'subscription.cancelled' => 'إلغاء خطة',
+        'activation.payment_verified' => 'تأكيد دفعة',
+        'activation.approved' => 'قبول طلب',
+        'bundle.unlocked' => 'فتح ميزات',
+        'page.published' => 'نشر موقع',
+    ],
 ];

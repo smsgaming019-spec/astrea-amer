@@ -123,7 +123,9 @@ class SiteImporter
     public function analyse(string $html, ?array $files, string $base = ''): array
     {
         $refs = [];
-        if (preg_match_all('/\b(?:src|href|poster|data-src)\s*=\s*(["\'])(.*?)\1/is', $html, $m)) {
+        // Links people click (<a href>) are not files the page loads: leave them out of the file check.
+        $loaded = preg_replace('/<a\b[^>]*>/i', '<a>', $html) ?? $html;
+        if (preg_match_all('/\b(?:src|href|poster|data-src)\s*=\s*(["\'])(.*?)\1/is', $loaded, $m)) {
             $refs = $m[2];
         }
         if (preg_match_all('/url\(\s*(["\']?)([^"\')]+)\1\s*\)/i', $html, $m)) {

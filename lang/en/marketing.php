@@ -148,7 +148,7 @@ return [
         'font_label' => 'Headings',
         'font' => ['sans' => 'Modern (sans-serif)', 'serif' => 'Editorial (serif)'],
         'links_label' => 'Links',
-        'links' => ['line' => 'Lines', 'block' => 'Solid blocks', 'outline' => 'Outlined'],
+        'links' => ['card' => 'Cards', 'line' => 'Lines', 'block' => 'Solid blocks', 'outline' => 'Outlined'],
         'active' => 'Available',
         'inactive' => 'Hidden',
         'active_label' => 'Owners can choose this theme',

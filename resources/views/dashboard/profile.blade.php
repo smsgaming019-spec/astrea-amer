@@ -2,8 +2,7 @@
     <form method="POST" action="{{ route('dashboard.profile.update') }}" class="max-w-2xl" novalidate>
         @csrf @method('PUT')
         <div class="grid sm:grid-cols-2 gap-x-6">
-            <x-admin.field name="name_en" :label="__('admin.name_en')" :value="$business->name_en" required />
-            <x-admin.field name="name_ar" :label="__('admin.name_ar')" :value="$business->name_ar" dir="rtl" />
+            <x-admin.field name="name_en" :label="__('website.info.name')" :hint="__('website.info.name_hint')" :value="$business->name_en" required />
             <x-admin.field name="category" :label="__('admin.category')" :value="$business->category" :hint="__('admin.category_hint')" />
             <x-admin.field name="default_locale" :label="__('owner.page_language')" :value="$business->default_locale" required :options="['en' => 'English', 'ar' => 'العربية']" :hint="__('owner.page_language_hint')" />
             <x-admin.field name="contact_phone" :label="__('admin.phone')" :value="$business->contact_phone" type="tel" />

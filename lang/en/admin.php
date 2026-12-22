@@ -4,6 +4,7 @@ return [
     // Navigation and layout
     'nav_label' => 'Super Admin sections',
     'menu' => 'Menu',
+    'close_menu' => 'Close',
     'nav_overview' => 'Overview',
     'nav_businesses' => 'Businesses',
     'nav_accounts' => 'Accounts',
@@ -477,7 +478,7 @@ return [
     'needs_attention' => 'Needs attention',
     'attention_total' => '{1} 1 item waiting|[2,*] :n items waiting',
     'attention_none' => 'Nothing is waiting. All clear.',
-    'att_requests' => 'Pending bundle & payment requests',
+    'att_requests' => 'Pending plan & payment requests',
     'att_renewals' => '{1} Renewals due within 1 day|[2,*] Renewals due within :n days',
     'att_grace' => 'In grace period',
     'att_suspended' => 'Suspended businesses',

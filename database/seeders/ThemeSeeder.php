@@ -14,9 +14,9 @@ use Illuminate\Database\Seeder;
 class ThemeSeeder extends Seeder
 {
     public const THEMES = [
-        'astrea-base' => ['ASTREA Base', 'ASTREA الأساسي', ['background' => '#ffffff', 'text' => '#0a0a0a', 'accent' => '#d6001c'], 'sans', 'line'],
-        'ink-gold' => ['Ink & Gold', 'الحبر والذهب', ['background' => '#231f20', 'text' => '#ffffff', 'accent' => '#c39956'], 'sans', 'line'],
-        'ivory-editorial' => ['Ivory Editorial', 'العاجي التحريري', ['background' => '#f4efe6', 'text' => '#231f20', 'accent' => '#8a6a32'], 'serif', 'line'],
+        'astrea-base' => ['ASTREA Base', 'ASTREA الأساسي', ['background' => '#ffffff', 'text' => '#0a0a0a', 'accent' => '#d6001c'], 'sans', 'card'],
+        'ink-gold' => ['Ink & Gold', 'الحبر والذهب', ['background' => '#231f20', 'text' => '#ffffff', 'accent' => '#c39956'], 'sans', 'card'],
+        'ivory-editorial' => ['Ivory Editorial', 'العاجي التحريري', ['background' => '#f4efe6', 'text' => '#231f20', 'accent' => '#8a6a32'], 'serif', 'card'],
         'midnight' => ['Midnight', 'منتصف الليل', ['background' => '#0f1a2b', 'text' => '#f2f4f7', 'accent' => '#7cc4f5'], 'sans', 'outline'],
         'garden' => ['Garden', 'الحديقة', ['background' => '#f3f6f1', 'text' => '#1d3324', 'accent' => '#2f7d4f'], 'sans', 'block'],
         'happy-hour' => ['Happy Hour', 'ساعة السعادة', ['background' => '#fff4e6', 'text' => '#3a1f0b', 'accent' => '#c2410c'], 'sans', 'block'],
@@ -25,7 +25,7 @@ class ThemeSeeder extends Seeder
 
     public const FONTS = ['sans', 'serif'];
 
-    public const LINK_STYLES = ['line', 'block', 'outline'];
+    public const LINK_STYLES = ['card', 'line', 'block', 'outline'];
 
     public function run(): void
     {

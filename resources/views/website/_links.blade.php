@@ -4,8 +4,8 @@
     link each data-astrea-link button opens.
 --}}
 @php
-    $rows = old('links', $draft->links->map->only(['type', 'url', 'label_en', 'label_ar', 'icon', 'is_visible'])->all());
-    $blank = ['type' => 'menu', 'url' => '', 'label_en' => '', 'label_ar' => '', 'icon' => '', 'is_visible' => true];
+    $rows = old('links', $draft->links->map->only(['type', 'url', 'label_en', 'label_ar', 'note_en', 'note_ar', 'icon', 'is_visible'])->all());
+    $blank = ['type' => 'menu', 'url' => '', 'label_en' => '', 'label_ar' => '', 'note_en' => '', 'note_ar' => '', 'icon' => '', 'is_visible' => true];
     $rows = array_merge($rows, array_fill(0, max(1, 3 - count($rows)), $blank));
     $types = collect(\App\Models\PageLink::TYPES)->mapWithKeys(fn ($t) => [$t => __('page.link_type.'.$t)]);
     $icons = collect(\App\Models\PageLink::ICONS)->mapWithKeys(fn ($i) => [$i => __('website.icon.'.$i)]);

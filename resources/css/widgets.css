@@ -69,3 +69,20 @@
 @media (prefers-reduced-motion: reduce) { .astrea-w .card-link { transition: none; } .astrea-w .card-link:hover, .astrea-w .card-link:focus-visible { transform: none; } }
 
 .astrea-w .offer-link { display: inline-block; margin-top: .5rem; font-size: .9rem; color: var(--ac); text-underline-offset: 3px; }
+
+/* Links block (uploaded designs): same structure as the built-in page — icon square, name, short line, arrow. */
+.astrea-w--links { background: transparent; padding: 0 1.25rem; }
+.astrea-w .astrea-links__title { margin: 0 0 .9rem; font-size: 1.35rem; line-height: 1.2; font-weight: 600; text-align: center; }
+.astrea-w .links { list-style: none; padding: 0; margin: 0; display: grid; gap: .65rem; }
+.astrea-w .links li { animation: astrea-rise .6s cubic-bezier(.22,.61,.36,1) both; animation-delay: calc(var(--i) * 70ms + 120ms); }
+.astrea-w .links a { display: flex; align-items: center; gap: .9rem; padding: .95rem 1rem; border-radius: 16px; text-decoration: none; color: var(--fg); background: var(--bg); border: 1px solid color-mix(in srgb, var(--fg) 13%, transparent); transition: border-color .35s, transform .35s cubic-bezier(.22,.61,.36,1); }
+.astrea-w .links a:hover, .astrea-w .links a:focus-visible { border-color: color-mix(in srgb, var(--ac) 60%, transparent); transform: translateY(-1px); }
+.astrea-w .link-ico { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 12px; color: var(--ac); background: color-mix(in srgb, var(--ac) 13%, transparent); border: 1px solid color-mix(in srgb, var(--ac) 28%, transparent); }
+.astrea-w .link-ico svg { width: 20px; height: 20px; }
+.astrea-w .link-text { flex: 1; min-width: 0; display: grid; gap: .15rem; }
+.astrea-w .link-label { font-size: 1.05rem; font-weight: 600; line-height: 1.25; }
+.astrea-w .link-note { font-size: 13px; line-height: 1.35; opacity: .68; overflow-wrap: anywhere; }
+.astrea-w .link-go { flex: none; opacity: .55; }
+[dir=rtl] .astrea-w .link-go, .astrea-w[dir=rtl] .link-go { transform: scaleX(-1); }
+@keyframes astrea-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .astrea-w .links li { animation: none; } .astrea-w .links a { transition: none; } }

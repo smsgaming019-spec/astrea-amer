@@ -113,7 +113,7 @@ class PageComposer
         $look = [
             'colors' => ($settings['colors'] ?? []) + PageService::DEFAULT_COLORS,
             'font' => $base?->tokens['font'] ?? 'sans',
-            'links' => $base?->tokens['links'] ?? 'line',
+            'links' => $base?->tokens['links'] ?? 'card',
             'theme' => $base?->key,
             'overlay' => null,
         ];

@@ -31,7 +31,7 @@ class ThemeController extends Controller
 
     public function form(?Theme $theme = null): View
     {
-        return view('admin.themes.form', ['theme' => $theme ?? (new Theme)->forceFill(['is_active' => true, 'tokens' => ['colors' => ['background' => '#ffffff', 'text' => '#231f20', 'accent' => '#8a6a32'], 'font' => 'sans', 'links' => 'line']])]);
+        return view('admin.themes.form', ['theme' => $theme ?? (new Theme)->forceFill(['is_active' => true, 'tokens' => ['colors' => ['background' => '#ffffff', 'text' => '#231f20', 'accent' => '#8a6a32'], 'font' => 'sans', 'links' => 'card']])]);
     }
 
     public function save(Request $request, ?Theme $theme = null): RedirectResponse

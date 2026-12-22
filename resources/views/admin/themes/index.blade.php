@@ -9,7 +9,7 @@
                 <td class="w-20"><span class="flex h-8 w-16 border border-rule" aria-hidden="true"><span class="flex-1" style="background: {{ $c['background'] ?? '#fff' }}"></span><span class="w-3" style="background: {{ $c['text'] ?? '#000' }}"></span><span class="w-3" style="background: {{ $c['accent'] ?? '#000' }}"></span></span></td>
                 <td><a href="{{ route('admin.themes.edit', $t) }}" class="font-medium">{{ $t->label }}</a></td>
                 <td class="text-[13px] text-mute" dir="ltr">{{ $t->key }}</td>
-                <td class="text-[13px]">{{ __('marketing.admin.font.'.($t->tokens['font'] ?? 'sans')) }} · {{ __('marketing.admin.links.'.($t->tokens['links'] ?? 'line')) }}</td>
+                <td class="text-[13px]">{{ __('marketing.admin.font.'.($t->tokens['font'] ?? 'sans')) }} · {{ __('marketing.admin.links.'.($t->tokens['links'] ?? 'card')) }}</td>
                 <td><span @class(['status', 'status-on' => $t->is_active, 'status-off' => ! $t->is_active])>{{ $t->is_active ? __('marketing.admin.active') : __('marketing.admin.inactive') }}</span></td>
             </tr>
         @endforeach

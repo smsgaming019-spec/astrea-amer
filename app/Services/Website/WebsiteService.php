@@ -29,6 +29,7 @@ class WebsiteService
         private SiteImporter $importer,
         private EntitlementService $entitlements,
         private AuditLogger $audit,
+        private DesignAutofill $autofill,
     ) {
     }
 
@@ -103,6 +104,12 @@ class WebsiteService
                 'slots' => $report['slots'], 'missing' => count($report['missing']),
             ], actor: $actor, businessId: $business->id);
         });
+
+        // Fill the empty fields (links, phone, email, logo…) from what the owner wrote into the design.
+        $entryDir = $root ? trim(dirname(substr($path, strlen($root) + 1)), './') : '';
+        $found = $this->autofill->extract((string) \Illuminate\Support\Facades\Storage::disk('local')->get($path), $root, $entryDir === '' ? '' : $entryDir.'/');
+        $report['autofill'] = $this->autofill->apply($business, $page, $found, $actor);
+        PageVersion::whereKey($page->draft_version_id)->update(['import_report' => json_encode($report)]);
 
         return $report;
     }

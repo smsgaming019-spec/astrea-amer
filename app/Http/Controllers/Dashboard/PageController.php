@@ -130,6 +130,8 @@ class PageController extends Controller
             'links.*.url' => ['required', 'string', 'max:500', 'url:https,http'],
             'links.*.label_en' => ['nullable', 'string', 'max:60'],
             'links.*.label_ar' => ['nullable', 'string', 'max:60'],
+            'links.*.note_en' => ['nullable', 'string', 'max:80'],
+            'links.*.note_ar' => ['nullable', 'string', 'max:80'],
             'links.*.is_visible' => ['boolean'],
         ], ['links.*.url.url' => __('page.link_url_invalid')]);
 
@@ -181,7 +183,7 @@ class PageController extends Controller
 
         $draft = PageVersion::with('links')->find($page->draft_version_id);
         $live = PageVersion::with('links')->find($page->published_version_id);
-        $shape = fn (PageVersion $v) => [$v->settings, $v->mode, $v->custom_html_path, $v->links->map->only(['type', 'url', 'label_en', 'label_ar', 'is_visible', 'sort'])->values()->all()];
+        $shape = fn (PageVersion $v) => [$v->settings, $v->mode, $v->custom_html_path, $v->links->map->only(['type', 'url', 'label_en', 'label_ar', 'note_en', 'note_ar', 'is_visible', 'sort'])->values()->all()];
 
         return $shape($draft) != $shape($live);
     }

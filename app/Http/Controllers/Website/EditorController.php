@@ -221,6 +221,8 @@ class EditorController extends Controller
             'links.*.url' => ['required', 'string', 'max:500', 'url:https,http'],
             'links.*.label_en' => ['nullable', 'string', 'max:60'],
             'links.*.label_ar' => ['nullable', 'string', 'max:60'],
+            'links.*.note_en' => ['nullable', 'string', 'max:80'],
+            'links.*.note_ar' => ['nullable', 'string', 'max:80'],
             'links.*.icon' => ['nullable', Rule::in(PageLink::ICONS)],
             'links.*.is_visible' => ['boolean'],
             'bindings' => ['array', 'max:40'],
@@ -273,13 +275,17 @@ class EditorController extends Controller
     {
         [$business, $admin] = $this->context($request);
         $version = $this->tenant->forBusiness($business->id, fn () => $this->pages->publish($this->pages->ensure($business, $request->user()), $request->user()));
+        // The page reloads after publishing: show the main link (for the NFC card) as the next thing to do.
+        $request->session()->flash('just_published', true);
 
         return $this->done($request, $business, $admin, __('page.published', ['n' => $version->version_no]), 0, ['live' => route('page.show', $business->slug), 'reload' => true]);
     }
 
     /** Test destination: where the NFC link / QR code leads right now. Nothing is counted. */
-    public function test(Request $request, string $kind): RedirectResponse
+    public function test(Request $request): RedirectResponse
     {
+        // Read by name: on admin URLs the first route value is {business}, so a positional argument would get it.
+        $kind = (string) $request->route('kind');
         abort_unless(in_array($kind, ['nfc', 'qr'], true), 404);
         [$business] = $this->context($request);
 
@@ -287,8 +293,9 @@ class EditorController extends Controller
     }
 
     /** The website QR code as a high-resolution PNG or SVG (made on our server). */
-    public function qr(Request $request, string $format): Response
+    public function qr(Request $request): Response
     {
+        $format = (string) $request->route('format');
         abort_unless(in_array($format, ['png', 'svg'], true), 404);
         [$business] = $this->context($request);
         $qr = $this->cards->ensureWebsiteLinks($business)['qr'];
@@ -334,7 +341,7 @@ class EditorController extends Controller
         }
         $draft = PageVersion::with('links')->find($page->draft_version_id);
         $live = PageVersion::with('links')->find($page->published_version_id);
-        $shape = fn (PageVersion $v) => [$v->settings, $v->mode, $v->custom_html_path, $v->links->map->only(['type', 'url', 'label_en', 'label_ar', 'icon', 'is_visible', 'sort'])->values()->all()];
+        $shape = fn (PageVersion $v) => [$v->settings, $v->mode, $v->custom_html_path, $v->links->map->only(['type', 'url', 'label_en', 'label_ar', 'note_en', 'note_ar', 'icon', 'is_visible', 'sort'])->values()->all()];
 
         return $shape($draft) != $shape($live);
     }

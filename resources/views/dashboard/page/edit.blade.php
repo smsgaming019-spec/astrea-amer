@@ -1,7 +1,7 @@
 @php
     $s = $draft->settings;
     $colors = $s['colors'] ?? \App\Services\PageService::DEFAULT_COLORS;
-    $links = old('links', $draft->links->map->only(['type', 'url', 'label_en', 'label_ar', 'is_visible'])->all());
+    $links = old('links', $draft->links->map->only(['type', 'url', 'label_en', 'label_ar', 'note_en', 'note_ar', 'is_visible'])->all());
     $blank = max(3, 6 - count($links));
     $media = fn ($uuid) => $uuid ? route('media.show', $uuid) : null;
 @endphp
@@ -122,6 +122,8 @@
                                 <div class="sm:col-start-2 grid grid-cols-2 gap-3">
                                     <input type="text" name="links[{{ $i }}][label_en]" value="{{ $link['label_en'] ?? '' }}" maxlength="60" class="input py-1.5 text-[13px]" placeholder="{{ __('page.label_en') }}" aria-label="{{ __('page.label_en') }}">
                                     <input type="text" name="links[{{ $i }}][label_ar]" value="{{ $link['label_ar'] ?? '' }}" maxlength="60" dir="rtl" class="input py-1.5 text-[13px]" placeholder="{{ __('page.label_ar') }}" aria-label="{{ __('page.label_ar') }}">
+                                    <input type="text" name="links[{{ $i }}][note_en]" value="{{ $link['note_en'] ?? '' }}" maxlength="80" class="input py-1.5 text-[13px]" placeholder="{{ __('page.note_en') }}" aria-label="{{ __('page.note_en') }}">
+                                    <input type="text" name="links[{{ $i }}][note_ar]" value="{{ $link['note_ar'] ?? '' }}" maxlength="80" dir="rtl" class="input py-1.5 text-[13px]" placeholder="{{ __('page.note_ar') }}" aria-label="{{ __('page.note_ar') }}">
                                 </div>
                                 <div class="sm:col-start-2 flex items-center gap-4 text-[13px]">
                                     <input type="hidden" name="links[{{ $i }}][is_visible]" value="0">

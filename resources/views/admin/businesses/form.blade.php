@@ -5,8 +5,7 @@
         @if ($editing) @method('PUT') @endif
 
         <div class="grid sm:grid-cols-2 gap-x-6">
-            <x-admin.field name="name_en" :label="__('admin.name_en')" :value="$business->name_en" required />
-            <x-admin.field name="name_ar" :label="__('admin.name_ar')" :value="$business->name_ar" dir="rtl" />
+            <x-admin.field name="name_en" :label="__('website.info.name')" :hint="__('website.info.name_hint')" :value="$business->name_en" required />
         </div>
         <x-admin.field name="slug" :label="__('admin.page_path')" :value="$business->slug" required :hint="__('admin.slug_hint', ['domain' => config('astrea.public_domain')])" pattern="[a-z0-9\-]+" />
         <div class="grid sm:grid-cols-2 gap-x-6">

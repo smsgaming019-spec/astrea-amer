@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'purpose' => 'ASTREA at a glance: key numbers, what needs you, trends, businesses and recent activity. Real records only; demo businesses are left out.',
+    'purpose' => 'What needs you today and how ASTREA is doing. Real records only; demo businesses are left out.',
     'kpi_title' => 'Key numbers',
     'businesses' => 'Businesses',
     'active_inactive' => ':active active · :inactive inactive',
@@ -76,4 +76,30 @@ return [
     'tab' => ['businesses' => 'New businesses', 'payments' => 'Payments & renewals', 'subscriptions' => 'Plan changes', 'websites' => 'Website publications', 'admin' => 'Admin activity'],
     'no_activity' => 'Nothing here yet.',
     'full_history' => 'Full history',
+    // Plain one-line explanations (owner walk-through 2026-12-23: every box says what it is for).
+    'why' => [
+        'businesses' => 'Businesses you created on ASTREA.',
+        'websites' => 'Public pages customers can open now, out of :n businesses.',
+        'revenue' => 'Money from invoices marked paid this month.',
+        'subscriptions' => 'Businesses with a plan running now.',
+        'taps' => 'Times a business page was opened from a card (NFC) or a QR code.',
+        'action' => 'Things waiting for your answer. Start from the top.',
+        'trends' => 'How the numbers changed over the period you choose.',
+        'biz' => 'Every business, its plan and when it ends. Open one to manage it.',
+        'activity' => 'The latest things that happened on ASTREA.',
+    ],
+    'act' => [
+        'business.created' => 'New business',
+        'invoice.paid' => 'Invoice paid',
+        'subscription.renewed' => 'Plan renewed',
+        'subscription.created' => 'Plan recorded',
+        'subscription.started' => 'Plan started',
+        'subscription.replaced' => 'Plan changed',
+        'subscription.expired' => 'Plan ended',
+        'subscription.cancelled' => 'Plan cancelled',
+        'activation.payment_verified' => 'Payment verified',
+        'activation.approved' => 'Request approved',
+        'bundle.unlocked' => 'Features unlocked',
+        'page.published' => 'Website published',
+    ],
 ];

@@ -133,14 +133,29 @@ document.addEventListener('click', async (event) => {
     setTimeout(() => { button.textContent = label; }, 2000);
 });
 
-// 8. Super Admin navigation on phones: the Menu button opens and closes the section list.
-document.querySelector('[data-nav-toggle]')?.addEventListener('click', (event) => {
-    const button = event.currentTarget;
+// 8. Super Admin navigation on phones: the Menu button opens the section list as an overlay menu
+//    (night dashboard); Escape, the close button or a tap outside closes it and focus returns to Menu.
+(() => {
+    const button = document.querySelector('[data-nav-toggle]');
+    if (!button) return;
     const nav = document.getElementById(button.getAttribute('aria-controls'));
-    const open = button.getAttribute('aria-expanded') !== 'true';
-    button.setAttribute('aria-expanded', String(open));
-    nav.classList.toggle('hidden', !open);
-});
+    const root = document.documentElement;
+    const set = (open) => {
+        button.setAttribute('aria-expanded', String(open));
+        nav.classList.toggle('hidden', !open);
+        root.classList.toggle('nav-open', open);
+        if (open) {
+            nav.querySelectorAll('li, .nav-close').forEach((el, i) => el.style.setProperty('--i', i));
+            nav.querySelector('.chrome-link.is-on, .chrome-link')?.focus({ preventScroll: true });
+        } else if (nav.contains(document.activeElement) || document.activeElement === document.body) {
+            button.focus({ preventScroll: true });
+        }
+    };
+    button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('click', (e) => { if (e.target.closest('[data-nav-close]')) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('nav-open')) set(false); });
+    matchMedia('(min-width: 1024px)').addEventListener('change', (m) => { if (m.matches) set(false); });
+})();
 
 /*
  * Plain dialogs: [data-open-dialog="id"] opens <dialog id>, [data-close-dialog] closes it.
@@ -228,3 +243,21 @@ async function lockToCheck(svg) {
         .to(svg.querySelector('.lc-lock'), { opacity: 0, scale: 0.6, svgOrigin: '12 15', duration: 0.25, ease: 'power2.in' })
         .to(check, { strokeDashoffset: 0, duration: 0.4, ease: 'power2.out' }, '-=0.05');
 }
+// 9. Print the QR code: a clean page with the business name, the code and "Scan me", then the print dialog.
+document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-print-qr]');
+    if (!button) return;
+    const win = window.open('', '_blank', 'width=520,height=640');
+    if (!win) { window.open(button.dataset.printQr, '_blank', 'noopener'); return; }
+    const doc = win.document;
+    doc.title = button.dataset.printTitle || 'QR';
+    const style = doc.createElement('style');
+    style.textContent = 'body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#231f20;text-align:center}h1{font-size:20px;margin:0 0 16px;font-weight:600}img{width:300px;height:300px;image-rendering:pixelated}p{margin:14px 0 0;letter-spacing:.3em;text-transform:uppercase;font-weight:600;font-size:14px}';
+    doc.head.append(style);
+    const box = doc.createElement('div');
+    const h1 = doc.createElement('h1'); h1.textContent = button.dataset.printTitle || '';
+    const img = doc.createElement('img'); img.alt = 'QR'; img.src = button.dataset.printQr;
+    const cap = doc.createElement('p'); cap.textContent = button.dataset.printCaption || '';
+    box.append(h1, img, cap); doc.body.append(box);
+    img.addEventListener('load', () => { win.focus(); win.print(); }, { once: true });
+});

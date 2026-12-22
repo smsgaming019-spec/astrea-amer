@@ -13,8 +13,7 @@
     @unless ($creating) @method('PUT') @endunless
     <fieldset @disabled(! $editable) class="contents">
         <div class="grid sm:grid-cols-2 gap-x-6">
-            <x-admin.field name="name_en" :label="__('website.info.name_en')" :value="$b?->name_en" required maxlength="120" />
-            <x-admin.field name="name_ar" :label="__('website.info.name_ar')" :value="$b?->name_ar" dir="rtl" maxlength="120" />
+            <x-admin.field name="name_en" :label="__('website.info.name')" :hint="__('website.info.name_hint')" :value="$b?->name_en" required maxlength="120" />
             <x-admin.field name="category" :label="__('website.info.category')" :value="$b?->category" maxlength="60" :hint="__('website.info.category_hint')" />
             <x-admin.field name="default_locale" :label="__('website.info.language')" :value="$b?->default_locale ?? 'ar'" :options="['ar' => 'العربية', 'en' => 'English']" />
         </div>

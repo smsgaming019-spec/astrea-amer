@@ -17,7 +17,7 @@
         <p class="hint">{{ __('page.colors_hint') }}</p>
         <div class="grid sm:grid-cols-2 gap-x-6">
             <x-admin.field name="font" :label="__('marketing.admin.font_label')" :value="$tk['font'] ?? 'sans'" :options="collect(\Database\Seeders\ThemeSeeder::FONTS)->mapWithKeys(fn ($f) => [$f => __('marketing.admin.font.'.$f)])->all()" />
-            <x-admin.field name="links" :label="__('marketing.admin.links_label')" :value="$tk['links'] ?? 'line'" :options="collect(\Database\Seeders\ThemeSeeder::LINK_STYLES)->mapWithKeys(fn ($f) => [$f => __('marketing.admin.links.'.$f)])->all()" />
+            <x-admin.field name="links" :label="__('marketing.admin.links_label')" :value="$tk['links'] ?? 'card'" :options="collect(\Database\Seeders\ThemeSeeder::LINK_STYLES)->mapWithKeys(fn ($f) => [$f => __('marketing.admin.links.'.$f)])->all()" />
         </div>
         <input type="hidden" name="is_active" value="0">
         <label class="flex gap-2 items-center mt-5 text-[14px]"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $theme->is_active)) @disabled($theme->key === 'astrea-base')> {{ __('marketing.admin.active_label') }}</label>
