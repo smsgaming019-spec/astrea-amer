@@ -1,5 +1,5 @@
 <x-layouts.site :title="__('web.faq.title')" page="faq">
-    <section class="page-hero t-light sheet" data-theme="light" aria-labelledby="fq-h" style="min-height:100svh">
+    <section class="page-hero t-ink sheet" data-theme="dark" aria-labelledby="fq-h" style="min-height:100svh">
         <div class="wrap page-hero__grid" style="align-items:start">
             <div class="head" style="position:sticky;top:calc(var(--nav-h) + 2rem)">
                 <p class="eyebrow" data-enter>{{ __('web.faq.eyebrow') }}</p>

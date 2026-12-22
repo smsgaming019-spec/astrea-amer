@@ -1,5 +1,5 @@
 <x-layouts.site :title="__('web.how.title')" page="how">
-    <section class="page-hero t-light sheet" data-theme="light" aria-labelledby="hw-h">
+    <section class="page-hero t-ink sheet" data-theme="dark" aria-labelledby="hw-h">
         <div class="wrap page-hero__grid">
             <div class="head">
                 <p class="eyebrow" data-enter>{{ __('web.how.eyebrow') }}</p>
@@ -16,7 +16,7 @@
                     <text x="330" y="208" text-anchor="middle" style="fill:#8a6a32">/c/7Q4N</text>
                     <path class="sc-dim" d="M398 203C440 203 440 110 480 110" data-route-line/>
                     <path class="sc-dim" d="M398 203C440 203 440 296 480 296" data-route-alt stroke-dasharray="3 4"/>
-                    <rect x="480" y="78" width="120" height="64" rx="14" fill="#141213"/>
+                    <rect x="480" y="78" width="120" height="64" rx="14" fill="#141213" stroke="#c39956" stroke-opacity=".5"/>
                     <text x="540" y="116" text-anchor="middle" style="fill:#fff">{{ __('web.how.your_page') }}</text>
                     <rect x="480" y="264" width="120" height="64" rx="14" fill="none" stroke="#c9c5c0" stroke-dasharray="3 4"/>
                     <text x="540" y="302" text-anchor="middle" style="fill:#66625f">{{ __('web.how.loyalty_card') }}</text>
@@ -29,7 +29,7 @@
         </div>
     </section>
 
-    <section class="section t-light" data-theme="light" aria-labelledby="st-h" style="padding-top:0">
+    <section class="section t-ink" data-theme="dark" aria-labelledby="st-h" style="padding-top:0">
         <div class="wrap">
             <h2 class="h2" id="st-h">{{ __('web.how.steps_title') }}</h2>
             <ol class="steps">
@@ -67,7 +67,7 @@
         </div>
     </section>
 
-    <section class="section t-mist" data-theme="light" aria-labelledby="ch-h">
+    <section class="section t-ink t-deep" data-theme="dark" aria-labelledby="ch-h">
         <div class="wrap">
             <div class="head">
                 <h2 class="h2" id="ch-h">{{ __('web.how.chips_title') }}</h2>
@@ -91,7 +91,7 @@
         </div>
     </section>
 
-    <section class="section t-light" data-theme="light" aria-labelledby="mg-h">
+    <section class="section t-ink" data-theme="dark" aria-labelledby="mg-h">
         <div class="wrap two">
             <div>
                 <p class="eyebrow">{{ __('web.how.managed_eyebrow') }}</p>
@@ -107,7 +107,7 @@
         </div>
     </section>
 
-    <section class="section t-mist" data-theme="light" id="limits" aria-labelledby="lm-h">
+    <section class="section t-ink t-deep" data-theme="dark" id="limits" aria-labelledby="lm-h">
         <div class="wrap">
             <div class="head">
                 <p class="eyebrow">{{ __('web.how.limits_eyebrow') }}</p>
@@ -130,7 +130,7 @@
         </div>
     </section>
 
-    <section class="section t-light" data-theme="light" aria-labelledby="ph-h">
+    <section class="section t-ink" data-theme="dark" aria-labelledby="ph-h">
         <div class="wrap two">
             <div>
                 <h2 class="h2" id="ph-h">{{ __('web.how.phones_title') }}</h2>

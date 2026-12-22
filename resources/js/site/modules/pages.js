@@ -95,16 +95,55 @@ export function initProducts() {
   if (!viewer) return;
   const seg = $('[data-seg]', viewer);
   const move = thumb(seg);
-  $$('[data-pick]', seg).forEach((b) => b.addEventListener('click', () => {
+  const picks = $$('[data-pick]', seg);
+  let dirX = 0; // set by a swipe, so the new item slides in from that side
+  picks.forEach((b) => b.addEventListener('click', () => {
     const id = b.dataset.pick;
-    $$('[data-pick]', seg).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    picks.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     move();
     $$('[data-copy]', viewer).forEach((c) => { c.hidden = c.dataset.copy !== id; });
     const next = $(`[data-item="${id}"]`, viewer);
     $$('[data-item]', viewer).forEach((it) => { if (it !== next) it.hidden = true; });
     next.hidden = false;
-    if (!reduced()) animate(next, { opacity: [0, 1], y: [24, 0], scale: [0.97, 1] }, { type: 'spring', stiffness: 220, damping: 24 });
+    if (!reduced()) {
+      const from = dirX ? { x: [dirX * 60, 0], y: [0, 0] } : { y: [24, 0] };
+      animate(next, { opacity: [0, 1], scale: [0.97, 1], ...from }, { type: 'spring', stiffness: 220, damping: 24 });
+    }
+    dirX = 0;
   }));
+
+  // Swipe the picture left or right (finger or mouse) to go to the next or
+  // previous object; the switch below follows. The 3D stand keeps its own
+  // drag (to turn it), so swipes that start on it are left alone.
+  const stage = $('.viewer__stage', viewer);
+  const rtl = document.documentElement.dir === 'rtl';
+  const go = (step) => {
+    const i = picks.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+    const n = picks[i + step];
+    if (!n) return;
+    dirX = step * (rtl ? -1 : 1);
+    n.click();
+  };
+  let start = null;
+  stage?.addEventListener('pointerdown', (e) => {
+    start = e.target.closest('.st3d__canvas') ? null : { x: e.clientX, y: e.clientY };
+  });
+  stage?.addEventListener('pointerup', (e) => {
+    if (!start) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    // Swiping toward the reading start shows the next object.
+    go((dx < 0) !== rtl ? 1 : -1);
+  });
+  stage?.addEventListener('pointercancel', () => { start = null; });
+  // Arrow keys on the switch move between the three objects too.
+  seg.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    go((e.key === 'ArrowRight') !== rtl ? 1 : -1);
+    $('[aria-pressed="true"]', seg)?.focus();
+  });
 }
 
 /* ---------------- How it works -------------------------------------- */
@@ -237,6 +276,7 @@ function initStandLogo() {
     }
     if (url) URL.revokeObjectURL(url);
     url = URL.createObjectURL(file);
+    img.onload = () => img.classList.toggle('is-fill', Math.abs(img.naturalWidth / img.naturalHeight / (10 / 14) - 1) < 0.12);
     img.src = url;
     model?.then((m) => m?.setLogo(url));
     show(true);

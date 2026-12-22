@@ -7,6 +7,13 @@ _Last updated: 2026-12-21_
 
 Brief parts: 1 Plans ✔ · 2 Website editor + automatic NFC/QR ✔ · 3 Growth tools ✔ · 4 Premium loyalty (cashier-confirmed) ✔ · 5 Super Admin Overview, Websites list, NFC/QR controls ✔ · 6 Black/ivory/gold design, GSAP, plan illustrations ✔.
 
+## Done — Dark public website with 3D backgrounds (owner request 2026-12-22)
+- Every public page and the sign-in screens are black and gold. One 3D background per page (`resources/js/site/modules/stage/`): homepage = 3D card over moving tiles with a gold NFC pulse; How it works = gold points that turn card → phone → rings; Products = showroom with the white acrylic stand at real size (panel 10 × 14 cm, base 10 × 4.5 cm, leaning back 9°) carrying the ASTREA logo in the middle of its panel; other pages = black satin; sign-in screens = gold NFC rings of points that pulse outward (owner chose it from five options). Card text says PVC (the stand stays acrylic).
+- Phones get lighter scenes; reduced motion draws still frames; no WebGL keeps plain dark surfaces; the scene pauses when the tab is hidden, runs at half rate below the first screen, and lowers its resolution on slow devices.
+- Verified: desktop 1440 and phone 375 in English and Arabic (RTL), no sideways scroll; frame rate measured in the browser pane (products, how it works, satin pages 60 fps; homepage ~52 fps desktop, 60 on phone); menu, product picker, demos, contact and sign-in (password eye, CSRF) checked; full test suite and `npm run build` pass.
+- Not verified: real phones, Safari, reduced-motion in a real browser (checked in code only).
+- Removed: old hero tiles (`wave.js`), gold silk (`silk.js`) and their styles; the design samples. Backup refs: `refs/checkpoints/before-dark-website`, `refs/checkpoints/dark-website-progress`.
+
 ## Done — Black, ivory and gold dashboards with motion (unified brief part 6)
 - Both dashboards sit on Brand Book Ivory (#F4EFE6). The Super Admin rail and the owner header are Ink Black with the official mark in gold (the Brand Book primary colourway; never gold on white). White glass cards, light glass top bar, a soft gold edge on hover and keyboard focus. Premium wears the plan sheet's warm gold; the business's own plan is marked in ink, so the two never look alike.
 - One line-icon set (`<x-icon>`) for both navigations.

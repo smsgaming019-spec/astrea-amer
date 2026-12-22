@@ -1,5 +1,5 @@
 <x-layouts.site :title="__('web.about.title')" page="about">
-    <section class="page-hero section--screen t-light sheet" data-theme="light" aria-labelledby="ab-h">
+    <section class="page-hero section--screen t-ink sheet" data-theme="dark" aria-labelledby="ab-h">
         <div class="wrap">
             <div class="head" style="max-width:62rem">
                 <p class="eyebrow" data-enter>{{ __('web.about.eyebrow') }}</p>
@@ -9,7 +9,7 @@
         </div>
     </section>
 
-    <section class="section t-mist" data-theme="light" aria-labelledby="mk-h">
+    <section class="section t-ink t-deep" data-theme="dark" aria-labelledby="mk-h">
         <div class="wrap two" style="align-items:center">
             <div>
                 <p class="eyebrow">{{ __('web.about.mark_eyebrow') }}</p>

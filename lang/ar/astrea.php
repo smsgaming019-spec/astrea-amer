@@ -33,6 +33,8 @@ return [
     'confirm' => 'تأكيد',
     'sign_out' => 'تسجيل الخروج',
     'loading' => 'يرجى الانتظار…',
+    'show_password' => 'إظهار كلمة المرور',
+    'hide_password' => 'إخفاء كلمة المرور',
     'security' => 'أمان الحساب',
     'security_purpose' => 'احمِ حسابك بالتحقق بخطوتين.',
     'two_factor_off' => 'التحقق بخطوتين غير مفعّل.',

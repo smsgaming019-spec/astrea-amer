@@ -398,6 +398,7 @@
 
   /* ---------- Home hero --------------------------------------------- */
   .hero { position: relative; min-height: max(100svh, 720px); padding-top: calc(var(--nav-h) + clamp(1.5rem, 4vh, 3rem)); padding-bottom: 1.5rem; display: grid; grid-template-rows: 1fr auto; overflow: clip; }
+  .hero > .wrap { position: relative; z-index: 1; }
   .hero__grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: center; }
   .hero__text { display: grid; gap: clamp(1.25rem, 2.6vh, 1.9rem); justify-items: start; position: relative; z-index: 1; }
   .hero .display { font-size: clamp(2.75rem, .9rem + 4.2vw, 6rem); max-width: 11ch; line-height: .97; letter-spacing: -.048em; }
@@ -571,6 +572,9 @@
   /* ---------- Products page ----------------------------------------- */
   .viewer { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
   .viewer__stage { position: relative; aspect-ratio: 5 / 4; border-radius: var(--r-l); background: var(--raise); display: grid; place-items: center; overflow: hidden; }
+  /* swipe left or right to change object (pages.js); vertical scroll still works */
+  .viewer__stage { touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+  .viewer__stage:active { cursor: grabbing; }
   .viewer__stage svg { width: 82%; height: auto; overflow: visible; }
   .viewer__item { grid-area: 1 / 1; width: 100%; display: grid; place-items: center; }
   .viewer__text { display: grid; gap: 1.25rem; align-content: center; }
@@ -830,10 +834,10 @@
   .st3__edge { position: absolute; background: #fbfbfe; }
   .st3__edge--l { right: 0; top: 1.6cqi; bottom: 0; width: var(--t); transform-origin: 100% 50%; transform: rotateY(-90deg); background: #d7d8e6; }
   .st3__edge--t { top: 0; left: 1.6cqi; right: 1.6cqi; height: var(--t); transform-origin: 50% 0; transform: rotateX(-90deg); background: #ffffff; }
-  /* base: lies flat, reaching toward the viewer from the bottom of the panel */
+  /* base: lies flat, reaching back from the bottom of the panel, under its lean */
   .st3__base {
     left: 0; right: 0; top: 100%; height: var(--d);
-    transform-origin: 50% 0; transform: rotateX(90deg);
+    transform-origin: 50% 0; transform: rotateX(-90deg);
     border-radius: 0 0 1.2cqi 1.2cqi;
     background: linear-gradient(180deg, #dcdde9 0%, #eef0f7 30%, #f6f7fc 100%);
     box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(150,152,175,.25);
@@ -845,15 +849,16 @@
   /* contact shadow on the counter, cast back and to the right */
   .st3__shadow {
     left: -4%; right: -18%; top: 100%; height: calc(var(--d) * 1.25);
-    transform-origin: 50% 0; transform: rotateX(90deg) translateZ(-1px) translateY(-14%);
+    transform-origin: 50% 0; transform: rotateX(-90deg) translateZ(1px) translateY(-14%);
     background: radial-gradient(60% 55% at 58% 50%, rgba(20,18,19,.26), transparent 70%);
     filter: blur(1.6cqi);
   }
-  /* logo area on the panel face */
-  .st3__logo { position: absolute; left: 6%; right: 6%; top: 8%; height: 60%; display: grid; place-items: center; }
-  .st3__logo img { max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+  /* logo area: the whole panel face, edge to edge */
+  .st3__logo { position: absolute; inset: 0; display: grid; place-items: center; }
+  .st3__logo img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+  .st3__logo img.is-fill { object-fit: cover; } /* a design made for the panel fills it exactly */
   .st3__empty {
-    position: absolute; inset: 0; display: grid; place-items: center; border-radius: 1.4cqi;
+    position: absolute; inset: 4.5% 6%; display: grid; place-items: center; border-radius: 1.4cqi;
     border: 1.5px dashed #a3a5b8; font: 500 max(9px, 2cqi)/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: #77798c;
   }
   .viewer .st3 { max-width: 34rem; }
@@ -902,4 +907,35 @@
   .nav__lang { font-size: var(--t-small); padding: .5rem .75rem; border-radius: var(--r-s); }
   .nav__lang:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
   @media (max-width: 560px) { .nav__lang { display: none; } }
+}
+
+/* ================================================================ DARK SITE
+   Owner decision 2026-12-22: the whole public website is black and gold,
+   with one 3D background per page (.stage, fixed behind the content):
+   tiles and card on the homepage, gold points on How it works, the
+   showroom on Products, black satin on the other pages. Page heroes let
+   the scene show fully; text sections sit on a dark veil so long text
+   stays easy to read. Without WebGL the plain dark surfaces remain. */
+@layer pages {
+  .t-ink.t-deep { --bg: var(--ink-2); --raise: var(--ink-3); }
+  html { background: var(--ink); color-scheme: dark; }
+  .stage { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.4s var(--ease); background: var(--ink); }
+  .stage.is-on { opacity: 1; }
+  .stage canvas { display: block; width: 100%; height: 100%; }
+  html.has-stage body { background: transparent; }
+  html.has-stage main > :is(.hero, .page-hero, .nf) { background: transparent; }
+  html.has-stage main > :not(.hero, .page-hero, .nf) { background: rgba(20, 18, 19, .8); }
+  html.has-stage main > .t-deep { background: rgba(29, 26, 27, .86); }
+  html.has-stage .footer { background: rgba(20, 18, 19, .92); }
+  /* Black satin pages: a soft veil over the hero so text never sits on a bright fold. */
+  html.has-stage:not([data-page='index'], [data-page='how-it-works'], [data-page='products']) main > :is(.page-hero, .nf) { background: rgba(20, 18, 19, .5); }
+  /* The 3D object takes the place of the hero drawing on these pages. */
+  html.has-stage[data-page='index'] .hero__stage,
+  html.has-stage:is([data-page='how-it-works'], [data-page='products']) .page-hero__art { visibility: hidden; }
+  /* Headlines stay readable over moving light. */
+  html.has-stage :is(.hero, .page-hero) :is(.display, .lede, .eyebrow) { text-shadow: 0 2px 28px rgba(20, 18, 19, .85); }
+  /* Gold edge on raised cards. */
+  .bundle, .viewer, .disc { --line: rgba(195, 153, 86, .22); }
+  .bundle { border: 1px solid rgba(195, 153, 86, .22); transition: border-color .5s var(--ease), transform .5s var(--ease); }
+  @media (hover: hover) { .bundle:hover { border-color: rgba(195, 153, 86, .6); transform: translateY(-4px); } }
 }

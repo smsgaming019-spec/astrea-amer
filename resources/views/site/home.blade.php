@@ -1,6 +1,6 @@
 <x-layouts.site :title="__('web.home.title')" :og-description="__('web.home.og_description')" page="home">
     {{-- 1. Hero: the card drawn apart, then tapped --}}
-    <section class="hero t-light sheet" data-theme="light" aria-labelledby="hero-title">
+    <section class="hero t-ink sheet" data-theme="dark" aria-labelledby="hero-title">
         <div class="wrap hero__grid">
             <div class="hero__text">
                 <p class="eyebrow" data-enter>
@@ -31,7 +31,7 @@
     </section>
 
     {{-- 2. Statement: words light up as the reader passes --}}
-    <section class="statement section t-mist" data-theme="light" aria-labelledby="st-title">
+    <section class="statement section t-ink t-deep" data-theme="dark" aria-labelledby="st-title">
         <div class="wrap">
             <h2 class="statement__text" id="st-title" data-words>{{ __('web.home.statement') }}</h2>
             <div class="statement__meta">
@@ -41,7 +41,7 @@
     </section>
 
     {{-- 3. The story of one tap (pinned on capable screens) --}}
-    <section class="story t-light sheet" data-theme="light" data-story aria-labelledby="story-title">
+    <section class="story t-ink sheet" data-theme="dark" data-story aria-labelledby="story-title">
         <div class="story__pin" data-story-pin>
             <div class="wrap story__layout">
                 <div class="story__text">
@@ -103,7 +103,7 @@
     </section>
 
     {{-- 4. The objects, standing on one counter line --}}
-    <section class="section t-mist" data-theme="light" aria-labelledby="obj-title">
+    <section class="section t-ink t-deep" data-theme="dark" aria-labelledby="obj-title">
         <div class="wrap">
             <div class="head head--center">
                 <h2 class="h2" id="obj-title">{{ __('web.home.objects_title') }}</h2>
@@ -187,7 +187,7 @@
     </section>
 
     {{-- 6. Bundles teaser --}}
-    <section class="section t-light" data-theme="light" aria-labelledby="bundles-title">
+    <section class="section t-ink" data-theme="dark" aria-labelledby="bundles-title">
         <div class="wrap bundles__grid">
             <div class="head">
                 <h2 class="h2" id="bundles-title">{{ __('web.home.bundles_title') }}</h2>
@@ -214,5 +214,5 @@
     </section>
 
     {{-- 7. Closing call --}}
-    @include('site._cta', ['tone' => 't-mist', 'arc' => true, 'second' => ['site.demos', 'web.try_demos']])
+    @include('site._cta', ['tone' => 't-ink t-deep', 'arc' => true, 'second' => ['site.demos', 'web.try_demos']])
 </x-layouts.site>

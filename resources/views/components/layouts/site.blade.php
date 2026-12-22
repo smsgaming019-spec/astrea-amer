@@ -48,6 +48,13 @@
 </head>
 <body id="top">
 @include('site.partials.sprite')
+{{-- The 3D background behind every page (fixed, never takes a click):
+     tiles and card on the homepage, gold points on How it works, the
+     showroom on Products, black satin elsewhere. Without WebGL the page
+     keeps its plain dark surfaces. --}}
+@unless ($embed)
+<div class="stage" data-stage aria-hidden="true"></div>
+@endunless
 <a class="skip" href="#main">{{ __('web.skip') }}</a>
 @unless ($embed)
 <header class="nav" data-nav>
@@ -88,7 +95,7 @@
 </main>
 
 @unless ($embed)
-<footer class="footer t-mist" data-theme="light">
+<footer class="footer t-ink t-deep" data-theme="dark">
     <div class="wrap">
         <div class="footer__top">
             <div class="footer__brand">

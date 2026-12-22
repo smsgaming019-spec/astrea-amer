@@ -1,5 +1,5 @@
 <x-layouts.site :title="__('web.products.title')" page="products">
-    <section class="page-hero t-light sheet" data-theme="light" aria-labelledby="pr-h">
+    <section class="page-hero t-ink sheet" data-theme="dark" aria-labelledby="pr-h">
         <div class="wrap page-hero__grid">
             <div class="head">
                 <p class="eyebrow" data-enter>{{ __('web.products.eyebrow') }}</p>
@@ -13,7 +13,7 @@
         </div>
     </section>
 
-    <section class="section t-mist" data-theme="light" aria-labelledby="pv-h">
+    <section class="section t-ink t-deep" data-theme="dark" aria-labelledby="pv-h">
         <div class="wrap">
             <div class="head">
                 <p class="eyebrow">{{ __('web.products.choose') }}</p>
@@ -80,7 +80,7 @@
         </div>
     </section>
 
-    <section class="section t-light" data-theme="light" aria-labelledby="sp-h">
+    <section class="section t-ink" data-theme="dark" aria-labelledby="sp-h">
         <div class="wrap two">
             <div>
                 <h2 class="h2" id="sp-h">{{ __('web.products.specs') }}</h2>

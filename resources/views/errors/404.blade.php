@@ -1,5 +1,5 @@
 <x-layouts.site :title="__('web.notfound.title')" page="404">
-    <section class="nf t-light sheet" data-theme="light" aria-labelledby="nf-h">
+    <section class="nf t-ink sheet" data-theme="dark" aria-labelledby="nf-h">
         <div>
             <svg viewBox="0 0 420 180" aria-hidden="true" data-enter>
                 <use href="#card-black" x="0" y="20" width="220" height="139"/>

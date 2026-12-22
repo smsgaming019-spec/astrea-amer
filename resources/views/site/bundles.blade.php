@@ -5,7 +5,7 @@
         $money = fn ($p) => number_format((float) $p->amount, (float) $p->amount == floor((float) $p->amount) ? 0 : 2);
         $demos = \App\Http\Controllers\Dashboard\PlanController::DEMOS;
     @endphp
-    <section class="page-hero t-light sheet" data-theme="light" aria-labelledby="bd-h">
+    <section class="page-hero t-ink sheet" data-theme="dark" aria-labelledby="bd-h">
         <div class="wrap page-hero__grid">
             <div class="head">
                 <p class="eyebrow" data-enter>{{ __('web.bundles.eyebrow') }}</p>
@@ -21,7 +21,7 @@
         </div>
     </section>
 
-    <section class="section t-mist" data-theme="light" id="features" aria-labelledby="ft-h">
+    <section class="section t-ink t-deep" data-theme="dark" id="features" aria-labelledby="ft-h">
         <div class="wrap">
             <div class="head">
                 <p class="eyebrow">{{ __('web.bundles.features_eyebrow') }}</p>
@@ -31,7 +31,7 @@
             <div class="bundle-list">
                 @foreach ($plans as $i => $plan)
                     @php $monthly = ($bundlePrices[$plan->id] ?? collect())->firstWhere('period', 'monthly'); @endphp
-                    <article class="bundle t-light" id="{{ $plan->key }}">
+                    <article class="bundle t-ink" id="{{ $plan->key }}">
                         <div class="bundle__head">
                             <span class="bundle__n">{{ trans_choice('plans.benefits_count', \App\Support\PlanCatalog::benefitCount($plan->key), ['count' => \App\Support\PlanCatalog::benefitCount($plan->key)]) }}</span>
                             <h3>{{ $plan->label }}</h3>
@@ -73,7 +73,7 @@
         </div>
     </section>
 
-    <section class="section t-light" data-theme="light" id="pricing" aria-labelledby="pc-h">
+    <section class="section t-ink" data-theme="dark" id="pricing" aria-labelledby="pc-h">
         <div class="wrap two">
             <div>
                 <h2 class="h2" id="pc-h">{{ __('web.bundles.pricing') }}</h2>

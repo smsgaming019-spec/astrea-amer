@@ -1,5 +1,5 @@
 <x-layouts.site :title="__('web.contact.title')" page="contact">
-    <section class="page-hero t-light sheet" data-theme="light" aria-labelledby="ct-h" style="min-height:100svh">
+    <section class="page-hero t-ink sheet" data-theme="dark" aria-labelledby="ct-h" style="min-height:100svh">
         <div class="wrap page-hero__grid" style="align-items:start">
             <div class="head">
                 <p class="eyebrow" data-enter>{{ __('web.contact.eyebrow') }}</p>

@@ -33,6 +33,8 @@ return [
     'confirm' => 'Confirm',
     'sign_out' => 'Sign out',
     'loading' => 'Please wait…',
+    'show_password' => 'Show password',
+    'hide_password' => 'Hide password',
     'security' => 'Account security',
     'security_purpose' => 'Protect your account with two-step verification.',
     'two_factor_off' => 'Two-step verification is off.',

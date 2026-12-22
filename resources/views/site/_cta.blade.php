@@ -1,5 +1,5 @@
 {{-- Closing call, shared by several pages. $second: optional [route, label key]; $arc: draw the gold arc. --}}
-<section class="cta section {{ $tone ?? 't-light' }} sheet" data-theme="light" aria-labelledby="cta-title">
+<section class="cta section {{ $tone ?? 't-ink' }} sheet" data-theme="dark" aria-labelledby="cta-title">
     <div class="wrap">
         @if (! empty($arc))
             <div class="cta__arc" data-lottie="/assets/lottie/arc.json" data-lottie-once aria-hidden="true">

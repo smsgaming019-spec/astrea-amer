@@ -136,48 +136,89 @@ html[data-busy] .brand-mark { animation: brand-breathe 1.6s var(--ease-soft) inf
 
 /* ───────────── Sign-in, password and renewal screens ─────────────
    Plain elements (label, input, button) are styled here so every auth view stays simple. */
-.auth { @apply bg-paper text-ink text-[15px] leading-[1.55]; }
-.auth-grid { min-height: 100dvh; display: grid; grid-template-columns: 1fr; }
-@media (min-width: 960px) { .auth-grid { grid-template-columns: minmax(22rem, 0.85fr) 1fr; } }
-.auth-panel { position: relative; overflow: hidden; background: var(--color-ink); color: var(--color-paper); display: none; padding: 3.5rem; }
-@media (min-width: 960px) { .auth-panel { display: flex; flex-direction: column; justify-content: space-between; } }
-.auth-logo img { width: 7rem; }
-.auth-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.auth-lines line { stroke: var(--color-graphite); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 720; stroke-dashoffset: 720; animation: draw 1.8s var(--ease-soft) forwards; animation-delay: var(--d); }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-.auth-statement { position: relative; max-width: 22rem; }
-.auth-statement p { font-family: var(--font-display); font-weight: 600; font-size: 1.65rem; line-height: 1.2; letter-spacing: -0.015em; margin-top: 1.25rem; }
-.auth-arc { width: 12rem; height: 2rem; overflow: visible; }
-.auth-arc path { fill: none; stroke: var(--color-gold); stroke-width: 1.5; stroke-dasharray: 260; stroke-dashoffset: 260; animation: draw 1.6s 0.5s var(--ease-soft) forwards; }
-.auth-arc line { stroke: var(--color-stone); stroke-width: 1; }
-.auth-main { display: flex; flex-direction: column; min-height: 100dvh; }
-.auth-top { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.5rem; }
-@media (min-width: 960px) { .auth-top { padding: 2rem 3.5rem; } .auth-top-logo { visibility: hidden; } }
-.auth-top-logo img { width: 2.25rem; }
-.auth-content { width: 100%; max-width: 26rem; margin: auto; padding: 1.5rem 1.5rem 4rem; animation: rise 0.7s var(--ease-soft) both; }
-.auth-content--wide { max-width: 44rem; }
-.auth h1 { font-family: var(--font-display); font-weight: 600; font-size: 2rem; letter-spacing: -0.02em; line-height: 1.1; margin: 0.75rem 0 0.4rem; }
-.auth .purpose { color: var(--color-mute); margin: 0 0 2rem; }
-.auth label { display: block; font-size: 12px; font-weight: 500; margin: 1.1rem 0 0.4rem; }
+.auth {
+    --a-ink: #161314; --a-text: #f3eee6; --a-soft: rgb(243 238 230 / .6); --a-line: rgb(243 238 230 / .18);
+    --a-gold: var(--color-gold); --a-err: #f2948a;
+    min-height: 100dvh; background: var(--a-ink); color: var(--a-text); font-size: 15px; line-height: 1.55;
+    display: flex; flex-direction: column; }
+/* Black satin (resources/js/auth/night-silk.js) behind everything; plain ink when WebGL is missing. */
+.auth-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s var(--ease-soft); }
+.auth-bg.is-on { opacity: 1; }
+.auth-bg canvas { display: block; width: 100% !important; height: 100% !important; }
+.auth-veil { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(60% 70% at 50% 50%, rgb(22 19 20 / .75), rgb(22 19 20 / .15) 70%, transparent); }
+.auth-top { position: relative; z-index: 1; display: flex; justify-content: flex-end; padding: 1.25rem 1.5rem; }
+@media (min-width: 960px) { .auth-top { padding: 1.75rem 2.5rem; } }
+
+/* The card: dark glass, gold hairline, one entrance */
+.auth-card { position: relative; z-index: 1; width: calc(100% - 2rem); max-width: 27rem; margin: auto auto 4rem; padding: 2.5rem 1.75rem 2rem; text-align: center;
+    border-radius: 22px; background: rgb(22 19 20 / .58); border: 1px solid rgb(195 153 86 / .22);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 40px 90px -40px rgb(0 0 0 / .9); }
+@media (min-width: 600px) { .auth-card { padding: 2.75rem 2.4rem 2.25rem; } }
+.auth-card--wide { max-width: 44rem; }
+.auth-card > * { animation: auth-up .9s var(--ease-soft) both; }
+.auth-card > :nth-child(2) { animation-delay: .06s; } .auth-card > :nth-child(3) { animation-delay: .12s; }
+.auth-card > :nth-child(4) { animation-delay: .18s; } .auth-card > :nth-child(n+5) { animation-delay: .26s; }
+@keyframes auth-up { from { opacity: 0; transform: translateY(14px); } }
+.auth-mark { display: flex; justify-content: center; width: fit-content; margin: 0 auto .4rem; } .auth-mark img { width: 5.5rem; height: auto; }
+.auth-kicker { margin: 0; font-size: 11px; letter-spacing: .38em; color: var(--a-gold); }
+.auth h1 { font-family: var(--font-display); font-weight: 300; font-size: 2.3rem; letter-spacing: -.01em; line-height: 1.1; margin: .5rem 0 .35rem; }
+.auth h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.2rem; margin: 1.5rem 0 .4rem; }
+.auth .purpose { color: var(--a-soft); margin: 0 0 2.1rem; font-size: 14px; }
+.auth form, .auth-card > p:not(.auth-kicker, .purpose), .auth ul, .auth details { text-align: start; }
+
+/* Fields: no box, a hairline, gold line drawn on focus */
+.auth label { display: block; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--a-soft); margin: 1.4rem 0 .2rem; transition: color .4s var(--ease-soft); }
+:root[dir='rtl'] .auth label { text-transform: none; font-size: 12.5px; }
+.auth label:has(+ input:focus), .auth label:has(+ .pw input:focus), .auth label:has(+ textarea:focus) { color: var(--a-gold); }
 .auth input[type=email], .auth input[type=password], .auth input[type=text], .auth textarea {
-    width: 100%; padding: 0.8rem 0.9rem; border: 1px solid var(--color-stone); background: var(--color-paper); font: inherit; border-radius: var(--radius-s);
-    transition: border-color .25s var(--ease-soft), box-shadow .25s var(--ease-soft); }
-.auth input:focus, .auth textarea:focus { outline: none; border-color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
-.auth .check { display: flex; gap: 0.6rem; align-items: center; margin-top: 1.1rem; font-weight: 400; font-size: 14px; }
-.auth .check input { accent-color: var(--color-ink); width: 1rem; height: 1rem; }
-.auth button { margin-top: 1.6rem; padding: 0.85rem 1.5rem; background: var(--color-ink); color: var(--color-paper); border: 0; font: 500 14px/1 var(--font-sans); cursor: pointer;
-    border-radius: var(--radius-s); transition: background-color .3s var(--ease-soft); }
-.auth button:hover { background: var(--color-graphite); }
-.auth button.link { background: none; color: var(--color-ink); padding: 0; margin: 0; clip-path: none; text-decoration: underline; text-decoration-color: var(--color-stone); text-underline-offset: 3px; font-size: 13px; }
+    width: 100%; padding: .7rem 0; border: 0; border-bottom: 1px solid var(--a-line); border-radius: 0; background: transparent; color: #fff; font: inherit; font-size: 16px;
+    background-image: linear-gradient(var(--a-gold), var(--a-gold)); background-repeat: no-repeat; background-size: 0 1px; background-position: var(--a-from, left) bottom;
+    transition: background-size .8s cubic-bezier(.65, 0, .35, 1), border-color .4s; }
+:root[dir='rtl'] .auth input, :root[dir='rtl'] .auth textarea { --a-from: right; }
+.auth input:focus, .auth textarea:focus { outline: none; background-size: 100% 1px; border-bottom-color: transparent; }
+.auth input[type=password] { letter-spacing: .25em; }
+.auth input:-webkit-autofill { -webkit-text-fill-color: #fff; -webkit-box-shadow: 0 0 0 100px #1d1a1b inset; caret-color: #fff; }
+.auth textarea { border: 1px solid var(--a-line); border-radius: 12px; padding: .7rem .8rem; }
+/* Show / hide password (resources/js/auth.js) */
+.pw { position: relative; } .pw input { padding-inline-end: 3rem; }
+.auth .pw-eye { position: absolute; inset-inline-end: .1rem; bottom: .25rem; width: 2.4rem; height: 2.4rem; margin: 0; padding: 0; border: 0; display: grid; place-items: center; letter-spacing: 0; overflow: visible;
+    background: transparent; color: var(--a-text); opacity: .6; border-radius: 10px; transition: opacity .3s, background-color .3s; }
+.auth .pw-eye::before, .auth .pw-eye::after { content: none; }
+.auth .pw-eye:hover, .auth .pw-eye:focus-visible { opacity: 1; color: var(--a-text); background: rgb(195 153 86 / .14); }
+.pw-eye svg { width: 20px; height: 20px; }
+.pw-slash { stroke-dasharray: 26; stroke-dashoffset: 26; transition: stroke-dashoffset .4s var(--ease-soft); }
+.pw-eye[aria-pressed='true'] .pw-slash { stroke-dashoffset: 0; }
+.auth .check { display: flex; gap: .55rem; align-items: center; margin-top: 1.4rem; font-size: 13.5px; letter-spacing: 0; text-transform: none; color: var(--a-soft); cursor: pointer; }
+.auth .check input { accent-color: var(--a-gold); width: 1rem; height: 1rem; }
+
+/* Buttons: gold outline that fills with gold, a light sweep now and then */
+.auth button { position: relative; overflow: hidden; isolation: isolate; width: 100%; margin-top: 1.9rem; padding: 1.05rem 1.5rem; border: 1px solid var(--a-gold); border-radius: 0; background: transparent; color: var(--a-gold);
+    font: 600 12.5px/1 var(--font-sans); letter-spacing: .28em; text-transform: uppercase; cursor: pointer; transition: color .5s var(--ease-soft); }
+:root[dir='rtl'] .auth button { font-size: 14.5px; }
+.auth button::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--a-gold); transform: scaleY(0); transform-origin: bottom; transition: transform .6s cubic-bezier(.65, 0, .35, 1); }
+.auth button::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; inset-inline-start: -50%; z-index: -1; background: linear-gradient(100deg, transparent, rgb(255 255 255 / .28), transparent); animation: auth-sheen 5s var(--ease-soft) 2.5s infinite; }
+@keyframes auth-sheen { 0%, 60% { inset-inline-start: -50%; } 100% { inset-inline-start: 130%; } }
+.auth button:hover, .auth button:focus-visible { color: var(--a-ink); }
+.auth button:hover::before, .auth button:focus-visible::before { transform: none; }
+.auth button.link, .auth .row button.link { width: auto; margin: 0; padding: 0; border: 0; background: none; color: var(--a-soft); font: 400 13px/1.4 var(--font-sans); letter-spacing: 0; text-transform: none;
+    text-decoration: underline; text-decoration-color: rgb(195 153 86 / .5); text-underline-offset: 4px; }
+.auth button.link::before, .auth button.link::after { content: none; }
+.auth button.link:hover { color: var(--a-text); }
 .auth button[disabled] { opacity: .55; cursor: wait; }
-.auth a { color: var(--color-ink); font-size: 14px; }
-.auth .error { color: var(--color-danger); font-size: 13px; margin: .4rem 0 0; }
-.auth .status { border: 1px solid var(--color-rule); border-radius: var(--radius-s); background: var(--color-mist); padding: .7rem .9rem; margin-bottom: 1.5rem; font-size: 14px; }
-.auth .hint { color: var(--color-mute); font-size: 13px; }
-.auth .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.6rem; flex-wrap: wrap; }
+.auth a { color: rgb(243 238 230 / .8); font-size: 13.5px; text-decoration-color: rgb(195 153 86 / .5); text-underline-offset: 4px; }
+.auth a:hover { color: #fff; text-decoration-color: var(--a-gold); }
+.auth .row { display: flex; flex-direction: column; align-items: stretch; gap: 1.1rem; margin-top: 1.9rem; text-align: center; }
 .auth .row button { margin-top: 0; }
-.auth code { font-size: .9rem; }
-@media (prefers-reduced-motion: reduce) { .auth-lines line, .auth-arc path { animation: none; stroke-dashoffset: 0; } }
+.auth .error { color: var(--a-err); font-size: 13px; margin: .45rem 0 0; }
+.auth .status { border: 1px solid rgb(195 153 86 / .35); border-radius: 12px; background: rgb(195 153 86 / .1); color: var(--a-text); padding: .75rem .95rem; margin-bottom: 1.5rem; font-size: 14px; text-align: start; }
+.auth .hint { color: var(--a-soft); font-size: 12.5px; margin: .5rem 0 0; }
+.auth details summary { cursor: pointer; color: var(--a-soft); font-size: 13.5px; }
+.auth code { font-size: .9rem; color: var(--a-text); }
+.auth ul { padding-inline-start: 1.1rem; }
+/* 2FA QR code: needs a white tile to scan */
+.auth-card [aria-hidden='true'] > svg { display: block; margin: 1rem auto; padding: 12px; background: #fff; border-radius: 12px; max-width: 220px; height: auto; }
+.auth :focus-visible { outline-color: var(--a-gold); }
+@media (prefers-reduced-motion: reduce) { .auth-card > *, .auth button::after { animation: none; } }
 
 /* Monthly draw wheel (owner). The winner is chosen on the server; the wheel only shows it. One motion: one calm spin. */
 .wheel { position: relative; width: 100%; max-width: 320px; aspect-ratio: 1; }
@@ -361,3 +402,21 @@ html.motion main.rise:has([data-reveal-group]) { animation: none; }
 /* Arrows that point "forward": flipped for Arabic (RTL). */
 .arrow { display: inline-block; }
 [dir="rtl"] .arrow { transform: scaleX(-1); }
+
+/* Sign-in screens matched to the dark public website (owner request 2026-12-22):
+   boxed fields, one solid gold button, flat veil (no gradients), larger type. */
+.auth-veil { background: rgb(22 19 20 / .45); }
+.auth-card { max-width: 29rem; background: rgb(20 18 19 / .72); border-color: rgb(195 153 86 / .3); }
+.auth h1 { font-weight: 500; font-size: 2.1rem; letter-spacing: -.02em; }
+.auth .purpose { font-size: 14.5px; }
+.auth label { font-size: 11.5px; letter-spacing: .16em; margin: 1.3rem 0 .45rem; }
+.auth input[type=email], .auth input[type=password], .auth input[type=text] {
+    padding: .85rem 1rem; border: 1px solid rgb(243 238 230 / .16); border-radius: 12px; background: rgb(255 255 255 / .04); background-image: none;
+    transition: border-color .3s var(--ease-soft), background-color .3s var(--ease-soft); }
+.auth input[type=email]:focus, .auth input[type=password]:focus, .auth input[type=text]:focus { border-color: var(--a-gold); background-color: rgb(195 153 86 / .07); }
+.auth .pw-eye { bottom: .35rem; inset-inline-end: .35rem; border-radius: 9px; }
+.auth button { border-radius: 999px; background: var(--a-gold); color: var(--a-ink); letter-spacing: .16em; padding: 1.05rem 1.5rem; transition: background-color .3s var(--ease-soft), transform .3s var(--ease-soft); }
+.auth button::before, .auth button::after { content: none; }
+.auth button:hover, .auth button:focus-visible { background: #d4ad6e; color: var(--a-ink); }
+.auth button:active { transform: scale(.985); }
+:root[dir='rtl'] .auth button { letter-spacing: 0; }

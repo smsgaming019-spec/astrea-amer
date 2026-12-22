@@ -13,6 +13,21 @@ initSmooth();
 initMagnetic();
 initSwitches();
 initLottie();
+// The 3D background behind the page loads on its own; without WebGL (or
+// with data saver on) the page keeps its plain dark surfaces.
+const stage = document.querySelector('[data-stage]');
+const stages = {
+  index: () => import('./site/modules/stage/card-wave.js').then((m) => m.initCardWave(stage)),
+  'how-it-works': () => import('./site/modules/stage/particles.js').then((m) => m.initParticles(stage)),
+  products: () => import('./site/modules/stage/showroom.js').then((m) => m.initShowroom(stage)),
+};
+if (stage && !navigator.connection?.saveData) {
+  import('./site/modules/stage/common.js').then(({ canWebGL }) => {
+    if (!canWebGL()) return;
+    const run = stages[page] || (() => import('./auth/night-silk.js').then((m) => { m.initNightSilk(stage); return true; }));
+    return run().then((ok) => { if (ok !== false) document.documentElement.classList.add('has-stage'); });
+  }).catch((e) => console.error(e));
+}
 document.querySelectorAll('[data-year]').forEach((y) => { y.textContent = new Date().getFullYear(); });
 
 // The footer wordmark inks in once it is seen.

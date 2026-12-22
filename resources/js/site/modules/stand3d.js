@@ -1,6 +1,6 @@
 // The table stand as a real 3D model (Three.js): one sheet of glossy white
 // acrylic bent into an L. Panel 10 x 14 cm, base 10 x 4.5 cm, 3 mm thick,
-// leaning back 9 degrees. The logo is printed on both sides of the panel.
+// leaning back 9 degrees. The logo is printed on the front of the panel only.
 // Drag to turn it. Rendering runs only while something moves.
 import { t } from './strings.js';
 import * as THREE from 'three';
@@ -8,8 +8,8 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 const W = 10, H = 14, D = 4.5, T = 0.3, LEAN = THREE.MathUtils.degToRad(9);
-// Logo area: nearly the full panel width, upper two thirds, 0.6 cm margins.
-const LOGO_W = 8.8, LOGO_H = 8.4, LOGO_Y = H * 0.62;
+// Logo area: the whole panel face, edge to edge.
+const LOGO_W = W, LOGO_H = H, LOGO_Y = H / 2;
 
 function roundedTopPanel() {
   const r = 0.6, s = new THREE.Shape();
@@ -35,18 +35,28 @@ function roundedFrontBase() {
   return s;
 }
 
+// True when an image has about the panel's shape (within 12%).
+export const nearPanel = (w, h) => Math.abs(w / h / (W / H) - 1) < 0.12;
+
 // Draws the logo (or the empty "Your logo" frame) into a canvas texture.
 function logoCanvas(img) {
   const c = document.createElement('canvas');
   c.width = 1024; c.height = Math.round(1024 * (LOGO_H / LOGO_W));
   const g = c.getContext('2d');
   if (img) {
-    const k = Math.min(c.width / img.width, c.height / img.height);
+    // A design made for the panel (about its shape) fills the face exactly;
+    // any other logo is shown whole, as large as fits. Never cut a logo.
+    const fill = nearPanel(img.width, img.height);
+    const k = (fill ? Math.max : Math.min)(c.width / img.width, c.height / img.height);
     const w = img.width * k, h = img.height * k;
+    const r = Math.round((0.6 / W) * c.width);
+    g.save();
+    g.beginPath(); g.roundRect(0, 0, c.width, c.height, [r, r, 0, 0]); g.clip();
     g.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+    g.restore();
   } else {
     g.strokeStyle = '#a3a5b8'; g.lineWidth = 6; g.setLineDash([26, 22]);
-    const p = 12, r = 48;
+    const p = Math.round((0.6 / W) * c.width), r = 48;
     g.beginPath(); g.roundRect(p, p, c.width - p * 2, c.height - p * 2, r); g.stroke();
     g.fillStyle = '#77798c'; g.font = '500 56px "Plex Mono", ui-monospace, monospace';
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -77,7 +87,7 @@ export function mountStand(host) {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 200);
-  // Seen from the front-right and a little above: the base reaches toward the lower left.
+  // Seen from the front-right and a little above: the base reaches back, under the lean.
   camera.position.set(24, 15, 38);
 
   const acrylic = new THREE.MeshPhysicalMaterial({
@@ -88,14 +98,15 @@ export function mountStand(host) {
   const stand = new THREE.Group();
   scene.add(stand);
 
-  // Base: lies flat, reaching forward (+z) from the foot of the panel.
+  // Base: lies flat, reaching back (-z) from the foot of the panel, under
+  // the panel's lean, so the front of the stand is the panel alone.
   const base = new THREE.Mesh(new THREE.ExtrudeGeometry(roundedFrontBase(), extrude), acrylic);
-  base.rotation.x = Math.PI / 2;
-  base.position.y = T;
+  base.rotation.x = -Math.PI / 2;
+  base.position.y = 0;
   base.castShadow = true; base.receiveShadow = true;
   stand.add(base);
 
-  // Panel: stands on the back edge of the base and leans back.
+  // Panel: stands on the front edge of the base and leans back over it.
   const panel = new THREE.Group();
   panel.rotation.x = -LEAN;
   const sheet = new THREE.Mesh(new THREE.ExtrudeGeometry(roundedTopPanel(), extrude), acrylic);
@@ -103,14 +114,7 @@ export function mountStand(host) {
   sheet.castShadow = true; sheet.receiveShadow = true;
   panel.add(sheet);
 
-  // The bend: a quarter tube joining base and panel at the back.
-  const bend = new THREE.Mesh(new THREE.CylinderGeometry(T, T, W, 24, 1, false, Math.PI, Math.PI / 2), acrylic);
-  bend.rotation.z = Math.PI / 2;
-  bend.position.set(0, T, 0);
-  bend.castShadow = true;
-  stand.add(bend);
-
-  // Logo, printed on the front and on the back of the panel.
+  // Logo, printed on the front of the panel only (the back stays clear).
   const tex = new THREE.CanvasTexture(logoCanvas(null));
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -119,10 +123,7 @@ export function mountStand(host) {
   const plane = new THREE.PlaneGeometry(LOGO_W, LOGO_H);
   const front = new THREE.Mesh(plane, ink);
   front.position.set(0, LOGO_Y, 0.034);
-  const back = new THREE.Mesh(plane, ink);
-  back.position.set(0, LOGO_Y, -T - 0.034);
-  back.rotation.y = Math.PI;
-  panel.add(front, back);
+  panel.add(front);
   panel.position.y = T;
   stand.add(panel);
 
