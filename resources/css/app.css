@@ -420,3 +420,8 @@ html.motion main.rise:has([data-reveal-group]) { animation: none; }
 .auth button:hover, .auth button:focus-visible { background: #d4ad6e; color: var(--a-ink); }
 .auth button:active { transform: scale(.985); }
 :root[dir='rtl'] .auth button { letter-spacing: 0; }
+
+/* Privacy and terms links under the sign-in card. */
+.auth-legal { position: relative; z-index: 1; display: flex; justify-content: center; gap: 1.5rem; padding: 1.25rem 1rem 2rem; font-size: 13px; }
+.auth-legal a { color: rgb(243 238 230 / .6); text-decoration: none; transition: color .3s; }
+.auth-legal a:hover, .auth-legal a:focus-visible { color: #fff; }

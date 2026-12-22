@@ -11,6 +11,8 @@ return [
     // Public contact details shown on the marketing website. Empty = not shown.
     'contact_email' => env('ASTREA_CONTACT_EMAIL'),
     'contact_phone' => env('ASTREA_CONTACT_PHONE'),
+    // Where privacy and data requests go (privacy policy, terms). Falls back to contact_email.
+    'privacy_email' => env('ASTREA_PRIVACY_EMAIL'),
 
     // Minutes a one-time initial password link stays valid.
     'initial_password_ttl' => [

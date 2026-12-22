@@ -18,7 +18,7 @@ initLottie();
 const stage = document.querySelector('[data-stage]');
 // Plans, Demos, About, FAQ and Contact: a slow gold spiral galaxy behind the
 // page (owner choice 2026-12-22).
-const SKY_PAGES = ['bundles', 'demos', 'about', 'faq', 'contact'];
+const SKY_PAGES = ['bundles', 'demos', 'about', 'faq', 'contact', 'privacy', 'terms'];
 const skyStage = () => Promise.all([import('./site/modules/stage/sky.js'), import('./site/modules/stage/common.js')])
   .then(([s, c]) => s.initSky(stage, 'galaxy', c));
 const stages = {

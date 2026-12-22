@@ -939,3 +939,26 @@
   .bundle { border: 1px solid rgba(195, 153, 86, .22); transition: border-color .5s var(--ease), transform .5s var(--ease); }
   @media (hover: hover) { .bundle:hover { border-color: rgba(195, 153, 86, .6); transform: translateY(-4px); } }
 }
+
+/* Privacy policy and terms of use (site/legal.blade.php): a sticky contents
+   column beside readable text. Long text sits on a darker veil for reading. */
+@layer pages {
+  .legal { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .legal__head { position: sticky; top: calc(var(--nav-h) + 2rem); display: grid; gap: 1.25rem; }
+  .legal__date { font: 500 .75rem/1.4 var(--mono); letter-spacing: .08em; color: var(--fg-3); }
+  .legal__toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; counter-reset: toc; }
+  .legal__toc li { counter-increment: toc; }
+  .legal__toc a { display: flex; gap: .75rem; padding: .35rem 0; color: var(--fg-2); text-decoration: none; transition: color var(--fast); }
+  .legal__toc a::before { content: counter(toc, decimal-leading-zero); font: 500 .75rem/1.9 var(--mono); color: var(--fg-3); }
+  .legal__toc a:hover { color: var(--fg); }
+  .legal__body { display: grid; gap: clamp(2rem, 4vw, 3rem); padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: var(--r-l); background: rgba(20, 18, 19, .72); border: 1px solid rgba(195, 153, 86, .18); }
+  .legal__body section { display: grid; gap: .8rem; scroll-margin-top: calc(var(--nav-h) + 1.5rem); }
+  .legal__body h2 { display: flex; gap: .9rem; align-items: baseline; font-size: var(--t-h3); font-weight: 560; letter-spacing: -.015em; line-height: 1.25; }
+  .legal__n { font: 500 .75rem/1 var(--mono); color: #c39956; }
+  .legal__body p { max-width: 64ch; color: var(--fg-2); line-height: 1.7; }
+  .legal__write { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  @media (max-width: 900px) {
+    .legal { grid-template-columns: 1fr; }
+    .legal__head { position: static; }
+  }
+}

@@ -22,6 +22,8 @@ Route::get('/bundles', [SiteController::class, 'bundles'])->name('site.bundles')
 Route::get('/about', [SiteController::class, 'about'])->name('site.about');
 Route::get('/faq', [SiteController::class, 'faq'])->name('site.faq');
 Route::get('/contact', [SiteController::class, 'contact'])->name('site.contact');
+Route::get('/privacy', [SiteController::class, 'privacy'])->name('site.privacy');
+Route::get('/terms', [SiteController::class, 'terms'])->name('site.terms');
 Route::get('/nfc-technology', [SiteController::class, 'nfc'])->name('site.nfc');
 Route::get('/features', [SiteController::class, 'features'])->name('site.features');
 Route::get('/demos', [SiteController::class, 'demos'])->name('site.demos');

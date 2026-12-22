@@ -7,6 +7,13 @@ _Last updated: 2026-12-21_
 
 Brief parts: 1 Plans ✔ · 2 Website editor + automatic NFC/QR ✔ · 3 Growth tools ✔ · 4 Premium loyalty (cashier-confirmed) ✔ · 5 Super Admin Overview, Websites list, NFC/QR controls ✔ · 6 Black/ivory/gold design, GSAP, plan illustrations ✔.
 
+## Done — Privacy policy and terms of use (owner request 2026-12-22)
+- Two new public pages, Arabic and English: `/privacy` and `/terms` (one view, `site/legal.blade.php`; text in the `legal` block of `lang/*/web.php`). Linked in every page footer and under the sign-in card. Galaxy background like the other pages.
+- Text written from what ASTREA really stores (hashed IP and device codes, loyalty name/phone/hashed PIN, optional location, 12-month retention, no cookies on the marketing site, one session cookie on sign-in and loyalty). Company: ASTREA, Lebanon; Lebanese Law No. 81/2018 named.
+- Privacy email from `ASTREA_PRIVACY_EMAIL` (falls back to `ASTREA_CONTACT_EMAIL`); set in the local `.env` only.
+- Verified: tests in `SiteTest`; desktop and phone, EN and AR in the browser pane.
+- Not verified: legal review. The text is a careful draft, not legal advice; a Lebanese lawyer should review it before publishing.
+
 ## Done — Dark public website with 3D backgrounds (owner request 2026-12-22)
 - Every public page and the sign-in screens are black and gold. One 3D background per page (`resources/js/site/modules/stage/`): homepage = the 3D card in a full-screen field of stars streaming toward the viewer (owner chose "warp" from six options), with a gold NFC pulse; How it works = gold points that turn card → phone → rings; Products = showroom with the white acrylic stand at real size (panel 10 × 14 cm, base 10 × 4.5 cm, leaning back 9°) carrying the ASTREA logo in the middle of its panel; Plans, Demos, About, FAQ and Contact = a slow gold spiral galaxy (owner choice), 404 = black satin; sign-in screens = gold NFC rings of points that pulse outward (owner chose it from five options). Card text says PVC (the stand stays acrylic).
 - Phones get lighter scenes; reduced motion draws still frames; no WebGL keeps plain dark surfaces; the scene pauses when the tab is hidden, runs at half rate below the first screen, and lowers its resolution on slow devices.

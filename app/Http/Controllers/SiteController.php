@@ -63,6 +63,17 @@ class SiteController extends Controller
         ]);
     }
 
+    /** Privacy policy and terms of use: fixed text in the 'legal' block of lang/{en,ar}/web.php. */
+    public function privacy(Request $request): View
+    {
+        return $this->page($request, 'legal', ['doc' => 'privacy', 'email' => config('astrea.privacy_email') ?: config('astrea.contact_email')]);
+    }
+
+    public function terms(Request $request): View
+    {
+        return $this->page($request, 'legal', ['doc' => 'terms', 'email' => config('astrea.privacy_email') ?: config('astrea.contact_email')]);
+    }
+
     /** NFC technology now lives on How it works (new design, 2026-12-19). */
     public function nfc(Request $request): RedirectResponse
     {

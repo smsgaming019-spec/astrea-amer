@@ -438,4 +438,104 @@ return [
         'print' => 'PRINT', 'print_v' => 'Raised, on matte black', 'chip' => 'CHIP + ANTENNA', 'chip_v' => 'NTAG215, sealed inside',
         'instagram' => 'Instagram', 'menu' => 'Menu', 'map' => 'Map', 'review' => 'Google review',
     ],
+    'legal' => [
+        'privacy_nav' => 'Privacy policy',
+        'terms_nav' => 'Terms of use',
+        'updated' => 'Last updated: :date',
+        'date' => '22 December 2026',
+        'contents' => 'On this page',
+        'write' => 'Write to us at :email, or use the Contact page.',
+        'write_pending' => 'Use the Contact page to reach us.',
+        'privacy' => [
+            'title' => 'Privacy policy: ASTREA',
+            'eyebrow' => 'Privacy',
+            'headline' => 'Your data, kept small and kept apart.',
+            'lede' => 'What ASTREA collects when someone taps a card, scans a code or uses a business dashboard, why, and for how long. Written plainly, with nothing hidden.',
+            'sections' => [
+                ['Who we are', [
+                    'ASTREA is a service run from Lebanon. It links physical businesses (cafés, hotels, shops, salons, car care and more) to a digital page through NFC cards and QR codes, and gives each business a private dashboard.',
+                    'Each business on ASTREA decides which tools it uses with its own customers. For the customer data those tools collect, the business is responsible for its customers, and ASTREA keeps and processes that data on the business\'s behalf, only to run the service.',
+                ]],
+                ['What we collect', [
+                    'Business accounts: name, email address, password (stored scrambled, never readable), the two-step verification key, and a record of sign-ins with a scrambled form of the network address.',
+                    'Anyone who opens a business page by tap, scan or link: the time, which card, code or link was used, the browser type, and a scrambled code made from the network address and device that changes every day. This lets us count visits honestly without knowing who you are.',
+                    'Loyalty card customers: name, phone number, a 4-digit PIN (stored scrambled, never readable), visits, points and prizes. Location only if the business turns it on, and only when you allow it in your browser.',
+                    'Monthly draw: name and phone number. Surveys and polls: your answers, linked only to a scrambled device code so the same phone cannot vote twice.',
+                    'The ASTREA website you are reading sets no cookies and collects nothing about you.',
+                ]],
+                ['Why we use it', [
+                    'To show each business its page and its own numbers, to run loyalty cards, draws, surveys and polls, to stop fraud (for example one point per customer per day, one vote per phone), and to keep accounts secure.',
+                    'We do not sell data, we do not show advertising, and we never combine a person\'s data across different businesses.',
+                ]],
+                ['Who can see it', [
+                    'Each business sees only its own customers and its own numbers. No business can see another business\'s data.',
+                    'ASTREA\'s team looks at data only when needed to run, support or secure the service, and every such access is recorded.',
+                    'We share nothing with advertisers. We disclose data only when Lebanese law requires it.',
+                ]],
+                ['Cookies', [
+                    'The ASTREA website: none. Dashboards, sign-in and loyalty pages use one necessary session cookie, to keep you signed in and to make sure a card tap cannot be reused. There are no tracking or advertising cookies.',
+                ]],
+                ['How long we keep it', [
+                    'Visits, link clicks, survey answers and draw entries are deleted automatically after 12 months.',
+                    'Loyalty records stay while the business uses its loyalty card, or until you ask for them to be deleted. Account data stays while the account exists. Backups are replaced on a regular cycle.',
+                ]],
+                ['How we protect it', [
+                    'Passwords and PINs are stored scrambled. Two-step verification protects every ASTREA administrator. Each business\'s data is kept apart and checked on every request. Important actions are recorded with who did them and when. The live service runs only over encrypted connections (HTTPS).',
+                ]],
+                ['Your choices', [
+                    'You can ask to see, correct or delete your data. For a loyalty card, ask the business, or write to ASTREA directly. We answer within 30 days.',
+                    'Location, when a business uses it, is always your choice in your own browser.',
+                ]],
+                ['Children', [
+                    'ASTREA is not meant for children under 13, and we do not knowingly collect their data.',
+                ]],
+                ['Changes and the law', [
+                    'If this policy changes, we update this page and its date, and tell businesses in their dashboard before important changes. This policy follows Lebanese law, including Law No. 81 of 2018 on electronic transactions and personal data.',
+                ]],
+            ],
+        ],
+        'terms' => [
+            'title' => 'Terms of use: ASTREA',
+            'eyebrow' => 'Terms',
+            'headline' => 'Clear terms for a simple service.',
+            'lede' => 'The agreement between ASTREA and the businesses that use it: what you get, what you pay, what happens when a plan ends, and what a card can and cannot do.',
+            'sections' => [
+                ['The service', [
+                    'ASTREA gives a business a page at its own address, NFC cards and QR codes that open it, and a private dashboard. The tools you can use depend on your plan. ASTREA is run from Lebanon.',
+                ]],
+                ['Accounts', [
+                    'ASTREA creates every business account; there is no public sign-up. Keep your password and two-step code private. You are responsible for the staff you add and the permissions you give them.',
+                ]],
+                ['Plans and payment', [
+                    'Three plans, each including the one before: Essential, Growth and Premium, paid monthly. Current prices are on the Plans page. Payment is agreed directly with ASTREA; there is no online payment on this website. A plan starts when ASTREA confirms it in your dashboard.',
+                ]],
+                ['When a plan ends', [
+                    'You have 3 grace days. After that the tools of that plan stop. If the base plan ends, your page and dashboard pause. Your data is kept, never deleted for this reason, and renewing brings everything back.',
+                ]],
+                ['Cards and codes', [
+                    'Each card holds one fixed ASTREA address, so its destination can change without reprogramming the card. A card cannot count taps by itself: we count the visits that actually open your page.',
+                    'Loyalty uses a tap, a PIN and the cashier\'s confirmation. This greatly reduces fraud, but no card can prove a purchase or that a person was physically there.',
+                ]],
+                ['Your content', [
+                    'Your logo, text, photos, offers and prizes remain yours. You allow ASTREA to show them on your page and in your dashboard. You confirm you have the right to use them, and that nothing you publish is illegal, misleading or harmful.',
+                    'Offers, rewards and prizes shown on your page are your promise to your customers, and you keep them.',
+                ]],
+                ['Fair use', [
+                    'Do not try to break the security of ASTREA, reach another business\'s data, overload the service, or copy cards or links to cheat loyalty, draws or votes.',
+                ]],
+                ['Availability', [
+                    'We work to keep ASTREA running at all times, but we cannot promise it will never be interrupted, for example during maintenance or problems outside our control.',
+                ]],
+                ['Responsibility', [
+                    'As far as the law allows, ASTREA is not responsible for indirect losses such as lost profit, and its total responsibility for any claim is limited to what you paid ASTREA in the 3 months before it.',
+                ]],
+                ['Suspension and ending', [
+                    'ASTREA may suspend an account that breaks these terms; its data is kept. You can ask to end your service at any time and to have your data deleted.',
+                ]],
+                ['Changes and the law', [
+                    'If these terms change, we update this page and its date, and tell businesses in their dashboard before important changes. These terms follow the laws of Lebanon.',
+                ]],
+            ],
+        ],
+    ],
 ];

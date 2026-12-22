@@ -125,6 +125,8 @@
                     <li><a href="{{ site_url('site.about') }}">{{ __('web.nav.about') }}</a></li>
                     <li><a href="{{ site_url('site.faq') }}">{{ __('web.nav.faq') }}</a></li>
                     <li><a href="{{ site_url('site.contact') }}">{{ __('web.nav.contact') }}</a></li>
+                    <li><a href="{{ site_url('site.privacy') }}">{{ __('web.legal.privacy_nav') }}</a></li>
+                    <li><a href="{{ site_url('site.terms') }}">{{ __('web.legal.terms_nav') }}</a></li>
                     <li><a href="{{ $switchUrl }}" hreflang="{{ $other }}" lang="{{ $other }}">{{ __('web.language') }}</a></li>
                 </ul>
             </div>

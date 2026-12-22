@@ -32,6 +32,11 @@
 
     {{ $slot }}
 </main>
+@php($legalLang = app()->getLocale() === 'ar' ? '?lang=ar' : '')
+<nav class="auth-legal" aria-label="{{ __('web.legal.privacy_nav') }}, {{ __('web.legal.terms_nav') }}">
+    <a href="{{ route('site.privacy').$legalLang }}">{{ __('web.legal.privacy_nav') }}</a>
+    <a href="{{ route('site.terms').$legalLang }}">{{ __('web.legal.terms_nav') }}</a>
+</nav>
 <script>
     // Loading state: disable submit buttons while a form is sending (prevents double submits).
     document.addEventListener('submit', function (e) {

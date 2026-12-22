@@ -13,7 +13,7 @@ class SiteTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const PAGES = ['/', '/products', '/how-it-works', '/bundles', '/about', '/faq', '/contact'];
+    private const PAGES = ['/', '/products', '/how-it-works', '/bundles', '/about', '/faq', '/contact', '/privacy', '/terms'];
 
     protected function setUp(): void
     {
@@ -85,6 +85,21 @@ class SiteTest extends TestCase
 
         config(['astrea.contact_email' => 'hello@example.test']);
         $this->get('/contact')->assertSee('mailto:hello@example.test', false);
+    }
+
+    public function test_privacy_and_terms_are_linked_everywhere_and_use_the_configured_email(): void
+    {
+        foreach (['/', '/faq', '/login'] as $path) {
+            $this->get($path)->assertSee(route('site.privacy'), false)->assertSee(route('site.terms'), false);
+        }
+        $this->get('/privacy?lang=ar')->assertOk()->assertSee(__('web.legal.privacy.headline', [], 'ar'))->assertSee('القانون رقم 81');
+        $this->get('/terms')->assertOk()->assertSee(__('web.legal.terms.headline'))->assertSee(__('web.legal.updated', ['date' => __('web.legal.date')]));
+
+        config(['astrea.privacy_email' => null, 'astrea.contact_email' => null]);
+        $this->get('/privacy')->assertSee(__('web.legal.write_pending'))->assertDontSee('mailto:', false);
+
+        config(['astrea.privacy_email' => 'privacy@example.test']);
+        $this->get('/terms')->assertSee('mailto:privacy@example.test', false);
     }
 
     public function test_pricing_shortcut_redirects(): void
