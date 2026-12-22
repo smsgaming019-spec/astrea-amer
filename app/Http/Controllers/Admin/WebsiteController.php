@@ -79,22 +79,22 @@ class WebsiteController extends Controller
             'name_ar' => ['nullable', 'string', 'max:120'],
             'slug' => ['required', 'string', 'min:3', 'max:60', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', new NotReservedSlug, Rule::unique('businesses', 'slug')],
             'category' => ['nullable', 'string', 'max:60'],
-            'timezone' => ['required', 'timezone:all'],
             'default_locale' => ['required', Rule::in(['en', 'ar'])],
-            'currency' => ['required', 'string', 'size:3', 'alpha'],
+            'currency' => ['required', Rule::in(config('astrea.currencies'))],
             'contact_phone' => ['nullable', 'string', 'max:32', 'regex:/^[0-9+\-\s()]+$/'],
             'whatsapp' => ['nullable', 'string', 'max:32', 'regex:/^[0-9+\-\s()]+$/'],
             'contact_email' => ['nullable', 'email:rfc', 'max:255'],
             'address' => ['nullable', 'string', 'max:255'],
             'maps_url' => ['nullable', 'string', 'max:500', 'url:https,http'],
             'description_en' => ['nullable', 'string', 'max:1000'],
-            'description_ar' => ['nullable', 'string', 'max:1000'],
             'owner_name' => ['nullable', 'required_with:owner_email', 'string', 'max:120'],
             'owner_email' => ['nullable', 'email:rfc', 'max:255', Rule::unique('users', 'email')],
+            // The Super Admin sets the owner's password here (owner decision 2026-12-23): no setup link.
+            'owner_password' => ['nullable', 'required_with:owner_email', 'string', \Illuminate\Validation\Rules\Password::defaults()],
         ]);
-        $data['currency'] = strtoupper($data['currency']);
-        $owner = array_filter(['name' => $data['owner_name'] ?? null, 'email' => $data['owner_email'] ?? null, 'locale' => $data['default_locale']]);
-        unset($data['owner_name'], $data['owner_email']);
+        $data['timezone'] = config('astrea.default_timezone');
+        $owner = array_filter(['name' => $data['owner_name'] ?? null, 'email' => $data['owner_email'] ?? null, 'password' => $data['owner_password'] ?? null, 'locale' => $data['default_locale']]);
+        unset($data['owner_name'], $data['owner_email'], $data['owner_password']);
 
         [$business, $setupUrl] = DB::transaction(function () use ($data, $owner, $businesses, $accounts, $request) {
             $business = $businesses->create($data, $request->user());

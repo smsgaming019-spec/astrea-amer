@@ -105,7 +105,7 @@ class EditorController extends Controller
         });
     }
 
-    /** Step 1 — Business information. Address, slug, currency and timezone are Super Admin-only. */
+    /** Step 1 — Business information. The slug is Super Admin-only; the time zone is always Lebanon (config astrea.default_timezone). */
     public function info(Request $request, BusinessService $businesses): JsonResponse|RedirectResponse
     {
         [$business, $admin] = $this->context($request);
@@ -121,14 +121,12 @@ class EditorController extends Controller
             'address' => ['nullable', 'string', 'max:255'],
             'maps_url' => ['nullable', 'string', 'max:500', 'url:https,http'],
             'description_en' => ['nullable', 'string', 'max:1000'],
-            'description_ar' => ['nullable', 'string', 'max:1000'],
             'default_locale' => ['required', Rule::in(['en', 'ar'])],
         ];
         if ($admin) {
             $request->merge(['slug' => strtolower(trim((string) $request->input('slug', $business->slug)))]);
             $rules += [
-                'slug' => ['required', 'string', 'min:3', 'max:60', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', new \App\Rules\NotReservedSlug, Rule::unique('businesses', 'slug')->ignore($business->id)],
-                'timezone' => ['required', 'timezone:all'],
+                'slug' => ['required', 'string', 'min:3', 'max:60', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', new \App\Rules\NotReservedSlug, Rule::unique('businesses', 'slug')->ignore($business->id)]
             ];
         }
         $data = $request->validate($rules);

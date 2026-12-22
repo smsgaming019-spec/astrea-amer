@@ -1,11 +1,20 @@
 # PROGRESS.md
 
-_Last updated: 2026-12-21_
+_Last updated: 2026-12-23_
 
 ## Current phase
 **Unified brief, all 6 parts done and verified — waiting for the owner's review.** Nothing is deployed.
 
 Brief parts: 1 Plans ✔ · 2 Website editor + automatic NFC/QR ✔ · 3 Growth tools ✔ · 4 Premium loyalty (cashier-confirmed) ✔ · 5 Super Admin Overview, Websites list, NFC/QR controls ✔ · 6 Black/ivory/gold design, GSAP, plan illustrations ✔.
+
+## Done — Dashboard walk-through, website editor (owner 2026-12-23)
+- Night design (black, gold dots, glass cards, floating top bar) on every Super Admin and owner page, the website editor and Add New Website.
+- Link cards on every business page; "Stay connected" block in uploaded designs; design buttons pointing at saved links are tracked.
+- "Your main link" box (NFC link, copy, test) with QR (PNG, SVG, print). Uploading HTML/ZIP fills empty fields (links, phone, email, WhatsApp, map, description, logo), audited.
+- Step 1: no time zone (Asia/Beirut), USD/LBP only, Area with Lebanese city suggestions, one short description, owner email + password set by the Super Admin (no setup link).
+- Step 3: open features white, locked red with a lock.
+- Verified: full test suite, browser pane (phone width, EN). Not verified: desktop width of every page, Arabic of the new Step 1 fields in the browser, real phones.
+- Next (owner, for the next session): go plan by plan and link every feature to the website end to end, starting with the loyalty card (own NFC card, live notice to staff, 7th-visit celebration and game choice).
 
 ## Done — Privacy policy and terms of use (owner request 2026-12-22)
 - Two new public pages, Arabic and English: `/privacy` and `/terms` (one view, `site/legal.blade.php`; text in the `legal` block of `lang/*/web.php`). Linked in every page footer and under the sign-in card. Galaxy background like the other pages.

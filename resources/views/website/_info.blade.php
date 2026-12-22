@@ -1,7 +1,7 @@
 {{--
     Step 1 — Business information. Used by "Edit website" (saves to the business) and by
-    "+ Add New Website" (creates the business and invites the owner). Address, slug and timezone are
-    Super Admin-only; the owner sees them read-only.
+    "+ Add New Website" (creates the business and its owner account). The slug is Super Admin-only; the time
+    zone is always Lebanon (owner decision 2026-12-23), so it has no field.
 --}}
 @php
     $b = $business ?? null;
@@ -26,15 +26,13 @@
                     <p class="hint" id="f_slug_hint">{{ __('website.info.slug_hint') }} <span class="font-mono break-all" dir="ltr" data-slug-preview data-base="{{ $base }}">{{ $base }}{{ old('slug', $b?->slug) }}</span></p>
                     @error('slug')<p class="error">{{ $message }}</p>@enderror
                 </div>
-                <x-admin.field name="timezone" :label="__('website.info.timezone')" :value="$b?->timezone ?? 'Asia/Beirut'" :options="array_combine(timezone_identifiers_list(), timezone_identifiers_list())" />
                 @if ($creating)
-                    <x-admin.field name="currency" :label="__('website.info.currency')" value="USD" required maxlength="3" :hint="__('website.info.currency_hint')" />
+                    <x-admin.field name="currency" :label="__('website.info.currency')" value="USD" required :options="['USD' => __('website.info.currency_usd'), 'LBP' => __('website.info.currency_lbp')]" />
                 @endif
             </div>
         @else
             <dl class="editor-facts">
                 <div><dt>{{ __('website.info.url') }}</dt><dd><a href="{{ route('page.show', $b->slug) }}" target="_blank" rel="noopener" dir="ltr" class="break-all">{{ route('page.show', $b->slug) }}</a></dd></div>
-                <div><dt>{{ __('website.info.timezone') }}</dt><dd dir="ltr">{{ $b->timezone }}</dd></div>
             </dl>
             <p class="hint">{{ __('website.info.admin_only') }}</p>
         @endif
@@ -43,20 +41,28 @@
             <x-admin.field name="contact_phone" :label="__('website.info.phone')" :value="$b?->contact_phone" maxlength="32" dir="ltr" type="tel" />
             <x-admin.field name="whatsapp" :label="__('website.info.whatsapp')" :value="$b?->whatsapp" maxlength="32" dir="ltr" type="tel" :hint="__('website.info.whatsapp_hint')" />
             <x-admin.field name="contact_email" :label="__('website.info.email')" :value="$b?->contact_email" type="email" maxlength="255" dir="ltr" />
-            <x-admin.field name="address" :label="__('website.info.address')" :value="$b?->address" maxlength="255" />
+            <x-admin.field name="address" :label="__('website.info.address')" :value="$b?->address" maxlength="255" list="lb-areas" autocomplete="off" :placeholder="__('website.info.address_placeholder')" :hint="__('website.info.address_hint')" />
+            <datalist id="lb-areas">@foreach (\App\Support\LebanonAreas::names(app()->getLocale()) as $area)<option value="{{ $area }}"></option>@endforeach</datalist>
             <x-admin.field name="maps_url" :label="__('website.info.maps')" :value="$b?->maps_url" type="url" maxlength="500" dir="ltr" :hint="__('website.info.maps_hint')" />
         </div>
-        <div class="grid sm:grid-cols-2 gap-x-6">
-            <x-admin.field name="description_en" :label="__('website.info.description_en')" :value="$b?->description_en" type="textarea" maxlength="1000" :hint="__('website.info.description_hint')" />
-            <x-admin.field name="description_ar" :label="__('website.info.description_ar')" :value="$b?->description_ar" type="textarea" dir="rtl" maxlength="1000" />
-        </div>
+        {{-- One short description, shown in both languages (owner decision 2026-12-23). --}}
+        <x-admin.field name="description_en" :label="__('website.info.description')" :value="$b?->description_en ?: $b?->description_ar" type="textarea" dir="auto" maxlength="1000" :hint="__('website.info.description_hint')" />
 
         @if ($creating)
             <h3 class="section-label mt-8">{{ __('website.info.owner') }}</h3>
             <p class="hint">{{ __('website.info.owner_hint') }}</p>
             <div class="grid sm:grid-cols-2 gap-x-6 mt-3">
                 <x-admin.field name="owner_name" :label="__('website.info.owner_name')" maxlength="120" />
-                <x-admin.field name="owner_email" :label="__('website.info.owner_email')" type="email" maxlength="255" dir="ltr" />
+                <x-admin.field name="owner_email" :label="__('website.info.owner_email')" type="email" maxlength="255" dir="ltr" autocomplete="off" />
+                <div class="field">
+                    <label for="f_owner_password">{{ __('website.info.owner_password') }}</label>
+                    <div class="pw-field">
+                        <input id="f_owner_password" type="password" name="owner_password" class="input" autocomplete="new-password" dir="ltr" aria-describedby="f_owner_password_hint" data-pw-input>
+                        <button type="button" class="pw-toggle" data-pw-toggle aria-controls="f_owner_password" aria-pressed="false" data-show="{{ __('website.info.pw_show') }}" data-hide="{{ __('website.info.pw_hide') }}">{{ __('website.info.pw_show') }}</button>
+                    </div>
+                    <p class="hint" id="f_owner_password_hint">{{ __('website.info.owner_password_hint') }}</p>
+                    @error('owner_password')<p class="error">{{ $message }}</p>@enderror
+                </div>
             </div>
         @endif
     </fieldset>

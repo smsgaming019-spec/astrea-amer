@@ -31,7 +31,7 @@ class LinkCardsTest extends TestCase
     {
         $this->actingAs($this->admin)->post(route('admin.websites.store'), [
             'name_en' => 'Lina Beauty', 'slug' => 'lina-beauty', 'timezone' => 'Asia/Beirut', 'default_locale' => 'en',
-            'currency' => 'usd', 'owner_name' => 'Lina', 'owner_email' => 'lina@example.test',
+            'currency' => 'USD', 'owner_name' => 'Lina', 'owner_email' => 'lina@example.test', 'owner_password' => 'Aa1'.\Illuminate\Support\Str::random(12),
         ])->assertSessionHasNoErrors();
 
         return $this->platform(fn () => Business::where('slug', 'lina-beauty')->firstOrFail());

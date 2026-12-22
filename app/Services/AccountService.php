@@ -32,8 +32,9 @@ class AccountService
                 'business_id' => $business->id,
                 'role' => $role,
                 'status' => AccountStatus::Active,
-                'password' => Hash::make(Str::random(64)),
-                'must_set_password' => true,
+                // A password set by the Super Admin (Add New Website) is used as is; otherwise the user sets one via the link.
+                'password' => Hash::make($data['password'] ?? Str::random(64)),
+                'must_set_password' => empty($data['password']),
             ])->save();
 
             if ($role === Role::Staff) {
@@ -42,7 +43,8 @@ class AccountService
 
             $this->audit->log('account.created', $user, after: ['email' => $user->email, 'role' => $role->value, 'permissions' => $permissionIds], actor: $actor, businessId: $business->id);
 
-            return [$user, $this->sendSetupLink($user, $actor, false)];
+            // Never log or return the password itself.
+            return [$user, empty($data['password']) ? $this->sendSetupLink($user, $actor, false) : null];
         });
     }
 

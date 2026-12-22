@@ -44,8 +44,8 @@ class WebsiteEditorTest extends TestCase
     {
         $this->actingAs($this->admin)->post(route('admin.websites.store'), array_merge([
             'name_en' => 'Shine and Go', 'slug' => 'shine-and-go', 'timezone' => 'Asia/Beirut', 'default_locale' => 'en',
-            'currency' => 'usd', 'whatsapp' => '+961 70 123 456', 'maps_url' => 'https://maps.example.com/shine',
-            'description_en' => 'Car wash, polish and detailing.', 'owner_name' => 'Sam Owner', 'owner_email' => 'sam@example.test',
+            'currency' => 'USD', 'whatsapp' => '+961 70 123 456', 'maps_url' => 'https://maps.example.com/shine',
+            'description_en' => 'Car wash, polish and detailing.', 'owner_name' => 'Sam Owner', 'owner_email' => 'sam@example.test', 'owner_password' => 'Aa1'.\Illuminate\Support\Str::random(12),
         ], $over))->assertSessionHasNoErrors()->assertRedirect();
 
         return $this->platform(fn () => Business::where('slug', $over['slug'] ?? 'shine-and-go')->firstOrFail());

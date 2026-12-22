@@ -57,6 +57,10 @@ class BusinessService
         if (array_key_exists('name_en', $data) && ! array_key_exists('name_ar', $data)) {
             $data['name_ar'] = null;
         }
+        // One short description too (owner decision 2026-12-23): kept in description_en for both languages.
+        if (array_key_exists('description_en', $data) && ! array_key_exists('description_ar', $data)) {
+            $data['description_ar'] = null;
+        }
 
         return $data;
     }

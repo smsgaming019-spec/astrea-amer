@@ -24,6 +24,12 @@ return [
     // Owner decision 2026-12-17: 3 days. Can still be changed per subscription.
     'default_grace_days' => 3,
 
+    // Every business is in Lebanon (owner decision 2026-12-23): no time zone field, this one is used.
+    'default_timezone' => env('ASTREA_DEFAULT_TIMEZONE', 'Asia/Beirut'),
+
+    // The only currencies a business can use (owner decision 2026-12-23).
+    'currencies' => ['USD', 'LBP'],
+
     // Paths a business slug may never use.
     'reserved_slugs' => [
         'admin', 'dashboard', 'login', 'logout', 'register', 'forgot-password', 'reset-password',
