@@ -1,15 +1,16 @@
-// Homepage: a field of rounded 3D tiles moving in slow waves, with the matte
-// ASTREA card floating above it. The card follows the pointer, a gold light
-// follows the pointer, and every few seconds a gold NFC pulse leaves the card
-// and runs through the tiles. Scrolling turns the card over and lifts the
-// camera over the field. The headline side stays calm.
+// Homepage: the matte ASTREA card floating in a full-screen field of stars
+// that stream slowly toward the viewer (owner choice 2026-12-22; the older
+// tile field stays available as mode 'tiles'). The card follows the pointer,
+// a gold light follows the pointer, and every few seconds gold NFC rings
+// leave the card. Scrolling turns the card over and lifts the camera.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { env, makeRenderer, fit, pointer, scroller, loop, keyed } from './common.js';
 import { cardFace } from './card-face.js';
+import { makeSky } from './sky.js';
 
-export function initCardWave(host) {
+export function initCardWave(host, mode = 'tiles') {
   const { still, small, fine, rtl } = env();
   const side = rtl ? -1 : 1;                      // the card sits opposite the headline
   let renderer;
@@ -40,6 +41,10 @@ export function initCardWave(host) {
   tiles.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(COLS * ROWS * 3), 3);
   const field = new THREE.Group(); field.add(tiles); scene.add(field);
   field.position.set(small ? 0 : 2.6 * side, small ? -4 : -4.5, -8);
+  // Any mode but 'tiles' swaps the tile field for a full-screen sky of points.
+  const sky = mode === 'tiles' ? null
+    : makeSky(mode, { small, px: renderer.getPixelRatio(), center: { x: small ? 0 : 3.1 * side, y: small ? -3.25 : 0.5 } });
+  if (sky) { field.visible = false; scene.add(sky.points); }
   const base = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) base.push([(c - COLS / 2) * GAP, (r - ROWS / 2) * GAP]);
   const dummy = new THREE.Object3D(), col = new THREE.Color();
@@ -108,7 +113,7 @@ export function initCardWave(host) {
       r.position.z = 0.05;
       r.material.opacity = !once && a > 0 && a < 1.6 ? (1 - a / 1.6) * 0.8 : 0;
     });
-    waves(t);
+    if (sky) sky.update(t); else waves(t);
     renderer.render(scene, camera);
   }
   loop(renderer, frame, { still, host });

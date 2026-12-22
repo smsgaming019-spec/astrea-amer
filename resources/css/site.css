@@ -928,7 +928,7 @@
   html.has-stage main > .t-deep { background: rgba(29, 26, 27, .86); }
   html.has-stage .footer { background: rgba(20, 18, 19, .92); }
   /* Black satin pages: a soft veil over the hero so text never sits on a bright fold. */
-  html.has-stage:not([data-page='index'], [data-page='how-it-works'], [data-page='products']) main > :is(.page-hero, .nf) { background: rgba(20, 18, 19, .5); }
+  html.has-stage:not([data-page='index'], [data-page='how-it-works'], [data-page='products']) main > :is(.page-hero, .nf) { background: rgba(20, 18, 19, .2); }
   /* The 3D object takes the place of the hero drawing on these pages. */
   html.has-stage[data-page='index'] .hero__stage,
   html.has-stage:is([data-page='how-it-works'], [data-page='products']) .page-hero__art { visibility: hidden; }

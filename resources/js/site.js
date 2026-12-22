@@ -16,8 +16,14 @@ initLottie();
 // The 3D background behind the page loads on its own; without WebGL (or
 // with data saver on) the page keeps its plain dark surfaces.
 const stage = document.querySelector('[data-stage]');
+// Plans, Demos, About, FAQ and Contact: a slow gold spiral galaxy behind the
+// page (owner choice 2026-12-22).
+const SKY_PAGES = ['bundles', 'demos', 'about', 'faq', 'contact'];
+const skyStage = () => Promise.all([import('./site/modules/stage/sky.js'), import('./site/modules/stage/common.js')])
+  .then(([s, c]) => s.initSky(stage, 'galaxy', c));
 const stages = {
-  index: () => import('./site/modules/stage/card-wave.js').then((m) => m.initCardWave(stage)),
+  ...Object.fromEntries(SKY_PAGES.map((p) => [p, skyStage])),
+  index: () => import('./site/modules/stage/card-wave.js').then((m) => m.initCardWave(stage, 'warp')),
   'how-it-works': () => import('./site/modules/stage/particles.js').then((m) => m.initParticles(stage)),
   products: () => import('./site/modules/stage/showroom.js').then((m) => m.initShowroom(stage)),
 };
