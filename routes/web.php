@@ -218,6 +218,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/', [Dashboard\LoyaltyController::class, 'index'])->name('index');
             Route::middleware('permission:customers.view')->group(function () {
                 Route::get('/customers', [Dashboard\LoyaltyController::class, 'customers'])->name('customers');
+                Route::get('/customers.xlsx', [Dashboard\LoyaltyController::class, 'customersFile'])->name('customers.file');
                 Route::get('/customers/{customer}', [Dashboard\LoyaltyController::class, 'customer'])->whereNumber('customer')->name('customer');
             });
             Route::post('/customers/{customer}/reset-pin', [Dashboard\LoyaltyController::class, 'resetPin'])->whereNumber('customer')->middleware('permission:customers.reset_pin')->name('reset-pin');

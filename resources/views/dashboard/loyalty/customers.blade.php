@@ -11,6 +11,13 @@
         <button type="submit" class="btn btn-quiet">{{ __('loyalty.owner.show') }}</button>
     </form>
 
+    @if ($total > 0 && auth()->user()->isOwner())
+        <div class="flex flex-wrap items-center gap-4 mb-6">
+            <a href="{{ route('dashboard.loyalty.customers.file') }}" class="btn" download>{{ __('loyalty.owner.download') }}</a>
+            <p class="text-[13px] text-mute">{{ __('loyalty.owner.download_hint', ['n' => $total]) }}</p>
+        </div>
+    @endif
+
     @if ($customers->isEmpty())
         <x-admin.empty :title="__('loyalty.owner.no_customers')" :text="__('loyalty.owner.no_customers_text')" />
     @else

@@ -139,6 +139,43 @@ class Ntag424Test extends TestCase
         $this->actingAs($owner)->get(route('dashboard.loyalty.redeem', ['phone' => '+96170111222']))->assertOk()->assertSee(__('loyalty.owner.by_ntag424'));
     }
 
+    /** Owner 2026-12-23: the PIN is needed once per phone; the next NTAG 424 taps on that phone give the point by themselves. */
+    public function test_a_phone_that_entered_the_pin_once_gets_the_next_points_by_tapping_only(): void
+    {
+        $slug = $this->business->slug;
+        $this->withCookie(config('session.cookie'), str_repeat('a', 40));
+        $this->get($this->open($this->chip(1))->headers->get('Location'));
+        $this->get(route('loyalty.show', [$slug, 'register' => 1]))->assertSee(__('loyalty.public.pin_hint_once'))->assertDontSee(__('loyalty.public.pin_hint'));
+        $card = $this->post(route('loyalty.register', $slug), ['name' => 'Rana', 'phone' => '+96170111222', 'pin' => '1234', 'pin_confirmation' => '1234'])
+            ->getCookie('astrea_card_'.$this->business->id);
+        $this->assertNotNull($card);
+        $points = fn () => $this->platform(fn () => LoyaltyVisit::count());
+        $tap = fn (int $n) => $this->get($this->open($this->chip($n))->headers->get('Location'));
+
+        // Another phone (no memory of the customer) is still asked for the PIN.
+        $this->travel(1)->days();
+        $tap(2)->assertSessionMissing('loyalty_status');
+        $this->get(route('loyalty.show', $slug))->assertSee(__('loyalty.public.pin_title'));
+        $this->assertSame(1, $points());
+
+        // The same phone: tap, point, nothing to type. Once a day.
+        $this->withCookie('astrea_card_'.$this->business->id, $card->getValue());
+        $tap(3)->assertSessionHas('loyalty_status', 'collected');
+        $tap(4)->assertSessionHas('loyalty_status', 'already');
+        $this->assertSame(2, $points());
+
+        // An ordinary card never uses this memory: PIN and cashier as before.
+        $this->travel(1)->days();
+        $raw = app(\App\Services\Loyalty\LoyaltyService::class)->issueToken(request(), $this->business, null, null, 'nfc', 5, null);
+        $this->get(route('loyalty.tap', $raw))->assertSessionMissing('loyalty_status');
+        $this->assertSame(2, $points());
+
+        // A PIN reset ends the memory at once.
+        $this->platform(fn () => app(\App\Services\Loyalty\LoyaltyService::class)->resetPin(\App\Models\LoyaltyCustomer::sole(), $this->admin));
+        $tap(6);
+        $this->assertSame(2, $points());
+    }
+
     public function test_an_ordinary_card_still_waits_for_the_cashier(): void
     {
         $qr = app(\App\Services\Loyalty\LoyaltyService::class)->issueToken(request(), $this->business, null, null, 'nfc', 5, null);

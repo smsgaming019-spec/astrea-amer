@@ -65,7 +65,8 @@
             @error('phone')<p class="err" role="alert">{{ $message }}</p>@enderror
             @include('loyalty._pin', ['name' => 'pin', 'label' => __('loyalty.public.choose_pin')])
             @include('loyalty._pin', ['name' => 'pin_confirmation', 'label' => __('loyalty.public.repeat_pin')])
-            <p class="hint">{{ __('loyalty.public.pin_hint') }}</p>
+            <p class="hint">{{ __($signedTap ? 'loyalty.public.pin_hint_once' : 'loyalty.public.pin_hint') }}</p>
+            <p class="hint">{{ __('loyalty.public.data_hint', ['business' => $business->label]) }}</p>
             @unless ($hasTap)<label class="consent"><input type="checkbox" name="keep" value="1" checked> <span>{{ __('loyalty.public.keep') }}</span></label>@endunless
             <button type="submit" class="cta">{{ __('loyalty.public.register') }}</button>
         </form>

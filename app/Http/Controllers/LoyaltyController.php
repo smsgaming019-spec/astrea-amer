@@ -25,7 +25,8 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * "My Loyalty Card" on the website (master brief, Phase 4): phone + PIN also open the card without a tap, and
  * the phone may stay signed in to LOOK at it. That sign-in never gives a point: a point still needs a tap of
- * the loyalty card, the PIN and the cashier.
+ * the loyalty card, the PIN and the cashier. With a signed NTAG 424 tap (owner 2026-12-23) the PIN is needed once
+ * per phone, and no cashier.
  */
 class LoyaltyController extends Controller
 {
@@ -51,6 +52,13 @@ class LoyaltyController extends Controller
         $key = $this->key($business);
         $request->session()->put("$key.token", $tap->id);
         $request->session()->forget("$key.customer");
+
+        // Signed NTAG 424 tap on a phone that already entered its PIN once: the point comes without typing
+        // anything (owner 2026-12-23). A business that checks the location still shows the PIN screen first.
+        $remembered = $tap->signed_tap && ! $this->loyalty->settings($business)->location_check ? $this->cardCustomer($request, $business) : null;
+        if ($remembered) {
+            return $this->collectAndShow($request, $business, $remembered, $this->device($request, $business))->withHeaders(['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']);
+        }
 
         // A clean address: the token does not stay in the address bar or history.
         return redirect()->route('loyalty.show', $business->slug)->withHeaders(['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']);
@@ -93,6 +101,7 @@ class LoyaltyController extends Controller
             'prizes' => $customer ? $this->loyalty->rewards($business, $customer) : collect(),
             'canWin' => $customer ? $this->loyalty->availablePrizes($business)->where('is_no_prize', false) : collect(),
             'hasTap' => $token !== null,
+            'signedTap' => (bool) $token?->signed_tap,
             'claim' => $claim,
             'rememberedPhone' => $this->rememberedPhone($request, $business),
             'expiresIn' => $token ? max(0, (int) floor(now()->diffInSeconds($token->expires_at, false))) : 0,
@@ -305,6 +314,9 @@ class LoyaltyController extends Controller
         if ($token) {
             $result = $this->loyalty->collect($business, $customer, $token, $request->session()->getId(), $device, $request->session()->pull("$key.geo"));
             $status = $result['status'] === 'refused' ? 'refused_'.$result['reason'] : $result['status'];
+            if ($token->signed_tap && ! str_starts_with($status, 'refused')) {
+                $this->rememberCard($business, $customer); // the next NTAG 424 tap on this phone needs no PIN
+            }
             if ($status === 'pending') {
                 $request->session()->put("$key.claim", $result['claim']->id);
             }
@@ -353,10 +365,15 @@ class LoyaltyController extends Controller
     {
         $request->session()->put($this->key($business).'.customer', ['id' => $customer->id, 'until' => now()->addMinutes(self::CUSTOMER_MINUTES)->timestamp]);
         if ($keep) {
-            Cookie::queue('astrea_card_'.$business->id, $customer->id.'.'.$this->cardStamp($customer), 60 * 24 * self::CARD_DAYS, null, null, null, true, false, 'lax');
+            $this->rememberCard($business, $customer);
         }
 
         return redirect()->route('loyalty.show', $business->slug)->with('loyalty_status', $status);
+    }
+
+    private function rememberCard(Business $business, LoyaltyCustomer $customer): void
+    {
+        Cookie::queue('astrea_card_'.$business->id, $customer->id.'.'.$this->cardStamp($customer), 60 * 24 * self::CARD_DAYS, null, null, null, true, false, 'lax');
     }
 
     /** The customer this phone stays signed in as (encrypted cookie). A new or reset PIN, or a block, ends it at once. */

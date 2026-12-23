@@ -288,3 +288,8 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - Verified: full suite 376/376. NOT verified: a real NTAG 424 card.
 - Public website still describes the ordinary card (cashier confirms). Update it when NTAG 424 cards are really offered.
 - Notifications: only a sample and a video (`samples/notifications`). Not built; waiting for the owner's yes.
+
+## PIN once per phone, customer file, card designs (2026-12-23)
+- Done: signed NTAG 424 tap on a remembered phone gives the point with no typing (a PIN reset, block or sign-out ends it); ordinary cards unchanged. Owner → Loyalty → Customers: "Download the list (Excel)" (`App\Support\Xlsx`, text cells only).
+- Verified: full suite 379/379; the file opens in Excel with "+" and leading zeros kept; customers page looked at in Arabic.
+- Waiting for the owner: which of the five loyalty card designs (`samples/loyalty-designs`) to build; yes/no to build notifications. The live card screen still has the old look.

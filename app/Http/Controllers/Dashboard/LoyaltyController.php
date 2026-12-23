@@ -69,7 +69,29 @@ class LoyaltyController extends Controller
             ->withMax('visits', 'visited_at')
             ->orderByDesc('registered_at')->paginate(30)->withQueryString();
 
-        return view('dashboard.loyalty.customers', ['customers' => $customers, 'q' => $q, 'filter' => $filter, 'business' => $request->user()->business()->first()]);
+        return view('dashboard.loyalty.customers', ['customers' => $customers, 'q' => $q, 'filter' => $filter, 'business' => $request->user()->business()->first(), 'total' => LoyaltyCustomer::count()]);
+    }
+
+    /** The whole customer list as an Excel file. Personal data: the owner only, and every download is logged. */
+    public function customersFile(Request $request, AuditLogger $audit): Response
+    {
+        abort_unless($request->user()->isOwner(), 403);
+        $business = $request->user()->business()->first();
+        $o = fn (string $k) => __('loyalty.owner.'.$k);
+        $date = fn ($d) => $d ? \Carbon\Carbon::parse($d)->setTimezone($business->timezone)->format('Y-m-d') : '';
+        $rows = [[$o('name'), $o('phone'), $o('registered'), $o('counter'), $o('total_visits'), $o('last_visit')]];
+        LoyaltyCustomer::query()->withCount('visits')->withMax('visits', 'visited_at')->orderByDesc('id')->chunk(500, function ($chunk) use (&$rows, $date) {
+            foreach ($chunk as $c) {
+                $rows[] = [$c->name, $c->phone, $date($c->registered_at), $c->progress()[1].'/'.LoyaltyCustomer::VISITS_PER_REWARD, $c->visits_count, $date($c->visits_max_visited_at)];
+            }
+        });
+        $audit->log('loyalty.customers_downloaded', $business, after: ['customers' => count($rows) - 1], actor: $request->user(), businessId: $business->id);
+
+        return response(\App\Support\Xlsx::make($rows, $o('nav.customers'), app()->getLocale() === 'ar'), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="'.$business->slug.'-customers-'.now()->setTimezone($business->timezone)->format('Y-m-d').'.xlsx"',
+            'Cache-Control' => 'no-store, private',
+        ]);
     }
 
     public function customer(Request $request, LoyaltyCustomer $customer): View
