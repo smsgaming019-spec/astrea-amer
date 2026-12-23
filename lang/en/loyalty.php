@@ -9,6 +9,8 @@ return [
         'dashboard' => 'Dashboard', 'open' => 'Open the staff phone page',
         'open_hint' => 'Each employee signs in on their own phone and adds the page to the home screen.',
     ],
+    'card' => ['day' => 'Day :n', 'gift' => 'Your prize on visit 7', 'ready' => 'Your prize is ready'],
+
     'public' => [
         'ntag_used' => 'This link was already used. Tap the loyalty card again with your phone.',
         'ntag_invalid' => 'This link does not come from a tap. Tap the loyalty card with your phone.',

@@ -68,6 +68,13 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/websites/create', [Admin\WebsiteController::class, 'create'])->name('websites.create');
         Route::post('/websites', [Admin\WebsiteController::class, 'store'])->name('websites.store');
         Route::post('/websites/{business}/ntag424', [App\Http\Controllers\Website\EditorController::class, 'ntag424'])->whereNumber('business')->name('websites.ntag424');
+        // The loyalty card's look is set by the Super Admin only (owner 2026-12-23).
+        Route::prefix('/websites/{business}/card')->whereNumber('business')->name('websites.card.')->controller(Admin\LoyaltyCardController::class)->group(function () {
+            Route::get('/', 'edit')->name('edit');
+            Route::post('/', 'update')->middleware('throttle:uploads')->name('update');
+            Route::post('/upload', 'upload')->middleware('throttle:uploads')->name('upload');
+            Route::get('/file', 'download')->name('download');
+        });
         Route::prefix('/websites/{business}')->whereNumber('business')->name('websites.')->group(base_path('routes/website-editor.php'));
 
         Route::get('/businesses', [Admin\BusinessController::class, 'index'])->name('businesses.index');

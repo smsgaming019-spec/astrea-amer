@@ -68,6 +68,23 @@ class SiteFileController extends Controller
         return $this->tenant->forBusiness($business->id, fn () => $this->serve($business, $row, $path, true));
     }
 
+    /** An uploaded loyalty card. The key is unguessable and the files hold no customer data; the page sends the visit count in. */
+    public function card(\App\Services\Loyalty\CardDesignService $cards, int $business, string $key, string $path): Response
+    {
+        $business = $this->tenant->asPlatform(fn () => Business::find($business));
+        $custom = $business ? $cards->of($business)['custom'] : null;
+        $path = $this->importer->normalise($path);
+        abort_if(! $custom || ! hash_equals($custom['key'], $key) || $path === null || $path === '', 404);
+
+        $entry = $custom['root'] ? substr($custom['path'], strlen($custom['root']) + 1) : 'index.html';
+        if ($path === $entry) {
+            return response($cards->withReader((string) Storage::disk('local')->get($custom['path']), $custom['own_look']), 200, PublicPageController::sandboxHeaders());
+        }
+        abort_unless($custom['root'], 404);
+
+        return $this->file($custom['root'], $path, false);
+    }
+
     public static function entryName(PageVersion $version): string
     {
         return $version->asset_root ? substr((string) $version->custom_html_path, strlen($version->asset_root) + 1) : 'index.html';
@@ -103,8 +120,15 @@ class SiteFileController extends Controller
         }
 
         abort_unless($version->asset_root, 404);
+
+        return $this->file($version->asset_root, $path, $draft);
+    }
+
+    /** One static file of a design. $path is already normalised. */
+    private function file(string $root, string $path, bool $draft): Response
+    {
         $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-        $file = $version->asset_root.'/'.$path;
+        $file = $root.'/'.$path;
         abort_unless(isset(self::TYPES[$ext]) && Storage::disk('local')->exists($file), 404);
 
         $headers = [

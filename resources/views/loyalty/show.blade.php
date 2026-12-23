@@ -98,14 +98,19 @@
             <p @class(['result', 'result--ok' => in_array($status, ['collected', 'pending', 'registered'], true)]) role="status">{{ __('loyalty.public.status.'.$status) }}</p>
         @endif
         @php $when = $history->where('cycle_no', $summary['cycle'])->keyBy('visit_no'); @endphp
-        {{-- The card itself. Pressing a collected stamp shows the day it was given. --}}
+        {{-- The card itself, in the business's own design. Pressing a collected stamp shows the day it was given. --}}
         <section class="lcard" aria-label="{{ __('loyalty.public.my_card') }}">
-            <div class="stamps" role="group" aria-label="{{ __('loyalty.public.progress', ['n' => $visits, 'max' => $max]) }}">
-                @for ($i = 1; $i <= $max; $i++)
-                    @php $day = $i <= $visits && isset($when[$i]) ? __('loyalty.public.history_point', ['n' => $i]).': '.fmt_date($when[$i]->visited_at, false, $business->timezone) : null; @endphp
-                    <button type="button" @class(['stamp', 'is-on' => $i <= $visits, 'is-new' => $status === 'collected' && $i === $visits, 'is-gift' => $i === $max]) data-stamp="{{ $day ?? __($i === $max ? 'loyalty.public.stamp_gift' : 'loyalty.public.stamp_empty', ['n' => $i]) }}" aria-label="{{ $day ?? __('loyalty.public.history_point', ['n' => $i]) }}">{{ $i === $max ? '★' : $i }}</button>
-                @endfor
-            </div>
+            @if ($design['mode'] === 'custom')
+                <iframe class="lc-frame" title="{{ __('loyalty.public.my_card') }}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" data-src="{{ \App\Services\Loyalty\CardDesignService::url($business, $design['custom']) }}" data-card="{{ json_encode($cardData + ['fresh' => $status === 'collected']) }}"></iframe>
+            @else
+                @php
+                    $days = [];
+                    for ($i = 1; $i <= $max; $i++) {
+                        $days[$i] = $i <= $visits && isset($when[$i]) ? __('loyalty.public.history_point', ['n' => $i]).': '.fmt_date($when[$i]->visited_at, false, $business->timezone) : __($i === $max ? 'loyalty.public.stamp_gift' : 'loyalty.public.stamp_empty', ['n' => $i]);
+                    }
+                @endphp
+                <x-loyalty-card :design="$design" :business="$business" :n="$visits" :logo="\App\Support\CardDesign::logo($design, $logo)" :days="$days" :new="$status === 'collected'" />
+            @endif
             <p class="count">{{ __('loyalty.public.progress', ['n' => $visits, 'max' => $max]) }}</p>
             <p class="stamp-info" data-stamp-info aria-live="polite">{{ $reward ? __('loyalty.public.reward_ready') : __('loyalty.public.next', ['n' => $max - $visits]) }}</p>
         </section>

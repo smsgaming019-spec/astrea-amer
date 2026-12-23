@@ -3,6 +3,7 @@
  * Colours are the business's own (--bg, --fg, --ac). One motion idea per screen; off with reduced motion.
  */
 @import './page.css';
+@import './loyalty-card.css';
 
 .eyebrow { margin: 1.25rem 0 0; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; opacity: .6; }
 [dir=rtl] .eyebrow { letter-spacing: 0; }
@@ -102,11 +103,7 @@
 
 /* My Loyalty Card: the same solid card as its button on the website, and the website's soft corners. */
 .field, .cta, .choice, .choice span:not(.choice-icon), .pin-dots i, .pad button, .gift, .prize-result, .scratch-under, .scratch-cover, .claim-code, .scale span { border-radius: 10px; }
-.lcard { margin-top: 1.5rem; padding: 1.25rem; border-radius: 14px; background: var(--fg); color: var(--bg); }
-.lcard .stamps { margin-top: 0; }
-.lcard .stamp { padding: 0; font: inherit; font-size: 13px; font-weight: 600; color: var(--bg); background: transparent; border-color: color-mix(in srgb, var(--bg) 40%, transparent); cursor: pointer; opacity: 1; }
-.lcard .stamp.is-on { background: var(--ac); border-color: var(--ac); }
-.lcard .stamp:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+.lcard { margin-top: 1.5rem; }
 .stamp-info { margin: .25rem 0 0; font-size: 14px; }
 .congrats { text-wrap: balance; }
 @media (prefers-reduced-motion: no-preference) { .stamps--party .stamp { animation: party .7s cubic-bezier(.22,1,.36,1) both calc(var(--i) * 90ms); } }

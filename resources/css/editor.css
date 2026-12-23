@@ -171,3 +171,34 @@
 .ntag-data dd { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: .25rem 0 0; }
 .ntag-data code { overflow-wrap: anywhere; font-size: 15px; font-weight: 600; }
 .ntag-steps { list-style: decimal; padding-inline-start: 1.4rem; margin-top: 1rem; max-width: 46rem; display: grid; gap: .5rem; font-size: 14px; }
+
+/* Loyalty card design (Super Admin): the card stays in view beside its settings. */
+.card-design { display: grid; gap: 2rem; }
+@media (min-width: 1000px) { .card-design { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 3rem; align-items: start; } .card-design__view { position: sticky; top: 5.5rem; } }
+.card-design__view [data-view] { max-width: 480px; }
+.card-design .lc-title, .card-design .lc-sub, .card-design .lc-count { letter-spacing: normal; }
+.card-set { border: 0; padding: 0; margin: 0 0 2rem; min-width: 0; }
+.card-set legend, .card-h { padding: 0; margin: 0 0 .7rem; font-size: 16px; font-weight: 600; }
+.card-pick { display: flex; flex-wrap: wrap; gap: .5rem; }
+.card-pick label, .card-icons label { position: relative; cursor: pointer; }
+.card-pick input, .card-icons input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.card-pick span { display: flex; align-items: center; min-height: 44px; padding: 0 1.1rem; border: 1px solid var(--color-rule); border-radius: 10px; font-size: 14px; }
+.card-pick input:checked + span, .card-icons input:checked + span { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+.card-pick input:focus-visible + span, .card-icons input:focus-visible + span { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+.card-pick input:disabled + span { opacity: .45; cursor: not-allowed; }
+.card-file { display: block; margin: .9rem 0 .4rem; font-size: 13px; }
+.card-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .5rem; }
+.card-presets button { display: flex; align-items: center; gap: .55rem; min-height: 48px; padding: 0 .8rem; border: 1.5px solid; border-radius: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.card-presets i { width: 16px; height: 16px; border-radius: 4px; flex: none; }
+.card-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: .8rem; margin-top: 1rem; }
+.card-colors label { display: grid; gap: .35rem; font-size: 13px; align-content: end; }
+.card-colors input { width: 100%; height: 44px; padding: 3px; border: 1px solid var(--color-rule); border-radius: 10px; background: none; cursor: pointer; }
+.card-icons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.card-icons span { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--color-rule); border-radius: 10px; }
+.card-icons svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.card-upload { border-top: 1px solid var(--color-rule); padding-top: 2rem; margin-top: 2.5rem; }
+.card-drop { position: relative; margin-top: 1rem; padding: 2rem 1.25rem; border: 1.5px dashed color-mix(in srgb, var(--color-ink) 45%, transparent); border-radius: 14px; text-align: center; transition: background .25s, border-color .25s; }
+.card-drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.card-drop.is-over, .card-drop:hover { border-color: var(--color-gold); background: color-mix(in srgb, var(--color-gold) 8%, transparent); }
+.card-drop:focus-within { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+.card-how { list-style: disc; padding-inline-start: 1.2rem; margin-top: .75rem; display: grid; gap: .5rem; font-size: 14px; max-width: 46rem; }

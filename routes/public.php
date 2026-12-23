@@ -50,6 +50,10 @@ Route::get('/_sandbox/d/{version}/{expires}/{sig}/{path}', [SiteFileController::
 Route::get('/_sandbox/draft/{version}', [PublicPageController::class, 'draftEmbed'])
     ->whereNumber('version')->middleware('signed:relative')->name('page.sandbox.draft');
 
+// Uploaded loyalty card design of a business (Admin → Websites → Loyalty card design), sandboxed.
+Route::get('/_card/{business}/{key}/{path}', [SiteFileController::class, 'card'])
+    ->where(['business' => '[0-9]+', 'key' => '[a-f0-9-]{36}', 'path' => '.+'])->name('card.file');
+
 // The full digital menu of a business.
 Route::get('/menu/{slug}', [PublicPageController::class, 'menu'])
     ->where('slug', PublicPageController::SLUG_PATTERN)->name('menu.show');

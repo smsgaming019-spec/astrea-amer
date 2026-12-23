@@ -12,6 +12,6 @@
         @else{{ trans_choice('website.ntag424.chips', $ntag424Chips->count(), ['n' => $ntag424Chips->count(), 'when' => fmt_date($ntag424Chips->max('last_tap_at'), true, $business->timezone)]) }}@endif
     </p>
     @if ($admin)
-        <form method="POST" action="{{ route('admin.websites.ntag424', $business) }}" class="main-link__actions">@csrf<button type="submit" class="btn btn-sm">{{ __('website.ntag424.program') }}</button></form>
+        <form method="POST" action="{{ route('admin.websites.ntag424', $business) }}" class="main-link__actions">@csrf<a href="{{ route('admin.websites.card.edit', $business) }}" class="btn btn-sm">{{ __('card.open') }}</a><button type="submit" class="btn btn-quiet btn-sm">{{ __('website.ntag424.program') }}</button></form>
     @endif
 </section>

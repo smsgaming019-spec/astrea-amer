@@ -1,0 +1,38 @@
+/*
+ * The loyalty card (owner 2026-12-23): bank-card proportions, thin frame, one stamp per visit, Day 1 to Day 7.
+ * Everything scales with the card's own width. Colours: --lc-* from App\Support\CardDesign. Also written into
+ * the downloadable HTML card, so this file must work alone.
+ */
+.lc { container-type: inline-size; width: 100%; aspect-ratio: 1.586; border-radius: 18px; background: var(--lc-background); color: var(--lc-text); }
+.lc *, .lc *::before { box-sizing: border-box; }
+.lc-in { direction: ltr; position: relative; height: 100%; padding: 7cqw 7.6cqw 6cqw; display: flex; flex-direction: column; justify-content: space-between; gap: 1.4cqw; }
+.lc--frame .lc-in::before { content: ''; position: absolute; inset: 2.6cqw; border: max(1.5px, .45cqw) solid var(--lc-accent); border-radius: 3cqw; pointer-events: none; }
+.lc-top { display: flex; justify-content: space-between; align-items: center; gap: 4cqw; min-height: 11.5cqw; }
+.lc-name { min-width: 0; flex: 1; }
+.lc-title { margin: 0; font-size: 6.6cqw; font-weight: 700; line-height: 1.2; color: var(--lc-accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.lc-title--long { font-size: 4.8cqw; }
+.lc-sub { margin: 0; font-size: 3.5cqw; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.lc-logo { display: block; height: 12cqw; width: auto; max-width: 30cqw; object-fit: contain; flex: none; }
+.lc-count { margin: 0; font-size: 4cqw; font-weight: 600; white-space: nowrap; }
+.lc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.8cqw 0; }
+.lc-day { font: inherit; font-size: 3.3cqw; line-height: 1.25; color: inherit; width: 11.4cqw; padding: 0; margin: 0; border: 0; background: none; text-align: center; white-space: nowrap; }
+button.lc-day { cursor: pointer; }
+.lc-stamp { display: grid; place-items: center; width: 11.4cqw; height: 11.4cqw; margin-bottom: .6cqw; border-radius: 22%; border: max(1.5px, .4cqw) solid color-mix(in srgb, var(--lc-text) 48%, var(--lc-background)); transition: background .3s, border-color .3s; }
+.lc--round .lc-stamp { border-radius: 50%; }
+.lc-stamp svg { width: 58%; height: 58%; fill: none; stroke: color-mix(in srgb, var(--lc-text) 30%, var(--lc-background)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lc-day.is-on .lc-stamp { background: var(--lc-stamp); border-color: var(--lc-stamp); }
+.lc-day.is-on svg { stroke: var(--lc-mark); }
+.lc-last { grid-column: span 2; display: flex; gap: 3cqw; }
+.lc-last .lc-stamp { border-color: var(--lc-accent); }
+.lc-last svg { stroke: var(--lc-accent); }
+.lc-last .is-on .lc-stamp { background: var(--lc-accent); border-color: var(--lc-accent); }
+.lc-last .is-on svg { stroke: var(--lc-background); fill: var(--lc-background); }
+.lc-gift { margin: 0; height: 11.4cqw; display: flex; align-items: center; font-size: 3.8cqw; font-weight: 600; line-height: 1.35; max-width: 27cqw; }
+.lc-gift:lang(ar) { direction: rtl; }
+.lc-day:focus-visible { outline: 2px solid var(--lc-accent); outline-offset: 3px; border-radius: 6px; }
+@media (prefers-reduced-motion: no-preference) { .lc-day.is-new .lc-stamp { animation: lc-press .6s cubic-bezier(.22, 1, .36, 1) both .25s; } }
+@keyframes lc-press { from { transform: scale(1.7) rotate(-14deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lc-stamp { transition: none; } }
+
+/* An uploaded card: it runs in its own sandboxed frame and tells the page how tall it is. */
+.lc-frame { display: block; width: 100%; height: 240px; border: 0; border-radius: 18px; background: transparent; }

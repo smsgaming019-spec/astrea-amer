@@ -22,6 +22,6 @@ class LoyaltySetting extends Model
 
     protected function casts(): array
     {
-        return ['location_check' => 'boolean', 'latitude' => 'float', 'longitude' => 'float'];
+        return ['location_check' => 'boolean', 'latitude' => 'float', 'longitude' => 'float', 'card_design' => 'array'];
     }
 }

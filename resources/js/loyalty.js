@@ -2,6 +2,8 @@
  * Loyalty screens: PIN pad, token countdown, optional location, the wheel and the scratch card.
  * The prize is decided by the server; these animations only show the answer.
  */
+import { connectCard } from './card-frame';
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // PIN dots + on-screen pad
@@ -135,6 +137,9 @@ if (poll) {
     };
     setTimeout(check, 5000);
 }
+
+// A card design uploaded by the Super Admin.
+document.querySelectorAll('.lc-frame').forEach((f) => connectCard(f));
 
 // Press a stamp to read its day.
 const stampInfo = document.querySelector('[data-stamp-info]');

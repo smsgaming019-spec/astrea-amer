@@ -93,10 +93,17 @@ class LoyaltyController extends Controller
             default => $request->boolean('register') ? 'register' : 'signin',
         };
 
-        return response()->view('loyalty.show', $this->brand($business) + [
+        $brand = $this->brand($business);
+        $summary = $customer ? $this->tenant->forBusiness($business->id, fn () => $this->loyalty->summary($customer)) : null;
+        $cards = app(\App\Services\Loyalty\CardDesignService::class);
+        $design = $cards->of($business);
+
+        return response()->view('loyalty.show', $brand + [
+            'design' => $design,
+            'cardData' => $customer ? $cards->payload($business, $design, $summary['visits'], $customer->name, $brand['logo']) : [],
             'state' => $state,
             'customer' => $customer,
-            'summary' => $customer ? $this->tenant->forBusiness($business->id, fn () => $this->loyalty->summary($customer)) : null,
+            'summary' => $summary,
             'history' => $customer ? $this->tenant->forBusiness($business->id, fn () => $this->loyalty->history($customer)) : collect(),
             'prizes' => $customer ? $this->loyalty->rewards($business, $customer) : collect(),
             'canWin' => $customer ? $this->loyalty->availablePrizes($business)->where('is_no_prize', false) : collect(),
