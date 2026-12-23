@@ -77,7 +77,7 @@ return [
 
     'ntag424' => [
         'title' => 'NTAG 424: loyalty card link',
-        'hint' => 'For NTAG 424 DNA cards only. It opens the loyalty card, and the card makes a new link on every tap: a used or copied link does not open again.',
+        'hint' => 'For NTAG 424 DNA cards only. It opens the loyalty card, and the card makes a new link on every tap: a used or copied link does not open again. The point is added right after the PIN, without the cashier.',
         'locked' => 'It starts working when the loyalty card is on in this plan.',
         'none' => 'No NTAG 424 card has tapped yet.',
         'chips' => '{1} 1 card in use. Last tap: :when.|[2,*] :n cards in use. Last tap: :when.',

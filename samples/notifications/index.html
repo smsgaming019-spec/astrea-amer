@@ -99,7 +99,6 @@ body[data-s="0"].near .w{animation:wave .8s ease-in-out 2}
       <section class="scr" data-v="form"><p class="shop">فرن الزاوية</p><p class="muted">بطاقة الولاء</p>
         <div class="f"><span>الاسم</span><b data-type="رنا"></b></div><div class="f"><span>رقم الهاتف</span><b dir="ltr" data-type="70 000 000"></b></div><div class="f"><span>رمز من 4 أرقام</span><b dir="ltr" data-type="••••"></b></div>
         <button class="btn" data-go>سجّل زيارتي</button></section>
-      <section class="scr" data-v="code"><p class="shop">فرن الزاوية</p><p class="code">4827</p><p class="muted" style="text-align:center">فرجي هالرقم للكاشير ليأكّد زيارتك.</p><p class="wait"><span>بانتظار الكاشير</span><span>الكاشير أكّد الزيارة</span></p></section>
       <section class="scr" data-v="point"><p class="shop">أول نقطة صارت عندك</p>
         <div class="pass"><b>فرن الزاوية</b><div class="stamps"><i class="new"></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><p class="muted" style="margin-top:14px">الزيارة السابعة فيها جائزة.</p>
         <div class="dim"></div>
@@ -122,8 +121,7 @@ const $=s=>document.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const S=[
 ['idle','الزبون','بيعمل تاب على كرت الولاء','بيقرّب تلفونه من الكرت، وبتفتح بطاقته لحالها.','',3600],
 ['form','الزبون','بيعبّي معلوماته','أول مرة بس. بالمرات الجايي بيحط الرمز فقط.','',4800],
-['code','الزبون والكاشير','الكاشير بيأكّد الزيارة','النقطة ما بتنزل إلا بعد التأكيد.','',4200],
-['point','الزبون','بياخد نقطته','أول ختم على البطاقة.','',3400],
+['point','الزبون','بياخد نقطته','أول ختم على البطاقة، دغري بعد الرمز.','',3400],
 ['point','الزبون','بالآخر، منسأله مرة وحدة','بعد ما ياخد النقطة: بدك توصلك عروضنا؟ إذا قال لا، ما منرجع نسأله.','ask',5000],
 ['ios','الزبون، إذا معه آيفون','بيزيد البطاقة على الشاشة الرئيسية','بيكبس زر المشاركة، وبعدين «إضافة إلى الشاشة الرئيسية». على الأندرويد ما في داعي لهالخطوة.','',7000],
 ['home','الزبون، إذا معه آيفون','وبيفتحها من الأيقونة','صارت متل التطبيق على تلفونه، وبيعملها مرة وحدة بس.','',4400],

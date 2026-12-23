@@ -16,6 +16,6 @@ class TapToken extends Model
 
     protected function casts(): array
     {
-        return ['signals' => 'array', 'issued_at' => 'datetime', 'expires_at' => 'datetime', 'claimed_at' => 'datetime', 'used_at' => 'datetime'];
+        return ['signed_tap' => 'boolean', 'signals' => 'array', 'issued_at' => 'datetime', 'expires_at' => 'datetime', 'claimed_at' => 'datetime', 'used_at' => 'datetime'];
     }
 }

@@ -34,7 +34,7 @@
                         <h3 class="text-[12px] text-mute mt-4">{{ __('loyalty.owner.last_points') }}</h3>
                         <ul class="text-[13px] mt-1">
                             @foreach ($check['history'] as $h)
-                                <li class="flex justify-between gap-4 py-1.5 border-b border-rule"><span>{{ __('loyalty.public.history_point', ['n' => $h->visit_no]) }} · {{ fmt_date($h->visited_at, true, $business->timezone) }}</span><span class="text-mute">{{ $h->confirmer ? __('loyalty.owner.confirmed_by', ['name' => $h->confirmer->name]) : __('loyalty.owner.before_cashier') }}</span></li>
+                                <li class="flex justify-between gap-4 py-1.5 border-b border-rule"><span>{{ __('loyalty.public.history_point', ['n' => $h->visit_no]) }} · {{ fmt_date($h->visited_at, true, $business->timezone) }}</span><span class="text-mute">{{ $h->confirmer ? __('loyalty.owner.confirmed_by', ['name' => $h->confirmer->name]) : __($h->tapToken?->signed_tap ? 'loyalty.owner.by_ntag424' : 'loyalty.owner.before_cashier') }}</span></li>
                             @endforeach
                         </ul>
                     @endif

@@ -282,3 +282,9 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - Verified: `Ntag424Test` (8 tests, incl. the published NXP example and RFC 4493), full suite 375/375, screens checked in EN/AR, desktop and phone. Backup #11 taken before the migration on the dev database.
 - NOT verified: a real NTAG 424 DNA card. Needs genuine cards programmed with the keys (SDM on). Program them only after the final domain is set.
 - Limit: if keys ever leak they cannot be changed from the dashboard yet; cards would need reprogramming anyway.
+
+## NTAG 424: point without the cashier (owner decision 2026-12-23)
+- Done: `tap_tokens.signed_tap` (migration 2026_12_30_100300, backup #12 before it); a verified `/n/{code}` tap + PIN adds the point at once (audited as `loyalty.point_by_signed_tap`); ordinary cards and QR codes unchanged; customer history shows "NTAG 424 tap"; owner texts AR/EN updated.
+- Verified: full suite 376/376. NOT verified: a real NTAG 424 card.
+- Public website still describes the ordinary card (cashier confirms). Update it when NTAG 424 cards are really offered.
+- Notifications: only a sample and a video (`samples/notifications`). Not built; waiting for the owner's yes.

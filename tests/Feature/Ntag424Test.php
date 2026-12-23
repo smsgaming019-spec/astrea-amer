@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Bundle;
 use App\Models\Business;
 use App\Models\LoyaltyClaim;
+use App\Models\LoyaltyVisit;
 use App\Models\Ntag424Chip;
 use App\Models\Ntag424Link;
 use App\Models\TapToken;
@@ -106,12 +107,45 @@ class Ntag424Test extends TestCase
         $this->assertSame(2, $this->platform(fn () => Ntag424Chip::count()));
     }
 
-    public function test_the_tap_reaches_a_waiting_request_and_gives_no_point_by_itself(): void
+    /** Owner decision 2026-12-23: with NTAG 424 the point comes right after the PIN; everything else still waits for the cashier. */
+    public function test_the_point_is_added_after_the_pin_without_the_cashier(): void
     {
         $this->withCookie(config('session.cookie'), str_repeat('a', 40));
         $this->get($this->open($this->chip(1))->headers->get('Location'))->assertRedirect(route('loyalty.show', $this->business->slug));
+        $this->assertSame(0, $this->platform(fn () => LoyaltyVisit::count()), 'a tap alone gives nothing');
+        $this->post(route('loyalty.register', $this->business->slug), ['name' => 'Rana', 'phone' => '+96170111222', 'pin' => '1234', 'pin_confirmation' => '1234'])->assertSessionHas('loyalty_status', 'collected');
+        $visit = $this->platform(fn () => LoyaltyVisit::sole());
+        $this->assertSame([1, null], [$visit->visit_no, $visit->confirmed_by]);
+        $this->assertSame('confirmed', $this->platform(fn () => LoyaltyClaim::sole()->status));
+        $this->assertSame(1, AuditLog::where('action', 'loyalty.point_by_signed_tap')->count());
+
+        // Same day again: no second point. A wrong PIN gives nothing either.
+        $pay = fn (string $pin) => $this->post(route('loyalty.check-in', $this->business->slug), ['phone' => '+96170111222', 'pin' => $pin]);
+        $this->get($this->open($this->chip(2))->headers->get('Location'));
+        $pay('9999')->assertSessionHasErrors('pin');
+        $pay('1234')->assertSessionHas('loyalty_status', 'already');
+        $this->assertSame(1, $this->platform(fn () => LoyaltyVisit::count()));
+
+        // Seven days of taps open exactly one prize game.
+        foreach (range(2, 7) as $day) {
+            $this->travel(1)->days();
+            $this->get($this->open($this->chip($day + 10))->headers->get('Location'));
+            $pay('1234')->assertSessionHas('loyalty_status', 'collected');
+        }
+        $this->assertSame([7, 1], $this->platform(fn () => [LoyaltyVisit::count(), \App\Models\LoyaltyReward::count()]));
+
+        // The cashier's customer check says where the point came from.
+        $owner = User::factory()->owner($this->business)->create();
+        $this->actingAs($owner)->get(route('dashboard.loyalty.redeem', ['phone' => '+96170111222']))->assertOk()->assertSee(__('loyalty.owner.by_ntag424'));
+    }
+
+    public function test_an_ordinary_card_still_waits_for_the_cashier(): void
+    {
+        $qr = app(\App\Services\Loyalty\LoyaltyService::class)->issueToken(request(), $this->business, null, null, 'nfc', 5, null);
+        $this->withCookie(config('session.cookie'), str_repeat('a', 40));
+        $this->get(route('loyalty.tap', $qr));
         $this->post(route('loyalty.register', $this->business->slug), ['name' => 'Rana', 'phone' => '+96170111222', 'pin' => '1234', 'pin_confirmation' => '1234'])->assertSessionHas('loyalty_status', 'pending');
-        $this->assertSame([1, 0], $this->platform(fn () => [LoyaltyClaim::count(), \App\Models\LoyaltyVisit::count()]));
+        $this->assertSame([1, 0], $this->platform(fn () => [LoyaltyClaim::where('status', 'pending')->count(), LoyaltyVisit::count()]));
     }
 
     public function test_invented_changed_or_foreign_addresses_open_nothing(): void

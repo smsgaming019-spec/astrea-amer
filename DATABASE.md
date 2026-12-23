@@ -65,6 +65,8 @@ Destination changes are recorded in **audit_logs**.
 
 **ntag424_links** (2026-12-23): id, business_id (unique), code (unique, in `/n/{code}`), keys (encrypted JSON: master, meta, file AES-128 keys), timestamps.
 
+**tap_tokens.signed_tap** (2026-12-23): true for a verified NTAG 424 tap; its point needs no cashier.
+
 **ntag424_chips** (2026-12-23): id, business_id, uid (chip ID), last_counter (only goes up; an equal or older counter is refused), first_tap_at, last_tap_at. Unique (business_id, uid).
 **loyalty_visits**: id, business_id, loyalty_customer_id, tap_token_id, local_date, visited_at, cycle_no, visit_no (1–7), latitude, longitude, accuracy_m, device_id, signals (json). **Unique (business_id, loyalty_customer_id, local_date)** = one point per day enforced by the database.
 **loyalty_claims** (part 4): id, business_id, loyalty_customer_id, tap_token_id (unique), device_id, code (4 digits shown to the cashier), status `pending|confirmed|rejected|expired`, signals, latitude/longitude/accuracy_m, requested_at, expires_at (15 min), decided_by, decided_at, timestamps. A point is created only by a cashier confirming a pending claim.

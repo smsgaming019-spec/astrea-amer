@@ -34,10 +34,11 @@ use Illuminate\Support\Str;
  *   2. the token lives token_ttl_seconds (30–60 s) and is redeemed once, atomically;
  *   3. the token is bound to the browser session that first opened it;
  *   4. one point per customer per business per local day (database unique key), given ONLY when a cashier
- *      confirms the purchase (tap + PIN create a pending claim; confirm() gives the point — unified brief part 4);
+ *      confirms the purchase (tap + PIN create a pending claim; confirm() gives the point — unified brief part 4).
+ *      Exception (owner 2026-12-23): a verified NTAG 424 tap gives the point right after the PIN, without the cashier;
  *   5. 4-digit PIN on every tap, 5 wrong attempts → lock for pin_lock_minutes;
  *   6. optional location (never the only proof); 7. device links and review flags; 8. chip counter as a signal.
- * The tap cannot prove presence or a purchase by itself; the cashier confirmation is what ties a point to a purchase.
+ * The tap cannot prove a purchase by itself; the cashier confirmation is what ties a point to a purchase.
  */
 class LoyaltyService
 {
@@ -79,9 +80,9 @@ class LoyaltyService
 
     /**
      * Issue a temporary single-use token for one tap. Returns null when strict mode refuses the tap.
-     * $previousCounter is the card's counter BEFORE this tap was recorded.
+     * $previousCounter is the card's counter BEFORE this tap was recorded. $signed: an NTAG 424 tap whose signature was checked.
      */
-    public function issueToken(Request $request, Business $business, ?NfcCard $card, ?QrCode $qr, string $source, ?int $counter, ?int $previousCounter): ?string
+    public function issueToken(Request $request, Business $business, ?NfcCard $card, ?QrCode $qr, string $source, ?int $counter, ?int $previousCounter, bool $signed = false): ?string
     {
         $settings = $this->settings($business);
         $signals = [];
@@ -99,13 +100,14 @@ class LoyaltyService
         }
 
         $raw = Str::random(40);
-        $this->tenant->forBusiness($business->id, function () use ($business, $card, $qr, $source, $counter, $signals, $raw, $settings, $request) {
+        $this->tenant->forBusiness($business->id, function () use ($business, $card, $qr, $source, $counter, $signals, $raw, $settings, $request, $signed) {
             $t = new TapToken;
             $t->forceFill([
                 'business_id' => $business->id,
                 'nfc_card_id' => $card?->id,
                 'qr_code_id' => $qr?->id,
                 'source' => $source,
+                'signed_tap' => $signed,
                 'token_hash' => self::hash($raw),
                 'chip_counter' => $counter,
                 'signals' => $signals ?: null,
@@ -264,8 +266,9 @@ class LoyaltyService
     /* ───────────── The point ───────────── */
 
     /**
-     * A verified tap + PIN asks for today's point. Returns ['status' => pending|already|expired|refused, ...].
-     * Token redeemed once in one transaction; the point itself is given only by confirm() (cashier).
+     * A verified tap + PIN asks for today's point. Returns ['status' => pending|collected|already|expired|refused, ...].
+     * Token redeemed once in one transaction. Ordinary cards and QR codes wait for confirm() (cashier); a signed
+     * NTAG 424 tap gets its point here.
      */
     public function collect(Business $business, LoyaltyCustomer $customer, TapToken $token, string $sessionId, Device $device, ?array $geo): array
     {
@@ -342,17 +345,30 @@ class LoyaltyService
                     'expires_at' => now()->addMinutes(self::CLAIM_MINUTES),
                 ])->save();
 
+                if ($token->signed_tap) {
+                    $result = $this->award($business, $claim, null);
+                    if (in_array($result['status'], ['confirmed', 'already'], true)) {
+                        return ['status' => $result['status'] === 'confirmed' ? 'collected' : 'already'] + $result;
+                    }
+                }
+
                 return ['status' => 'pending', 'claim' => $claim] + $this->summary($customer);
             });
         });
     }
 
     /**
-     * Cashier confirms a purchase: the only way a point is given. One transaction, claim and customer rows
+     * Cashier confirms a purchase. One transaction, claim and customer rows
      * locked, unique (customer, local day) in the database — two cashiers pressing at once give one point.
      * Returns ['status' => confirmed|already|expired|decided|blocked|demo, ...].
      */
     public function confirm(Business $business, LoyaltyClaim $claim, User $actor): array
+    {
+        return $this->award($business, $claim, $actor);
+    }
+
+    /** Gives the point for a pending claim. $actor is the cashier, or null for a signed NTAG 424 tap. */
+    private function award(Business $business, LoyaltyClaim $claim, ?User $actor): array
     {
         if ($business->is_demo) {
             return ['status' => 'demo']; // a demo never gives a real point
@@ -375,7 +391,7 @@ class LoyaltyService
                 }
 
                 $local = now()->setTimezone($business->timezone);
-                $close = fn (string $status) => $claim->forceFill(['status' => $status, 'decided_by' => $actor->id, 'decided_at' => now()])->save();
+                $close = fn (string $status) => $claim->forceFill(['status' => $status, 'decided_by' => $actor?->id, 'decided_at' => now()])->save();
                 if (LoyaltyVisit::where('loyalty_customer_id', $customer->id)->whereDate('local_date', $local->toDateString())->exists()) {
                     $close('rejected');
 
@@ -395,7 +411,7 @@ class LoyaltyService
                         'loyalty_customer_id' => $customer->id,
                         'tap_token_id' => $claim->tap_token_id,
                         'loyalty_claim_id' => $claim->id,
-                        'confirmed_by' => $actor->id,
+                        'confirmed_by' => $actor?->id,
                         'local_date' => $local->toDateString(),
                         'visited_at' => now(),
                         'cycle_no' => $cycle,
@@ -428,7 +444,7 @@ class LoyaltyService
                 return ['status' => 'confirmed', 'claim' => $claim, 'customer' => $customer, 'visit' => $visit] + $this->summary($customer);
             });
             if ($result['status'] === 'confirmed') {
-                $this->audit->log('loyalty.purchase_confirmed', $result['claim'], after: ['customer_id' => $result['customer']->id, 'point' => $result['visit']->visit_no, 'cycle' => $result['visit']->cycle_no], actor: $actor, businessId: $business->id);
+                $this->audit->log($actor ? 'loyalty.purchase_confirmed' : 'loyalty.point_by_signed_tap', $result['claim'], after: ['customer_id' => $result['customer']->id, 'point' => $result['visit']->visit_no, 'cycle' => $result['visit']->cycle_no], actor: $actor, businessId: $business->id);
             }
 
             return $result;
@@ -457,7 +473,7 @@ class LoyaltyService
     /** The customer's own points, newest first (for the customer screen and the cashier check). */
     public function history(LoyaltyCustomer $customer, int $limit = 10)
     {
-        return LoyaltyVisit::with('confirmer:id,name')->where('loyalty_customer_id', $customer->id)->orderByDesc('visited_at')->orderByDesc('id')->limit($limit)->get();
+        return LoyaltyVisit::with('confirmer:id,name', 'tapToken:id,signed_tap')->where('loyalty_customer_id', $customer->id)->orderByDesc('visited_at')->orderByDesc('id')->limit($limit)->get();
     }
 
     /** The customer's prizes, newest first, with what happened to each one. */

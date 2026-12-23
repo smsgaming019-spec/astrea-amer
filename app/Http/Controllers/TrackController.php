@@ -72,7 +72,7 @@ class TrackController extends Controller
             return $this->tapNotice($business, 'ntag_used');
         }
 
-        return $this->loyaltyTap($request, $business, null, null, 'nfc', $tap[1], null);
+        return $this->loyaltyTap($request, $business, null, null, 'nfc', $tap[1], null, true);
     }
 
     private function tapNotice(Business $business, string $message): Response
@@ -181,7 +181,7 @@ class TrackController extends Controller
      * Loyalty card / loyalty QR: issue a temporary single-use URL (30–60 s) and send the phone there, so the
      * permanent card address does not stay in the address bar. The point itself needs the customer's PIN.
      */
-    private function loyaltyTap(Request $request, ?Business $business, ?NfcCard $card, ?QrCode $qr, string $source, ?int $counter, ?int $previous): Response
+    private function loyaltyTap(Request $request, ?Business $business, ?NfcCard $card, ?QrCode $qr, string $source, ?int $counter, ?int $previous, bool $signed = false): Response
     {
         if (! $business || $business->status !== BusinessStatus::Active) {
             return $this->inactive();
@@ -192,7 +192,7 @@ class TrackController extends Controller
             return response()->view('public.card-notice', ['business' => $business, 'message' => __('nfc.public.loyalty_not_ready')], 200)->header('Cache-Control', 'no-store');
         }
 
-        $raw = $this->loyalty->issueToken($request, $business, $card, $qr, $source, $counter, $previous);
+        $raw = $this->loyalty->issueToken($request, $business, $card, $qr, $source, $counter, $previous, $signed);
         if ($raw === null) {
             return response()->view('public.card-notice', ['business' => $business, 'message' => __('loyalty.public.tap_refused')], 403)->header('Cache-Control', 'no-store');
         }
