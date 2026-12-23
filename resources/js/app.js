@@ -113,9 +113,6 @@ if (demoDialog) {
     demoDialog.addEventListener('click', (e) => { if (e.target === demoDialog) demoDialog.close(); });
 }
 
-// 6. Owner navigation on phones: keep the current section in view inside the sideways-scrolling bar.
-document.querySelector('[data-owner-nav] [aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
-
 // 7. Copy link buttons (Super Admin): copy the exact URL, confirm in place for two seconds.
 document.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-copy]');
@@ -133,8 +130,7 @@ document.addEventListener('click', async (event) => {
     setTimeout(() => { button.textContent = label; }, 2000);
 });
 
-// 8. Super Admin navigation on phones: the Menu button opens the section list as an overlay menu
-//    (night dashboard); Escape, the close button or a tap outside closes it and focus returns to Menu.
+// 8. Dashboard menu: the Menu button opens the sections as tiles over the page, on every screen size; Escape, the close button or a tap outside closes it and focus returns to Menu.
 (() => {
     const button = document.querySelector('[data-nav-toggle]');
     if (!button) return;
@@ -146,7 +142,7 @@ document.addEventListener('click', async (event) => {
         root.classList.toggle('nav-open', open);
         if (open) {
             nav.querySelectorAll('li, .nav-close').forEach((el, i) => el.style.setProperty('--i', i));
-            nav.querySelector('.chrome-link.is-on, .chrome-link')?.focus({ preventScroll: true });
+            (nav.querySelector('.chrome-link.is-on') ?? nav.querySelector('.chrome-link'))?.focus({ preventScroll: true });
         } else if (nav.contains(document.activeElement) || document.activeElement === document.body) {
             button.focus({ preventScroll: true });
         }
@@ -154,7 +150,6 @@ document.addEventListener('click', async (event) => {
     button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
     document.addEventListener('click', (e) => { if (e.target.closest('[data-nav-close]')) set(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('nav-open')) set(false); });
-    matchMedia('(min-width: 1024px)').addEventListener('change', (m) => { if (m.matches) set(false); });
 })();
 
 /*

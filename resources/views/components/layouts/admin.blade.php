@@ -46,39 +46,20 @@
 </head>
 <body class="min-h-screen bg-canvas">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 btn">{{ __('admin.skip') }}</a>
-<div class="lg:grid lg:grid-cols-[15rem_1fr] min-h-screen">
-    {{-- Navigation: an Ink Black rail with the gold mark on large screens, a menu that opens from the top bar on phones. --}}
-    <aside class="chrome lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
-        <div class="flex items-center justify-between gap-3 px-5 py-4 lg:py-6">
-            <a href="{{ route('admin.home') }}" class="no-underline inline-flex items-center gap-3" aria-label="ASTREA — {{ __('admin.nav_overview') }}">
-                <x-brand.logo variant="symbol" tone="gold" />
-                <span class="text-[12px] tracking-[0.32em] font-semibold text-ivory">ASTREA</span>
-            </a>
-            <button type="button" class="btn btn-on-ink btn-sm lg:hidden" aria-expanded="false" aria-controls="admin-nav" data-nav-toggle>{{ __('admin.menu') }}</button>
+<div class="min-h-screen">
+    {{-- One bar on large screens; on phones the brand row scrolls away and the search row stays. --}}
+    <div class="admin-bar">
+        <div class="chrome admin-bar__brand">
+            <div class="flex items-center justify-between gap-5 px-5 py-4 lg:py-3">
+                <a href="{{ route('admin.home') }}" class="no-underline inline-flex items-center gap-3" aria-label="ASTREA — {{ __('admin.nav_overview') }}">
+                    <x-brand.logo variant="symbol" tone="gold" />
+                    <span class="text-[12px] tracking-[0.32em] font-semibold text-ivory">ASTREA</span>
+                </a>
+                <x-tile-menu.button />
+            </div>
         </div>
-        <div class="nav-backdrop lg:hidden" data-nav-close aria-hidden="true"></div>
-        <nav id="admin-nav" class="hidden lg:block px-3 pb-6" aria-label="{{ __('admin.nav_label') }}" data-nav>
-            <div class="nav-head lg:hidden"><span class="nav-head__title">{{ __('admin.menu') }}</span><button type="button" class="nav-close" data-nav-close>{{ __('admin.close_menu') }} <span aria-hidden="true">✕</span></button></div>
-            @foreach ($groups as $group => $items)
-                @if ($group)<p class="section-label chrome-label px-3 mt-5 mb-1.5">{{ __('admin.'.$group) }}</p>@endif
-                <ul class="space-y-0.5">
-                    @foreach ($items as [$route, $label, $count, $icon])
-                        @php $active = $isActive($route); @endphp
-                        <li>
-                            <a href="{{ route($route) }}" @class(['chrome-link', 'is-on' => $active]) @if($active) aria-current="page" @endif>
-                                <span class="inline-flex items-center gap-2.5 min-w-0"><x-icon :name="$icon" /><span class="truncate">{{ __('admin.'.$label) }}</span></span>
-                                @if ($count)<span class="chrome-count">{{ $count }}</span>@endif
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            @endforeach
-        </nav>
-    </aside>
-
-    <div class="min-w-0">
-        <header class="glass-bar topbar sticky top-0 z-30">
-            <div class="flex items-center gap-3 sm:gap-4 justify-between px-5 lg:px-10 py-3">
+        <header class="glass-bar topbar sticky top-0 z-30 lg:static lg:flex-1 lg:min-w-0">
+            <div class="flex items-center gap-3 sm:gap-4 justify-between px-5 lg:px-6 py-3">
                 <form action="{{ route('admin.search') }}" method="GET" role="search" class="topbar__search flex-1 min-w-0 max-w-md">
                     <label class="sr-only" for="global-search">{{ __('admin.search') }}</label>
                     <x-icon name="search" :size="17" class="topbar__glass" />
@@ -92,8 +73,11 @@
             </div>
             <span class="topbar__line" aria-hidden="true"></span>
         </header>
+    </div>
+    <x-tile-menu :label="__('admin.nav_label')" :groups="collect($groups)->mapWithKeys(fn ($items, $g) => [$g ? __('admin.'.$g) : '' => array_map(fn ($i) => [route($i[0]), __('admin.'.$i[1]), $i[2], $i[3], $isActive($i[0])], $items)])->all()" />
 
-        <main id="main" class="px-5 lg:px-10 py-8 lg:py-10 max-w-[80rem] rise">
+    <div class="min-w-0">
+        <main id="main" class="px-5 lg:px-10 py-8 lg:py-10 max-w-[80rem] mx-auto rise">
             <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
                 <div class="min-w-0">
                     <h1 class="page-title">{{ $title }}</h1>

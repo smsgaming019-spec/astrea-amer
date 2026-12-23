@@ -29,6 +29,7 @@
         ['dashboard.billing', 'nav_billing', $user->hasBusinessPermission('billing.view'), null, 'receipt'],
         ['dashboard.notifications.index', 'nav_notifications', true, $unreadCount ?: null, 'bell'],
     ], fn ($i) => $i[2]));
+    $isActive = fn ($route) => request()->routeIs(preg_replace('/\.(index|edit|offers|events|campaigns|reviews|survey|draw)$/', '', $route).'*') && ($route !== 'dashboard.home' || request()->routeIs('dashboard.home'));
     $rtl = app()->getLocale() === 'ar';
 @endphp
 <!DOCTYPE html>
@@ -56,11 +57,12 @@
 @endisset
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 btn">{{ __('admin.skip') }}</a>
 <header class="chrome chrome-glass sticky top-0 z-30">
-    <div class="max-w-[68rem] mx-auto px-5 pt-3 sm:pt-4 flex items-center justify-between gap-4">
+    <div class="max-w-[68rem] mx-auto px-5 py-3 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3 min-w-0">
             <a href="{{ route('dashboard.home') }}" class="no-underline shrink-0" aria-label="ASTREA — {{ __('owner.nav_home') }}"><x-brand.logo variant="symbol" tone="gold" /></a>
             <span class="h-6 w-px bg-graphite" aria-hidden="true"></span>
             <span class="text-[15px] font-semibold truncate text-ivory">{{ $business->label }}</span>
+            <x-tile-menu.button />
         </div>
         <div class="flex items-center gap-4 text-[13px] shrink-0">
             <form method="POST" action="{{ route('locale', $rtl ? 'en' : 'ar') }}">@csrf<button type="submit" class="linkbtn" lang="{{ $rtl ? 'en' : 'ar' }}">{{ __('astrea.language') }}</button></form>
@@ -70,20 +72,8 @@
             @endunless
         </div>
     </div>
-    {{-- Sections this user may open. Scrolls sideways on phones; the current one stays in view. --}}
-    <nav class="max-w-[68rem] mx-auto px-3 sm:px-4 overflow-x-auto [scrollbar-width:none]" aria-label="{{ __('owner.nav_label') }}" data-owner-nav>
-        <ul class="flex gap-1 py-2.5 text-[13.5px] whitespace-nowrap">
-            @foreach ($nav as [$route, $label, $show, $count, $icon])
-                @php $active = request()->routeIs(preg_replace('/\.(index|edit|offers|events|campaigns|reviews|survey|draw)$/', '', $route).'*') && ($route !== 'dashboard.home' || request()->routeIs('dashboard.home')); @endphp
-                <li>
-                    <a href="{{ route($route) }}" @class(['chrome-pill', 'is-on' => $active]) @if($active) aria-current="page" @endif>
-                        <x-icon :name="$icon" size="15" />{{ __('owner.'.$label) }}@if($count)<span class="chrome-count">{{ $count }}</span>@endif
-                    </a>
-                </li>
-            @endforeach
-        </ul>
-    </nav>
 </header>
+<x-tile-menu :label="__('owner.nav_label')" :groups="['' => array_map(fn ($i) => [route($i[0]), __('owner.'.$i[1]), $i[3], $i[4], $isActive($i[0])], $nav)]" />
 
 @if ($plan !== null)
     @php $worst = collect($plan['items'])->pluck('stage')->sortBy(fn ($s) => array_search($s, ['grace', 'warn_3d', 'warn_7d', 'ok']))->first() ?? 'ok'; @endphp

@@ -301,3 +301,7 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - Verified: a real notification went through Google to Chrome on this computer, was shown and its page opened; phone width of both screens.
 - NOT verified: a real Android phone, any iPhone (both need the final HTTPS domain). Timed sending needs the scheduler running every minute (DEPLOYMENT.md §10).
 - Open: the owner will say what the business owner gets about the card design.
+
+## One dashboard menu on every screen (2026-12-23)
+- The tile menu the owner chose was only used below 1024 px; computers still showed the old side rail, and the owner dashboard a sideways strip. Now `<x-tile-menu>` is the only menu in both dashboards; logo, Menu, search and tools share one bar on computers.
+- Verified in Chrome: 1440 and 375 px, Arabic and English, both dashboards; Escape and Close work and focus returns to Menu.
