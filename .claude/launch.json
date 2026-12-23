@@ -19,17 +19,6 @@
         "dev"
       ],
       "port": 5173
-    },
-    {
-      "name": "astrea-lab",
-      "runtimeExecutable": "php",
-      "runtimeArgs": [
-        "artisan",
-        "serve",
-        "--port=8001",
-        "--env=lab"
-      ],
-      "port": 8001
     }
   ]
 }
