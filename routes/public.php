@@ -27,7 +27,7 @@ Route::get('/terms', [SiteController::class, 'terms'])->name('site.terms');
 Route::get('/nfc-technology', [SiteController::class, 'nfc'])->name('site.nfc');
 Route::get('/features', [SiteController::class, 'features'])->name('site.features');
 Route::get('/demos', [SiteController::class, 'demos'])->name('site.demos');
-Route::get('/demos/{bundle}', [SiteController::class, 'demo'])->whereIn('bundle', ['loyalty', 'marketing', 'engagement'])->name('site.demo');
+Route::get('/demos/{bundle}', [SiteController::class, 'demo'])->whereIn('bundle', ['essential', 'loyalty', 'marketing', 'engagement'])->name('site.demo');
 Route::permanentRedirect('/pricing', '/bundles#pricing');
 
 // Managed tracking addresses (cards, QR codes, page links). Must come before /{slug}.

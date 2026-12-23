@@ -10,6 +10,24 @@ const STOP = Symbol('stop');
 /* ---------- steps per bundle ----------
    Each step: caption key, optional target (element to ring), optional async action, then a pause. */
 const SCRIPTS = {
+  essential: (p, run) => [
+    { cap: 'tour.s.1', target: () => $('[data-screen="essential"]', p), wait: 2400 },
+    { cap: 'tour.s.2', target: () => $('[data-screen="essential"]', p), act: () => run.click($('[data-cat="1"]', p), 500), wait: 1800 },
+    { cap: 'tour.s.3', target: () => $('[data-es-blocks]', p), act: async () => {
+      await run.click($('[data-up="hours"]', p), 1200);
+      await run.click($('[data-block-switch="links"]', p), 1200);
+      await run.click($('[data-block-switch="links"]', p), 300);
+    }, wait: 1600 },
+    { cap: 'tour.s.4', target: () => $('[data-es-form]', p), act: async () => {
+      await run.type($('[data-es-price]', p), '2.50');
+      await run.click($('[data-es-form] button', p), 300);
+    }, wait: 2000 },
+    { cap: 'tour.s.5', target: () => $('[data-es-colours]', p), act: async () => {
+      await run.click($('[data-colour="1"]', p), 1100);
+      await run.click($('[data-colour="2"]', p), 300);
+    }, wait: 1800 },
+    { cap: 'tour.end', wait: 0 },
+  ],
   loyalty: (p, run) => [
     { cap: 'tour.l.1', target: () => $('[data-act="tap"]', p), act: () => run.click($('[data-act="tap"]', p)), wait: 1400 },
     { cap: 'tour.l.2', target: () => $('.keys', p), act: () => run.keys(p, '2', '5', '8', '0'), wait: 1600 },

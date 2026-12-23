@@ -1,4 +1,4 @@
-@php $keys = $embed ? [$embed] : ['loyalty', 'marketing', 'engagement']; @endphp
+@php $keys = $embed ? [$embed] : ['essential', 'loyalty', 'marketing', 'engagement']; @endphp
 <x-layouts.site :title="__('web.demos.title')" page="demos" :embed="(bool) $embed">
     {{-- Interactive demos: a fictional business, played entirely in the browser. Nothing is read from or written to any real business. --}}
     @unless ($embed)
@@ -12,7 +12,7 @@
             <div class="demo-tabs">
                 <div class="seg" role="tablist" aria-label="{{ __('web.demos.tabs') }}" data-tabs>
                     <span class="seg__thumb" aria-hidden="true"></span>
-                    @foreach (['loyalty', 'marketing', 'engagement'] as $i => $key)
+                    @foreach (['essential', 'loyalty', 'marketing', 'engagement'] as $i => $key)
                         <button type="button" role="tab" id="tab-{{ $key }}" aria-controls="{{ $key }}" aria-selected="{{ $i === 0 ? 'true' : 'false' }}" @if ($i) tabindex="-1" @endif>{{ __('web.demos.tab_'.$key) }}</button>
                     @endforeach
                 </div>
@@ -53,7 +53,7 @@
                             <p><button class="btn btn--ghost btn--sm" type="button" data-reset="{{ $key }}"><span>{{ __('web.demos.reset') }}</span></button></p>
                         </div>
                         <div class="demo__col" style="justify-items:center">
-                            <div class="phone" role="region" aria-label="{{ __('web.demos.phone') }}" @if ($key === 'marketing') data-mk-phone @endif>
+                            <div class="phone" role="region" aria-label="{{ __('web.demos.phone') }}" @if ($key === 'marketing') data-mk-phone @elseif ($key === 'essential') data-es-phone @endif>
                                 <span class="phone__island" aria-hidden="true"></span>
                                 <div class="phone__screen"><div class="phone__scroll" data-screen="{{ $key }}" aria-live="polite"></div></div>
                             </div>
@@ -65,7 +65,20 @@
                                     <h3 class="h4">{{ __('web.demos.owner_sees') }}</h3>
                                     <p class="fine mt-1">{{ __('web.demos.'.$key.'.owner') }}</p>
                                 </div>
-                                @if ($key === 'loyalty')
+                                @if ($key === 'essential')
+                                    <div>
+                                        <h4 class="fine">{{ __('web.demos.essential.sections') }}</h4>
+                                        <ul class="mt-1" data-es-blocks></ul>
+                                    </div>
+                                    <form data-es-form class="mt-1">
+                                        <label class="fine" for="es-price">{{ __('web.demos.essential.price') }}</label>
+                                        <div style="display:flex;gap:.5rem;margin-top:.4rem"><input id="es-price" class="input" data-es-price type="number" min="0" max="999" step="0.01" inputmode="decimal" dir="ltr" style="min-width:0;flex:1;min-height:40px;padding:0 .8rem;border-radius:10px;background:var(--bg);color:var(--fg);border:1px solid var(--line)"><button class="btn btn--sm" type="submit"><span>{{ __('web.demos.essential.save') }}</span></button></div>
+                                    </form>
+                                    <div>
+                                        <h4 class="fine">{{ __('web.demos.essential.colours') }}</h4>
+                                        <div class="themes mt-1" data-es-colours></div>
+                                    </div>
+                                @elseif ($key === 'loyalty')
                                     <div class="owner__stats">
                                         <div><span>{{ __('web.demos.loyalty.day') }}</span><b data-o="day">1</b></div>
                                         <div><span>{{ __('web.demos.loyalty.visits') }}</span><b data-o="visits">0</b></div>

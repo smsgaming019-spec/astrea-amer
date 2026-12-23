@@ -105,6 +105,11 @@ Review-link taps are stored in **link_clicks** with `link_type = google_review` 
 **Timestamp note (Phase 7):** with `explicit_defaults_for_timestamp=OFF`, MariaDB gives the first NOT NULL timestamp column of a table `ON UPDATE CURRENT_TIMESTAMP`. Migration `2026_12_23_100200` removes it from admin_previews.started_at, backups.started_at, initial_password_tokens.expires_at, link_clicks.clicked_at, page_visits.visited_at, subscriptions.starts_at; a test keeps it that way.
 **jobs**, **failed_jobs**, **cache**: Laravel standard.
 
+## 10. Master brief additions (2026-12-23)
+- `menu_categories`, `menu_items` (business_id, names/descriptions EN+AR, price, media, sold out, sort); `businesses.opening_hours` json; `offers.menu_item_id`, `event_offers.menu_item_id`.
+- `events.repeat_month_days` ("1,15"); `campaigns.kind`; `offers.description_en/ar`.
+- `offer_impressions` (offer_id + local_date unique, `shown` counter; deleted after 12 months); `link_clicks.offer_id`.
+
 ## Demo isolation
 Bundle demos (Phase 6) use no database at all: fixed sample data (`App\Support\Demo\DemoData`) is rendered once and played in the visitor's browser, so a demo can never read or change a business. The `is_demo` flag stays available; Super Admin lists, analytics and billing already exclude `is_demo` businesses.
 

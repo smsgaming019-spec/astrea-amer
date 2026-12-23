@@ -23,7 +23,7 @@ class DemoTest extends TestCase
     public function test_demo_page_renders_all_three_bundles_in_english_and_arabic(): void
     {
         $this->get('/demos')->assertOk()->assertSee(__('web.demos.headline'))
-            ->assertSee('data-demo="loyalty"', false)->assertSee('data-demo="marketing"', false)->assertSee('data-demo="engagement"', false)
+            ->assertSee('data-demo="essential"', false)->assertSee('data-demo="loyalty"', false)->assertSee('data-demo="marketing"', false)->assertSee('data-demo="engagement"', false)
             ->assertSee(__('web.demos.sample'))->assertSee(__('web.demos.isolation'))
             ->assertSee('id="site-strings"', false);
         $this->get('/demos?lang=ar')->assertOk()->assertSee('dir="rtl"', false)
@@ -32,7 +32,7 @@ class DemoTest extends TestCase
 
     public function test_old_bundle_demo_links_open_the_right_tab(): void
     {
-        foreach (['loyalty', 'marketing', 'engagement'] as $bundle) {
+        foreach (['essential', 'loyalty', 'marketing', 'engagement'] as $bundle) {
             $this->get('/demos/'.$bundle)->assertStatus(301)->assertRedirect(route('site.demos').'#'.$bundle);
             $this->get('/demos/'.$bundle.'?lang=ar')->assertRedirect(route('site.demos', ['lang' => 'ar']).'#'.$bundle);
         }

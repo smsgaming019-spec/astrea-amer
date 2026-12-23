@@ -157,14 +157,14 @@ class DashboardRedesignTest extends TestCase
     {
         foreach (['', '?lang=ar'] as $q) {
             $html = $this->get('/demos'.$q)->assertOk()->getContent();
-            foreach (['loyalty', 'marketing', 'engagement'] as $key) {
+            foreach (['essential', 'loyalty', 'marketing', 'engagement'] as $key) {
                 $this->assertStringContainsString('data-tour="'.$key.'"', $html);
                 $this->assertStringContainsString('data-tour-start="'.$key.'"', $html);
             }
         }
         foreach (['en', 'ar'] as $locale) {
             $js = __('webjs', [], $locale);
-            foreach (['tour.l.1', 'tour.l.8', 'tour.l.8none', 'tour.k.5', 'tour.e.6', 'tour.end', 'tour.step', 'tour.pause', 'tour.resume'] as $k) {
+            foreach (['tour.s.1', 'tour.s.5', 'tour.l.1', 'tour.l.8', 'tour.l.8none', 'tour.k.5', 'tour.e.6', 'tour.end', 'tour.step', 'tour.pause', 'tour.resume'] as $k) {
                 $this->assertArrayHasKey($k, $js, "$locale $k");
             }
         }

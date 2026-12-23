@@ -35,6 +35,13 @@ Bundle One → report → Bundle Two → report → Bundle Three → report. Eac
 ## Phase 7 — Final polish, full QA, deployment docs — DONE 2026-12-17 (waiting for owner review)
 Remaining website pages (Demos when bundles exist), performance budget review, full QA from Super Admin / owner / customer perspective, deployment docs. No deploy without approval.
 
+## Master brief (owner, 2026-12-23) — built on what exists, nothing rebuilt
+1. Plans 10 / 15 / 25 USD, cumulative, enforced on the server — DONE earlier.
+2. Essential: digital menu, opening hours, section order, website, NFC/QR, demo — DONE.
+3. Growth: daily/weekly/monthly schedules, occasions, offer slider, polls, feedback dates, offer views and click rate, period comparison, campaign results and history — DONE.
+4. Premium: My Loyalty Card from the website, prize history, congratulations moment — DONE. Add to Wallet: WAITING for the owner (needs a paid Apple developer account).
+5. ASTREA Staff phone page (`/staff`) — first version DONE. The brief was cut off after "Employee name": the rest is WAITING for the owner.
+
 ## Later (ask first)
 Owner 3D logo preview in card-ordering flow. NTAG 424 DNA verification per business.
 

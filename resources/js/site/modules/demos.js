@@ -1,4 +1,4 @@
-// Three demos that run entirely in the browser with a fictional business.
+// Four demos that run entirely in the browser with a fictional business.
 // Nothing is stored. Each one shows the customer's phone and the owner's view.
 import { gsap } from 'gsap';
 import { animate } from 'motion';
@@ -27,6 +27,102 @@ function toast(screen, msg) {
   el.hidden = false;
   el.textContent = msg;
   if (!reduced()) animate(el, { opacity: [0, 1], y: [6, 0] }, { duration: 0.3 });
+}
+
+/* =================================================================== */
+/* Essential: the website itself                                       */
+/* =================================================================== */
+function essentialDemo() {
+  const screen = $('[data-screen="essential"]');
+  const phone = $('[data-es-phone]');
+  const log = logger('essential');
+  const blocks = $('[data-es-blocks]');
+  const colours = $('[data-es-colours]');
+  const price = $('[data-es-price]');
+  const COLOURS = [['#1f2624', '#f4f0e8', '#e9a052'], ['#ffffff', '#231f20', '#8a6a32'], ['#f3e4dc', '#3b1f24', '#9c3f4a']];
+  const NAMES = { links: 's.links', menu: 's.menu', hours: 's.hours' };
+  let S;
+
+  const reset = () => {
+    S = { order: ['links', 'menu', 'hours'], off: {}, colour: 0, price: 2, open: 0 };
+    price.value = '2.00';
+    log.clear();
+    sync();
+  };
+
+  const row = (label, end) => `<span style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:.84rem"><span>${esc(label)}</span><span dir="ltr">${esc(end)}</span></span>`;
+  const html = {
+    links: () => ['k.instagram', 's.whatsapp', 'k.map'].map((k) => `<button type="button" data-noop style="display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;padding:0 14px;margin-bottom:8px;border-radius:12px;font-size:.88rem;font-weight:550;background:color-mix(in srgb,var(--pfg) 7%,transparent)">${esc(t(k))}<span aria-hidden="true">›</span></button>`).join(''),
+    menu: () => `<b style="font-size:.95rem">${esc(t('s.menu'))}</b>` + [
+      ['s.cat.1', [['s.item.1', S.price], ['s.item.2', 4.5]]],
+      ['s.cat.2', [['s.item.3', 6], ['s.item.4', 3]]],
+    ].map(([cat, items], i) => `<div style="border-top:1px solid color-mix(in srgb,var(--pfg) 16%,transparent);margin-top:8px">
+      <button type="button" data-cat="${i}" aria-expanded="${S.open === i}" style="display:flex;justify-content:space-between;width:100%;min-height:44px;align-items:center;font-weight:600;font-size:.86rem">${esc(t(cat))}<span aria-hidden="true" style="color:var(--pac)">${S.open === i ? '−' : '+'}</span></button>
+      ${S.open === i ? items.map(([k, v]) => row(t(k), `${v.toFixed(2)} USD`)).join('') : ''}</div>`).join(''),
+    hours: () => `<b style="font-size:.95rem">${esc(t('s.hours'))}</b>${row(t('s.days.1'), '08:00 – 22:00')}${row(t('s.days.2'), '09:00 – 01:00')}`,
+  };
+
+  function sync() {
+    const [bg, fg, ac] = COLOURS[S.colour];
+    phone.style.setProperty('--pbg', bg);
+    phone.style.setProperty('--pfg', fg);
+    phone.style.setProperty('--pac', ac);
+    screen.innerHTML = `<div class="pg-head"><div class="pg-logo">YB</div><div class="pg-name">${esc(t('business'))}</div></div>
+      ${S.order.filter((k) => !S.off[k]).map((k) => `<div data-block="${k}" style="margin-bottom:20px">${html[k]()}</div>`).join('')}
+      <p class="toast" data-toast hidden></p>
+      <p style="text-align:center;font-size:.7rem;opacity:.6">Powered by ASTREA</p>`;
+    blocks.innerHTML = S.order.map((k, i) => `<li class="plan__head" style="padding:.35rem 0"><span>${esc(t(NAMES[k]))}</span><span style="display:flex;gap:.4rem;align-items:center">
+      <button type="button" class="btn btn--ghost btn--sm" data-up="${k}" ${i ? '' : 'disabled'} aria-label="${esc(t('s.up', { name: t(NAMES[k]) }))}"><span>↑</span></button>
+      <button class="switch${S.off[k] ? '' : ' is-on'}" type="button" role="switch" aria-checked="${!S.off[k]}" data-block-switch="${k}" aria-label="${esc(t(NAMES[k]))}"></button></span></li>`).join('');
+    colours.innerHTML = COLOURS.map(([b, , a], i) => `<button type="button" data-colour="${i}" aria-pressed="${S.colour === i}"><i style="background:${b};box-shadow:inset 0 0 0 1px rgba(128,128,128,.4),inset -8px 0 0 ${a}"></i>${esc(t('s.colour.' + i))}</button>`).join('');
+  }
+
+  // The block that moved or appeared settles into place, so the eye finds it.
+  const settle = (k) => {
+    const el = $(`[data-block="${k}"]`, screen);
+    if (el && !reduced()) animate(el, { opacity: [0.2, 1], y: [14, 0] }, { duration: 0.45 });
+  };
+
+  blocks.addEventListener('click', (e) => {
+    const up = e.target.closest('[data-up]')?.dataset.up;
+    const sw = e.target.closest('[data-block-switch]')?.dataset.blockSwitch;
+    if (up) {
+      const i = S.order.indexOf(up);
+      S.order.splice(i - 1, 0, S.order.splice(i, 1)[0]);
+      log.add('s.log.up', { name: t(NAMES[up]) });
+    } else if (sw) {
+      S.off[sw] = !S.off[sw];
+      log.add(S.off[sw] ? 's.log.off' : 's.log.on', { name: t(NAMES[sw]) });
+    } else return;
+    sync();
+    settle(up || sw);
+    blocks.querySelector(up ? `[data-up="${up}"]:not(:disabled), [data-block-switch="${up}"]` : `[data-block-switch="${sw}"]`)?.focus({ preventScroll: true });
+  });
+  colours.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-colour]');
+    if (!b) return;
+    S.colour = +b.dataset.colour;
+    log.add('s.log.colour', { name: t('s.colour.' + S.colour) });
+    sync();
+  });
+  $('[data-es-form]').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = Number(price.value);
+    if (!(v >= 0 && v < 1000) || price.value === '') return;
+    S.price = v;
+    S.open = 0;
+    S.off.menu = false;
+    log.add('s.log.price', { name: t('s.item.1'), price: v.toFixed(2) });
+    sync();
+    settle('menu');
+  });
+  screen.addEventListener('click', (e) => {
+    const cat = e.target.closest('[data-cat]');
+    if (cat) { S.open = S.open === +cat.dataset.cat ? -1 : +cat.dataset.cat; sync(); }
+    if (e.target.closest('[data-noop]')) toast(screen, t('k.noop'));
+  });
+  $('[data-reset="essential"]').addEventListener('click', reset);
+  reset();
 }
 
 /* =================================================================== */
@@ -562,6 +658,7 @@ function engagementDemo() {
 export function initDemos() {
   initTabs($('[data-tabs]'));
   // Embedded in the owner dashboard only one demo is on the page; start just the ones present.
+  if ($('[data-demo="essential"]')) essentialDemo();
   if ($('[data-demo="loyalty"]')) loyaltyDemo();
   if ($('[data-demo="marketing"]')) marketingDemo();
   if ($('[data-demo="engagement"]')) engagementDemo();

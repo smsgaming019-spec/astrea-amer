@@ -4,7 +4,10 @@
 - Tests use database `astrea_platform_test` (`phpunit.xml`, `.env.testing`). `pdo_sqlite` is not installed in XAMPP PHP, so SQLite is not used.
 - Every test uses `RefreshDatabase`.
 
-## Last run — 2026-12-21
+## Last run — 2026-12-23
+367 tests, all passing, run in four parallel parts on a separate test server. New: DigitalMenuTest, GrowthMeasurementTest, LoyaltyCardAndStaffAppTest. Screens checked in the built-in browser at phone and desktop size on a separate sample database.
+
+## Earlier run — 2026-12-21
 **331 tests, all passed.**
 
 | File | Covers |

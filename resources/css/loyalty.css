@@ -101,7 +101,7 @@
 .history li { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); font-size: 14px; }
 
 /* My Loyalty Card: the same solid card as its button on the website, and the website's soft corners. */
-.field, .cta, .choice, .choice span, .pin-dots i, .pad button, .gift, .prize-result, .scratch-under, .scratch-cover, .claim-code, .scale span { border-radius: 10px; }
+.field, .cta, .choice, .choice span:not(.choice-icon), .pin-dots i, .pad button, .gift, .prize-result, .scratch-under, .scratch-cover, .claim-code, .scale span { border-radius: 10px; }
 .lcard { margin-top: 1.5rem; padding: 1.25rem; border-radius: 14px; background: var(--fg); color: var(--bg); }
 .lcard .stamps { margin-top: 0; }
 .lcard .stamp { padding: 0; font: inherit; font-size: 13px; font-weight: 600; color: var(--bg); background: transparent; border-color: color-mix(in srgb, var(--bg) 40%, transparent); cursor: pointer; opacity: 1; }
@@ -111,3 +111,9 @@
 .congrats { text-wrap: balance; }
 @media (prefers-reduced-motion: no-preference) { .stamps--party .stamp { animation: party .7s cubic-bezier(.22,1,.36,1) both calc(var(--i) * 90ms); } }
 @keyframes party { 0% { transform: translateY(0) scale(.6); opacity: 0; } 45% { transform: translateY(-14px) scale(1.12); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.choice .choice-icon { padding: 0; border: 2px solid var(--ac); }
+.choice .choice-icon--wheel { border-radius: 50%; overflow: hidden; }
+
+/* Hidden means hidden, also for grid and flex boxes; the turning wheel never widens the page. */
+[hidden] { display: none !important; }
+.game { overflow-x: clip; }

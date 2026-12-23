@@ -283,6 +283,7 @@ return [
         'headline' => 'Try each bundle before you choose.',
         'lede' => 'Play the customer on a phone and watch what the business owner sees. Sample data only.',
         'tabs' => 'Demos',
+        'tab_essential' => 'Your website',
         'tab_loyalty' => 'Loyalty',
         'tab_marketing' => 'Offers & marketing',
         'tab_engagement' => 'Reviews & engagement',
@@ -297,6 +298,14 @@ return [
         'customer_sees' => 'What the customer sees',
         'owner_sees' => 'What the owner sees',
         'honest' => 'Honest about what it does',
+        'essential' => [
+            'title' => 'Your own page, in your hands.',
+            'lede' => 'The page customers open from the card or QR code: links, a menu with prices and opening hours. You change it yourself.',
+            'steps' => ['Open a menu section on the phone.', 'Hide a section, or move it up. The phone follows at once.', 'Change the espresso price and save.', 'Pick other colours.'],
+            'owner' => 'Sections, prices and colours. On your real page, changes stay a draft until you publish.',
+            'sections' => 'Sections of the page', 'price' => 'Price of Espresso (USD)', 'save' => 'Save price', 'colours' => 'Colours',
+            'honest' => ['This is a sample café. Your real page uses your logo, photos and texts.', 'Your page is hosted at your ASTREA address and works in Arabic and English.', 'NFC cards and stands are sold separately from the plan.'],
+        ],
         'loyalty' => [
             'title' => 'Seven visits. One reward.',
             'lede' => 'The customer taps the ASTREA loyalty card and enters a PIN; the cashier confirms the purchase and one stamp is added, once a day. The 7th stamp opens a wheel or a scratch card.',
@@ -339,7 +348,7 @@ return [
                 'Offers, events and campaigns appear and disappear by their dates, in the business’s timezone.',
                 'The page itself is never changed by a campaign. Pausing or cancelling removes only what it added.',
                 'Every theme passes readable-contrast checks.',
-                'Views and clicks per offer are not counted yet; nothing here shows invented numbers.',
+                'Views and clicks per offer are counted on your real page. This demo counts nothing and shows no invented numbers.',
             ],
         ],
         'engagement' => [

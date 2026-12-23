@@ -90,7 +90,7 @@ class SiteController extends Controller
     public function demos(Request $request): View
     {
         // ?embed=<bundle>: one demo alone, framed inside the owner dashboard (same origin only).
-        $embed = in_array($request->query('embed'), ['loyalty', 'marketing', 'engagement'], true) ? $request->query('embed') : null;
+        $embed = in_array($request->query('embed'), ['essential', 'loyalty', 'marketing', 'engagement'], true) ? $request->query('embed') : null;
 
         return $this->page($request, 'demos', ['embed' => $embed]);
     }
