@@ -767,7 +767,7 @@ html.night .editor-steps { background: rgb(28 25 26 / .94); }
 .staff-prize h2 { font-weight: 600; margin-bottom: .75rem; }
 .staff-foot { display: flex; justify-content: space-between; padding: 1rem 1.25rem calc(env(safe-area-inset-bottom) + 1rem); font-size: .875rem; }
 
-html.night .btn { min-height: 2.75rem; font-size: 15px; }
+html.night .btn { min-height: 2.75rem; font-size: 15px; font-weight: 600; }
 html.night .btn-sm { min-height: 2.5rem; font-size: 14px; }
 
 /* ───── Computer screens (owner 2026-12-23): both dashboards use the whole width, with bigger text and buttons ───── */
