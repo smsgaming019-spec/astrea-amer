@@ -3,6 +3,7 @@
  * The prize is decided by the server; these animations only show the answer.
  */
 import { connectCard } from './card-frame';
+import './push';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 

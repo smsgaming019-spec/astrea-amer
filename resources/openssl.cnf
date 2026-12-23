@@ -1,0 +1,4 @@
+# Minimal file for openssl_pkey_new(): PHP on Windows has no default one.
+[req]
+distinguished_name = dn
+[dn]

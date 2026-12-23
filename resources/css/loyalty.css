@@ -114,3 +114,11 @@
 /* Hidden means hidden, also for grid and flex boxes; the turning wheel never widens the page. */
 [hidden] { display: none !important; }
 .game { overflow-x: clip; }
+
+/* "Do you want our offers?" on the customer's card. */
+.offers-ask { margin-top: 1.75rem; }
+.offers-ask [data-push-view=ask], .offers-ask [data-push-view=iphone] { padding: 1.2rem; border-radius: 14px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.offers-ask__q { margin: 0; font-weight: 600; font-size: 1.1rem; line-height: 1.45; }
+.offers-ask__b { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.offers-ask__b .cta { margin-top: 1rem; }
+.offers-ask__steps { margin: .75rem 0; padding-inline-start: 1.25rem; font-size: 14px; display: grid; gap: .35rem; }

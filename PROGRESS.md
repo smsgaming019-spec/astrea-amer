@@ -287,9 +287,17 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - Done: `tap_tokens.signed_tap` (migration 2026_12_30_100300, backup #12 before it); a verified `/n/{code}` tap + PIN adds the point at once (audited as `loyalty.point_by_signed_tap`); ordinary cards and QR codes unchanged; customer history shows "NTAG 424 tap"; owner texts AR/EN updated.
 - Verified: full suite 376/376. NOT verified: a real NTAG 424 card.
 - Public website still describes the ordinary card (cashier confirms). Update it when NTAG 424 cards are really offered.
-- Notifications: only a sample and a video (`samples/notifications`). Not built; waiting for the owner's yes.
 
 ## PIN once per phone, customer file, card designs (2026-12-23)
 - Done: signed NTAG 424 tap on a remembered phone gives the point with no typing (a PIN reset, block or sign-out ends it); ordinary cards unchanged. Owner → Loyalty → Customers: "Download the list (Excel)" (`App\Support\Xlsx`, text cells only).
 - Verified: full suite 379/379; the file opens in Excel with "+" and leading zeros kept; customers page looked at in Arabic.
-- Owner rejected the first five card designs (2026-12-23): wants square cards with tidy tick boxes "Day 1, Day 2 …". Six new ones in `samples/loyalty-designs`; waiting for the pick, and for yes/no to build notifications. The live card screen still has the old look.
+- Owner rejected the first five card designs (2026-12-23): wants square cards with tidy tick boxes "Day 1, Day 2 …". He chose the standard (black and gold, ticks); see the next section.
+
+## Loyalty card design per business + customer notifications (2026-12-23)
+- Card design: Super Admin → Websites → Loyalty card design (logo, colours, symbol, shape, texts, or an HTML/ZIP card). Checked in a browser on desktop and phone width; ZIP upload by test only.
+- Notifications: Owner → Loyalty → Notifications (owner only, Premium). Title, message, font (4), colours, picture (drawn title, photo or none), audience (everyone / 2+ visits / visits 5–6), now or at a chosen date and time in the business's time zone, cancel, counts of accepted and opened. At most 3 a day; a message more than 60 minutes late is not sent.
+- Customer: asked on their card, "No, thanks" is remembered on that phone; can stop at any time; iPhone gets the Add to Home Screen steps.
+- Free: Web Push, encryption written with PHP's openssl and checked against the official example (RFC 8291). Keys only in `.env` (`php artisan astrea:push:keys`). Migration 2026_12_30_100500, backup #14 before it.
+- Verified: a real notification went through Google to Chrome on this computer, was shown and its page opened; phone width of both screens.
+- NOT verified: a real Android phone, any iPhone (both need the final HTTPS domain). Timed sending needs the scheduler running every minute (DEPLOYMENT.md §10).
+- Open: the owner will say what the business owner gets about the card design.

@@ -44,6 +44,11 @@ Route::middleware('throttle:loyalty')->prefix('loyalty')->name('loyalty.')->grou
     Route::get('/{slug}/reward', [LoyaltyController::class, 'reward'])->name('reward');
     Route::post('/{slug}/reward/play', [LoyaltyController::class, 'play'])->name('play');
     Route::post('/{slug}/forget', [LoyaltyController::class, 'forget'])->name('forget');
+    // Offers on the phone (notifications): only for a signed-in customer who says yes.
+    Route::post('/{slug}/push', [LoyaltyController::class, 'pushOn'])->name('push.on');
+    Route::delete('/{slug}/push', [LoyaltyController::class, 'pushOff'])->name('push.off');
+    Route::get('/{slug}/app.webmanifest', [LoyaltyController::class, 'manifest'])->name('manifest');
+    Route::get('/{slug}/message/{token}', [LoyaltyController::class, 'message'])->where('token', '[A-Za-z0-9]{32}')->name('message');
 });
 
 Route::middleware(['guest', 'throttle:public'])->group(function () {
@@ -244,6 +249,12 @@ Route::middleware(['auth'])->group(function () {
             Route::middleware('permission:fraud.review')->group(function () {
                 Route::get('/review', [Dashboard\LoyaltyController::class, 'review'])->name('review');
                 Route::post('/review/{flag}', [Dashboard\LoyaltyController::class, 'decideFlag'])->whereNumber('flag')->name('review.decide');
+            });
+            // Notifications to customers' phones: written, designed and timed by the owner.
+            Route::middleware('permission:owner')->prefix('notifications')->name('push.')->controller(Dashboard\PushController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->middleware('throttle:uploads')->name('store');
+                Route::post('/{message}/cancel', 'cancel')->whereNumber('message')->name('cancel');
             });
             Route::middleware('permission:owner')->group(function () {
                 Route::get('/settings', [Dashboard\LoyaltyController::class, 'settings'])->name('settings');

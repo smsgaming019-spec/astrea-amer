@@ -122,6 +122,7 @@
         @else
             <p class="hint">{{ __('loyalty.public.how_point') }}</p>
         @endif
+        @if ($push)@include('loyalty._push')@endif
         @if ($prizes->isNotEmpty())
             <section class="history" aria-labelledby="prizes-title">
                 <h2 id="prizes-title" class="lbl">{{ __('loyalty.public.prizes') }}</h2>

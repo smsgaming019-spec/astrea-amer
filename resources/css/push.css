@@ -1,0 +1,18 @@
+/* Fonts the owner can choose for an offer. Self-hosted; a browser loads only the one in use. */
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+@import '@fontsource/tajawal/arabic-400.css';
+@import '@fontsource/tajawal/latin-400.css';
+@import '@fontsource/tajawal/arabic-700.css';
+@import '@fontsource/tajawal/latin-700.css';
+@import '@fontsource/amiri/arabic-400.css';
+@import '@fontsource/amiri/latin-400.css';
+@import '@fontsource/amiri/arabic-700.css';
+@import '@fontsource/amiri/latin-700.css';
+@import '@fontsource/lalezar/arabic-400.css';
+@import '@fontsource/lalezar/latin-400.css';
+
+/* The offer as the customer sees it after pressing the notification. */
+.offer { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.5rem; border-radius: 18px; background: var(--of-bg); color: var(--of-text); font-family: var(--of-font), system-ui, sans-serif; overflow: hidden; }
+.offer img { display: block; width: calc(100% + 3rem); max-width: none; margin: -1.5rem -1.5rem 0; }
+.offer h1, .offer .offer-title { margin: 0; font-size: clamp(1.7rem, 7.5vw, 2.3rem); line-height: 1.25; font-weight: 700; letter-spacing: 0; overflow-wrap: anywhere; text-wrap: balance; }
+.offer p { margin: 0; font-size: 1.12rem; line-height: 1.65; overflow-wrap: anywhere; white-space: pre-line; }

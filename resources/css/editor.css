@@ -202,3 +202,20 @@
 .card-drop.is-over, .card-drop:hover { border-color: var(--color-gold); background: color-mix(in srgb, var(--color-gold) 8%, transparent); }
 .card-drop:focus-within { outline: 2px solid var(--color-gold); outline-offset: 2px; }
 .card-how { list-style: disc; padding-inline-start: 1.2rem; margin-top: .75rem; display: grid; gap: .5rem; font-size: 14px; max-width: 46rem; }
+
+/* Owner → Notifications: what the phone shows, beside the form. */
+.push { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+.push fieldset { min-width: 0; }
+.push-count { margin: .25rem 0 1rem; text-align: end; }
+@media (min-width: 1000px) { .push { grid-template-columns: minmax(0, 1fr) 360px; gap: 3.5rem; align-items: start; } .push-view { position: sticky; top: 7rem; } }
+.push-view { max-width: 360px; width: 100%; }
+.push-view__h { margin: 0 0 .6rem; font-size: 13px; color: var(--color-mute); }
+.push-view__h--2 { margin-top: 1.75rem; }
+.push-note { border-radius: 20px; overflow: hidden; background: #f1f1f3; color: #1b1b1d; font-family: system-ui, sans-serif; }
+.push-note__top { display: flex; gap: .75rem; padding: .85rem 1rem; }
+.push-note__top img { width: 38px; height: 38px; border-radius: 9px; object-fit: contain; background: #fff; flex: none; }
+.push-note__top b { display: block; font-size: 14.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.push-note__top p { margin: .1rem 0 0; font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.push-note canvas, .push-note > img { display: block; width: 100%; height: auto; }
+.push-colors { display: flex; flex-wrap: wrap; gap: .5rem; }
+.push-colors button { width: 48px; height: 48px; border-radius: 10px; border: 1px solid color-mix(in srgb, currentColor 45%, transparent); font-weight: 700; cursor: pointer; }

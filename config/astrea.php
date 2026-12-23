@@ -8,6 +8,9 @@ return [
     // recommended in production. Empty = same host, still isolated by the CSP sandbox.
     'sandbox_url' => env('ASTREA_SANDBOX_URL'),
 
+    // Customer notifications (Web Push, free). Made once per server with: php artisan astrea:push:keys
+    'push' => ['public_key' => env('ASTREA_PUSH_PUBLIC_KEY'), 'private_key' => env('ASTREA_PUSH_PRIVATE_KEY')],
+
     // Public contact details shown on the marketing website. Empty = not shown.
     'contact_email' => env('ASTREA_CONTACT_EMAIL'),
     'contact_phone' => env('ASTREA_CONTACT_PHONE'),

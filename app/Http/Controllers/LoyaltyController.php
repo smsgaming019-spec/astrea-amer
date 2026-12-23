@@ -38,7 +38,7 @@ class LoyaltyController extends Controller
 
     private const DEVICE_COOKIE = 'astrea_dev';
 
-    public function __construct(private TenantContext $tenant, private LoyaltyService $loyalty)
+    public function __construct(private TenantContext $tenant, private LoyaltyService $loyalty, private \App\Services\Push\PushService $push)
     {
     }
 
@@ -101,6 +101,7 @@ class LoyaltyController extends Controller
         return response()->view('loyalty.show', $brand + [
             'design' => $design,
             'cardData' => $customer ? $cards->payload($business, $design, $summary['visits'], $customer->name, $brand['logo']) : [],
+            'push' => $state === 'progress' && $this->push->available($business),
             'state' => $state,
             'customer' => $customer,
             'summary' => $summary,
@@ -393,6 +394,60 @@ class LoyaltyController extends Controller
         $customer = $this->tenant->forBusiness($business->id, fn () => LoyaltyCustomer::where('status', 'active')->find((int) $id));
 
         return $customer && ! $customer->pin_is_temporary && hash_equals($this->cardStamp($customer), $stamp) ? $customer : null;
+    }
+
+    /** "Yes, send me offers": keeps this phone's address. Only for the customer signed in on this phone. */
+    public function pushOn(Request $request, string $slug): \Illuminate\Http\JsonResponse
+    {
+        $business = $this->business($slug);
+        $this->locale($request, $business);
+        $customer = $this->sessionCustomer($request, $business) ?? $this->cardCustomer($request, $business);
+        abort_unless($customer && $this->push->available($business), 403);
+        $data = $request->validate(['endpoint' => ['required', 'string', 'max:1000'], 'keys.p256dh' => ['required', 'string', 'max:100'], 'keys.auth' => ['required', 'string', 'max:40']]);
+        $this->push->subscribe($business, $customer, $data['endpoint'], $data['keys']['p256dh'], $data['keys']['auth']);
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** Turning offers off needs only the phone's own secret address, so it always works, signed in or not. */
+    public function pushOff(Request $request, string $slug): \Illuminate\Http\JsonResponse
+    {
+        $data = $request->validate(['endpoint' => ['required', 'string', 'max:1000']]);
+        $this->push->unsubscribe($this->business($slug), $data['endpoint']);
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** Lets the customer keep the card on the home screen. An iPhone gives notifications only to such an icon. */
+    public function manifest(Request $request, string $slug): \Illuminate\Http\JsonResponse
+    {
+        $business = $this->business($slug);
+        $brand = $this->brand($business);
+        $icon = $brand['logo'] ? ['src' => route('media.show', $brand['logo']), 'type' => 'image/webp', 'sizes' => 'any'] : ['src' => asset('favicon.png'), 'type' => 'image/png', 'sizes' => 'any'];
+
+        return response()->json([
+            'id' => route('loyalty.show', $business->slug, false), 'name' => $business->label, 'short_name' => mb_substr($business->label, 0, 20),
+            'start_url' => route('loyalty.show', $business->slug, false), 'scope' => route('loyalty.show', $business->slug, false), 'display' => 'standalone',
+            'background_color' => $brand['colors']['background'], 'theme_color' => $brand['colors']['background'], 'icons' => [$icon],
+        ], 200, ['Content-Type' => 'application/manifest+json']);
+    }
+
+    /** What opens when the customer presses a notification: the offer in the owner's own font and colours. */
+    public function message(Request $request, string $slug, string $token): Response
+    {
+        $business = $this->business($slug);
+        $this->locale($request, $business);
+        $message = $this->tenant->forBusiness($business->id, function () use ($token) {
+            $delivery = \App\Models\PushDelivery::with('message')->where('token', $token)->first();
+            if ($delivery && ! $delivery->opened_at) {
+                $delivery->forceFill(['opened_at' => now()])->save();
+            }
+
+            return $delivery?->message;
+        });
+        abort_unless($message, 404);
+
+        return response()->view('loyalty.message', $this->brand($business) + ['message' => $message])->header('Cache-Control', 'no-store, private');
     }
 
     private function cardStamp(LoyaltyCustomer $customer): string

@@ -100,7 +100,7 @@ return [
         'title' => 'Loyalty',
         'purpose' => 'Your loyalty card: customers, points, prizes and codes. Every number comes from real taps.',
         'nav_label' => 'Loyalty sections',
-        'nav' => ['overview' => 'Overview', 'customers' => 'Customers', 'redeem' => 'Cashier', 'prizes' => 'Prizes', 'review' => 'Review', 'settings' => 'Settings'],
+        'nav' => ['overview' => 'Overview', 'customers' => 'Customers', 'redeem' => 'Cashier', 'prizes' => 'Prizes', 'review' => 'Review', 'push' => 'Notifications', 'settings' => 'Settings'],
         'figures' => 'Loyalty figures',
         'stat' => ['customers' => 'Registered customers', 'today' => 'Points collected today', 'waiting' => 'Prizes not played yet', 'unredeemed' => 'Codes not collected yet', 'flags' => 'Signals to review'],
         'prizes_not_ready' => 'Your prizes are not ready: active prizes must total exactly 100%. Customers who reach 7 visits keep their prize until you fix this.',

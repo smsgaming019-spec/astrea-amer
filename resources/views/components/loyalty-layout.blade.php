@@ -11,6 +11,7 @@
     <title>{{ $title }} — {{ $business->label }}</title>
     <meta name="theme-color" content="{{ $colors['background'] }}">
     <link rel="icon" href="{{ $logo ? route('media.show', $logo) : asset('favicon.ico') }}">
+    @if (request()->routeIs('loyalty.show'))<link rel="manifest" href="{{ route('loyalty.manifest', $business->slug) }}"><link rel="apple-touch-icon" href="{{ $logo ? route('media.show', $logo) : asset('brand/app-192.png') }}"><meta name="apple-mobile-web-app-title" content="{{ $business->label }}">@endif
     @vite($js ? ['resources/css/loyalty.css', 'resources/js/loyalty.js'] : ['resources/css/loyalty.css'])
     <style>:root { --bg: {{ $colors['background'] }}; --fg: {{ $colors['text'] }}; --ac: {{ $colors['accent'] }}; }</style>
 </head>
