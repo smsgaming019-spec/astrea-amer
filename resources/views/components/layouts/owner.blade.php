@@ -48,7 +48,7 @@
 <body class="min-h-screen bg-canvas" @isset($adminPreview) data-admin-preview @endisset>
 @isset($adminPreview)
     <div class="preview-bar" role="region" aria-label="{{ __('admin.dashboard_preview') }}">
-        <div class="max-w-[68rem] mx-auto px-5 py-2.5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12.5px]">
+        <div class="px-5 lg:px-10 py-2.5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12.5px]">
             <span><strong>{{ __('admin.dashboard_preview') }}</strong> · {{ __('admin.dashboard_preview_bar', ['name' => $adminPreview['admin'], 'time' => $adminPreview['ends']->format('H:i').' UTC']) }}</span>
             @if (session('preview_blocked'))<span class="text-danger font-medium" role="alert">{{ session('preview_blocked') }}</span>@endif
             <form method="POST" action="{{ route('admin.dashboard-preview.end') }}" class="ms-auto" data-preview-allow>@csrf<button type="submit" class="linkbtn font-semibold">{{ __('admin.dashboard_preview_end') }}</button></form>
@@ -57,18 +57,18 @@
 @endisset
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 btn">{{ __('admin.skip') }}</a>
 <header class="chrome chrome-glass sticky top-0 z-30">
-    <div class="max-w-[68rem] mx-auto px-5 py-3 flex items-center justify-between gap-4">
+    <div class="px-5 lg:px-10 py-3 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3 min-w-0">
             <a href="{{ route('dashboard.home') }}" class="no-underline shrink-0" aria-label="ASTREA — {{ __('owner.nav_home') }}"><x-brand.logo variant="symbol" tone="gold" /></a>
             <span class="h-6 w-px bg-graphite" aria-hidden="true"></span>
             <span class="text-[15px] font-semibold truncate text-ivory">{{ $business->label }}</span>
             <x-tile-menu.button />
         </div>
-        <div class="flex items-center gap-4 text-[13px] shrink-0">
-            <form method="POST" action="{{ route('locale', $rtl ? 'en' : 'ar') }}">@csrf<button type="submit" class="linkbtn" lang="{{ $rtl ? 'en' : 'ar' }}">{{ __('astrea.language') }}</button></form>
+        <div class="flex items-center gap-2 text-[13px] shrink-0">
+            <form method="POST" action="{{ route('locale', $rtl ? 'en' : 'ar') }}">@csrf<button type="submit" class="topbar__pill" lang="{{ $rtl ? 'en' : 'ar' }}">{{ __('astrea.language') }}</button></form>
             @unless (isset($adminPreview))
-            <a href="{{ route('account.security') }}" class="hidden sm:inline">{{ $user->name }}</a>
-            <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="linkbtn">{{ __('astrea.sign_out') }}</button></form>
+            <span class="hidden sm:inline"><a href="{{ route('account.security') }}" class="topbar__pill no-underline">{{ $user->name }}</a></span>
+            <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="topbar__pill topbar__pill--out"><x-icon name="logout" :size="15" /><span class="hidden sm:inline">{{ __('astrea.sign_out') }}</span><span class="sr-only sm:hidden">{{ __('astrea.sign_out') }}</span></button></form>
             @endunless
         </div>
     </div>
@@ -78,7 +78,7 @@
 @if ($plan !== null)
     @php $worst = collect($plan['items'])->pluck('stage')->sortBy(fn ($s) => array_search($s, ['grace', 'warn_3d', 'warn_7d', 'ok']))->first() ?? 'ok'; @endphp
     <div @class(['planbar border-b', 'border-rule bg-wash' => in_array($worst, ['ok', 'warn_7d']), 'border-gold/40 bg-[#fbf6ee]' => in_array($worst, ['warn_3d', 'grace'])]) role="region" aria-label="{{ __('owner.plan_bar') }}">
-        <div class="max-w-[68rem] mx-auto px-5 py-2.5 flex flex-wrap gap-x-6 gap-y-1 text-[12.5px]">
+        <div class="px-5 lg:px-10 py-2.5 flex flex-wrap gap-x-6 gap-y-1 text-[12.5px]">
             @forelse ($plan['items'] as $item)
                 <span @class(['text-signal font-medium' => in_array($item['stage'], ['warn_3d', 'grace'])])>
                     {{ $item['name'] }} ·
@@ -102,7 +102,7 @@
     </div>
 @endif
 
-<main id="main" class="max-w-[68rem] mx-auto px-5 py-8 sm:py-10 rise">
+<main id="main" class="px-5 lg:px-10 py-8 sm:py-10 rise">
     <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
         <div>
             <h1 class="page-title min-w-0">{{ $title }}</h1>

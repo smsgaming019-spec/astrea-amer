@@ -75,8 +75,8 @@
     --t-small: .9375rem;
     --t-fine: .8125rem;
 
-    --wrap: 78rem;
-    --pad: clamp(1.25rem, 4vw, 3rem);
+    --wrap: 104rem;
+    --pad: clamp(1.25rem, 4vw, 4.5rem);
     --gap: clamp(1rem, 2vw, 2rem);
     --section: clamp(6rem, 12vw, 11rem);
 
@@ -406,7 +406,7 @@
   .hero .btn-row { margin-top: .5rem; }
   .hero__tapglyph { width: 22px; height: 22px; margin-inline-start: -4px; }
   .hero__stage { position: relative; isolation: isolate; margin-inline-end: calc(var(--pad) * -.5); }
-  .hero__stage::before { content: ''; position: absolute; z-index: -1; inset: 8% 4% 2% 0; border-radius: 50%; background: radial-gradient(closest-side, var(--mist), transparent); }
+  .hero__stage::before { content: ''; position: absolute; z-index: -1; inset: 8% 4% 2% 0; border-radius: 50%; background: radial-gradient(closest-side, rgb(195 153 86 / .1), transparent); }
   .hero__base { display: flex; align-items: end; justify-content: space-between; gap: 1rem; padding-top: 1.5rem; }
   .hero__base .tblock { margin-inline-start: auto; }
   .hero__replay { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; padding: 0 .9rem; margin-inline-start: -.9rem; border-radius: 10px; font-size: .8125rem; color: var(--fg-2); transition: color var(--fast), background-color var(--fast); }
@@ -961,4 +961,14 @@
     .legal { grid-template-columns: 1fr; }
     .legal__head { position: static; }
   }
+}
+
+/* Computer screens (owner 2026-12-23): bigger buttons and top bar. */
+@media (min-width: 1024px) {
+  .btn { --h: 60px; font-size: 1.125rem; padding-inline: 1.7em; }
+  .nav__signin, .nav__toggle, .nav__lang { font-size: 1.125rem; }
+}
+/* Short laptop screens: the headline takes three lines, so the buttons stay in view. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .hero .display { max-width: 17ch; font-size: clamp(2.75rem, .9rem + 3.7vw, 4.6rem); }
 }

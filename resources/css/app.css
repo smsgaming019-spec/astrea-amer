@@ -766,3 +766,44 @@ html.night .editor-steps { background: rgb(28 25 26 / .94); }
 .staff-prize { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgb(255 255 255 / .14); }
 .staff-prize h2 { font-weight: 600; margin-bottom: .75rem; }
 .staff-foot { display: flex; justify-content: space-between; padding: 1rem 1.25rem calc(env(safe-area-inset-bottom) + 1rem); font-size: .875rem; }
+
+html.night .btn { min-height: 2.75rem; font-size: 15px; }
+html.night .btn-sm { min-height: 2.5rem; font-size: 14px; }
+
+/* ───── Computer screens (owner 2026-12-23): both dashboards use the whole width, with bigger text and buttons ───── */
+@media (min-width: 1024px) {
+    html.night .btn { min-height: 3rem; padding: .7rem 1.4rem; font-size: 16px; }
+    html.night .btn-sm { min-height: 2.6rem; padding: .5rem 1.05rem; font-size: 15px; }
+    html.night .input:not([type=color]) { min-height: 3rem; font-size: 16px; }
+    html.night .input-sm { min-height: 2.6rem; font-size: 15px; }
+    html.night .topbar__pill, html.night .topbar__me { height: 2.75rem; padding-inline: 1.1rem; font-size: 15px; }
+    html.night .topbar__me { padding-inline-start: .35rem; }
+    html.night .topbar__avatar { width: 2.1rem; height: 2.1rem; font-size: 14px; }
+    html.night .topbar__input { padding-block: .6rem !important; font-size: 16px; }
+    html.night .topbar__search { max-width: 40rem; }
+    html.night .page-title { font-size: 40px; }
+    html.night .page-purpose { font-size: 17.5px; }
+    html.night .field > label { font-size: 15px; }
+    html.night .hint { font-size: 14.5px; }
+    html.night .table { font-size: 16px; }
+    html.night .table th { font-size: 14px; }
+    html.night .table td { padding-block: 1rem; }
+    html.night .section-label { font-size: 15px; }
+    html.night .tile-menu .chrome-link { font-size: 17px; min-height: 6rem; padding: 1.1rem; }
+    html.night .tile-menu .chrome-link .icon { width: 26px; height: 26px; }
+    html.night .tile-menu:not(.hidden) { padding-inline: 2.5rem; max-height: 92vh; }
+    html.night .nav-close { height: 2.75rem; padding-inline: 1.2rem; font-size: 15px; }
+    html.night .card-pick span { font-size: 15.5px; }
+    /* Small print written with fixed sizes in the pages goes up one step. */
+    html.night :is(.text-\[11px\], .text-\[12px\], .text-\[12\.5px\]) { font-size: 14.5px; }
+    html.night :is(.text-\[13px\], .text-\[13\.5px\]) { font-size: 15.5px; }
+    html.night :is(.text-\[14px\], .text-\[14\.5px\], .text-\[15px\]) { font-size: 16.5px; }
+    html.night :is(.text-\[16px\], .text-\[17px\]) { font-size: 18px; }
+    html.night :is(.kpi-sub, .kpi-why, .main-link__label, .main-link__hint, .editor-steps a, .editor-steps button) { font-size: 15px; }
+    html.night .kpi-label { font-size: 16px; }
+    html.night :is(.chip, .chip-plan, .badge) { font-size: 14px; }
+    html.night main :is(.max-w-2xl, .max-w-3xl, .max-w-4xl) { max-width: 76rem; }
+}
+@media (min-width: 1500px) { html.night #main { padding-inline: 3.5rem; } }
+/* An address written left to right inside an Arabic table keeps its gap to the next column. */
+[dir='rtl'] .table td[dir='ltr'] { padding-inline: 1rem 0; }

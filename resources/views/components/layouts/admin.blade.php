@@ -77,7 +77,7 @@
     <x-tile-menu :label="__('admin.nav_label')" :groups="collect($groups)->mapWithKeys(fn ($items, $g) => [$g ? __('admin.'.$g) : '' => array_map(fn ($i) => [route($i[0]), __('admin.'.$i[1]), $i[2], $i[3], $isActive($i[0])], $items)])->all()" />
 
     <div class="min-w-0">
-        <main id="main" class="px-5 lg:px-10 py-8 lg:py-10 max-w-[80rem] mx-auto rise">
+        <main id="main" class="px-5 lg:px-10 py-8 lg:py-10 rise">
             <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
                 <div class="min-w-0">
                     <h1 class="page-title">{{ $title }}</h1>
