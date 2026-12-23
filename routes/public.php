@@ -47,6 +47,10 @@ Route::get('/_sandbox/d/{version}/{expires}/{sig}/{path}', [SiteFileController::
 Route::get('/_sandbox/draft/{version}', [PublicPageController::class, 'draftEmbed'])
     ->whereNumber('version')->middleware('signed:relative')->name('page.sandbox.draft');
 
+// The full digital menu of a business.
+Route::get('/menu/{slug}', [PublicPageController::class, 'menu'])
+    ->where('slug', PublicPageController::SLUG_PATTERN)->name('menu.show');
+
 Route::get('/{slug}/embed', [PublicPageController::class, 'embed'])
     ->where('slug', PublicPageController::SLUG_PATTERN)->name('page.embed');
 

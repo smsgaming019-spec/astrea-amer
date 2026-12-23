@@ -38,6 +38,12 @@ class MarketingService
         return $value ? Carbon::instance($value)->setTimezone($tz)->format(self::INPUT_FORMAT) : null;
     }
 
+    /** A menu product of this business, or null (the tenant scope hides everyone else's). */
+    private function menuItemId(mixed $id): ?int
+    {
+        return $id ? \App\Models\MenuItem::whereKey((int) $id)->value('id') : null;
+    }
+
     /* ───────────── Offers ───────────── */
 
     public function saveOffer(Business $business, ?Offer $offer, array $data, User $actor): Offer
@@ -55,6 +61,7 @@ class MarketingService
                 'old_price' => $data['old_price'] ?? null,
                 'new_price' => $data['new_price'] ?? null,
                 'link_url' => $data['link_url'] ?? null,
+                'menu_item_id' => $this->menuItemId($data['menu_item_id'] ?? null),
                 'currency' => $business->currency,
                 'starts_at' => self::fromLocal($data['starts_at'] ?? null, $business->timezone),
                 'ends_at' => self::fromLocal($data['ends_at'] ?? null, $business->timezone),
@@ -150,6 +157,7 @@ class MarketingService
                 $line = new EventOffer;
                 $line->forceFill([
                     'business_id' => $business->id, 'event_id' => $event->id, 'kind' => $row['kind'], 'offer_id' => $offerId,
+                    'menu_item_id' => $this->menuItemId($row['menu_item_id'] ?? null),
                     'value' => $row['value'] ?? null, 'description_en' => $row['description_en'] ?? null, 'description_ar' => $row['description_ar'] ?? null, 'sort' => $i,
                 ])->save();
             }

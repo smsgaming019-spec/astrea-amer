@@ -29,6 +29,7 @@ class Business extends Model
         return [
             'status' => BusinessStatus::class,
             'is_demo' => 'boolean',
+            'opening_hours' => 'array',
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
         ];

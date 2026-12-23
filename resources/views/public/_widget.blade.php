@@ -13,6 +13,52 @@
 @endphp
 <div class="astrea-w astrea-w--{{ $key }}" id="astrea-w-{{ $key }}" data-astrea-widget="{{ $key }}">
 @switch($key)
+    @case('menu')
+        @if (($w['menu'] ?? collect())->isNotEmpty())
+            <section class="menu-block" aria-labelledby="menu-title">
+                <h2 id="menu-title">{{ __('menu.public.title') }}</h2>
+                @foreach ($w['menu'] as $category)
+                    <details class="menu-cat" @if ($loop->first) open @endif>
+                        <summary>{{ $category->label }}</summary>
+                        @include('public._menu-items', ['items' => $category->items])
+                    </details>
+                @endforeach
+                <a class="menu-all" href="{{ $preview ? '#' : route('menu.show', $business->slug).$langQ }}" @if(! empty($injected)) target="_blank" rel="noopener" @endif>{{ __('menu.public.full') }}</a>
+            </section>
+        @elseif ($preview && $isEmpty('menu'))
+            <p class="editor-empty" role="note">{{ __('website.empty.menu') }}</p>
+        @endif
+        @break
+
+    @case('loyalty')
+        {{-- Opens the customer's own card. It never awards a point: only the loyalty card's tap plus the cashier does. --}}
+        <section class="loyalty-block">
+            <a class="loyalty-btn" href="{{ $preview ? '#' : route('loyalty.show', $business->slug).$langQ }}" @if(! empty($injected)) target="_blank" rel="noopener" @endif>
+                <strong>{{ __('loyalty.public.my_card') }}</strong>
+                <span class="loyalty-stamps" aria-hidden="true">@for ($i = 1; $i <= 7; $i++)<i></i>@endfor</span>
+                <small>{{ __('loyalty.public.my_card_text') }}</small>
+            </a>
+        </section>
+        @break
+
+    @case('hours')
+        @if ($w['hours'] ?? [])
+            @php $now = \App\Support\OpeningHours::now($business); @endphp
+            <section class="hours-block" aria-labelledby="hours-title">
+                <h2 id="hours-title">{{ __('website.hours.title') }}</h2>
+                <p @class(['hours-now', 'is-open' => $now['open']])>{{ $now['open'] ? ($now['until'] ? __('website.hours.open_until', ['time' => $now['until']]) : __('website.hours.open_all_day')) : __('website.hours.closed_now') }}</p>
+                <dl class="hours-list">
+                    @foreach (\App\Support\OpeningHours::DAYS as $day)
+                        @php $slot = $w['hours'][$day] ?? null; @endphp
+                        <div @class(['is-today' => $day === $now['today']])><dt>{{ __('website.hours.day.'.$day) }}</dt><dd>@if (! $slot){{ __('website.hours.closed') }}@elseif ($slot[0] === $slot[1]){{ __('website.hours.all_day') }}@else<bdi dir="ltr">{{ $slot[0] }} – {{ $slot[1] }}</bdi>@endif</dd></div>
+                    @endforeach
+                </dl>
+            </section>
+        @elseif ($preview && $isEmpty('hours'))
+            <p class="editor-empty" role="note">{{ __('website.empty.hours') }}</p>
+        @endif
+        @break
+
     @case('event')
         @if ($event)
             @php $endsAt = $event->liveEndsAt ?? $event->ends_at; $left = max(0, (int) now()->diffInSeconds($endsAt, false)); @endphp
@@ -23,7 +69,7 @@
                 @if ($event->items->isNotEmpty())
                     <ul class="event-items">
                         @foreach ($event->items as $item)
-                            <li><span class="event-value"><bdi>{{ $item->value ?: __('marketing.kind.'.$item->kind) }}</bdi></span> {{ $item->description ?: $item->offer?->label }}</li>
+                            <li><span class="event-value"><bdi>{{ $item->value ?: __('marketing.kind.'.$item->kind) }}</bdi></span> {{ $item->description ?: ($item->offer?->label ?: $item->menuItem?->label) }}</li>
                         @endforeach
                     </ul>
                 @endif
@@ -51,7 +97,7 @@
                                     <strong>@if ($offer->old_price !== null)<span class="sr">{{ __('marketing.public.now') }}</span> @endif{{ fmt_money($offer->new_price, $offer->currency) }}</strong>
                                 </p>
                             @endif
-                            @if ($offer->link_url)<a class="offer-link" href="{{ $preview ? $offer->link_url : route('track.offer', $offer->id) }}" target="_blank" rel="noopener">{{ __('marketing.public.see_menu') }}</a>@endif
+                            @if ($offer->link_url || $offer->menu_item_id)<a class="offer-link" href="{{ $preview ? ($offer->link_url ?: '#') : route('track.offer', $offer->id) }}" target="_blank" rel="noopener">{{ __('marketing.public.see_menu') }}</a>@endif
                             @if ($offer->ends_at)<p class="until">{{ __('marketing.public.until', ['date' => fmt_date($offer->ends_at, true, $tz)]) }}</p>@endif
                         </article>
                     @endforeach

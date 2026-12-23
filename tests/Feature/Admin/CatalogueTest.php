@@ -27,7 +27,7 @@ class CatalogueTest extends TestCase
     {
         $this->assertSame(['essential', 'growth', 'premium'], Bundle::orderBy('tier')->pluck('key')->all());
         $keys = fn (string $plan) => Bundle::where('key', $plan)->first()->features()->pluck('key')->sort()->values()->all();
-        $this->assertSame(['google_review', 'themes'], $keys('essential'));
+        $this->assertSame(['google_review', 'menu', 'themes'], $keys('essential'));
         $this->assertEmpty(array_diff($keys('essential'), $keys('growth')));
         $this->assertEmpty(array_diff($keys('growth'), $keys('premium')));
         $this->assertContains('loyalty_card', $keys('premium'));

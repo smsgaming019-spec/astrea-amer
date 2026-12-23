@@ -1,0 +1,57 @@
+/*
+ * Digital menu, opening hours and loyalty button. Shared by the built-in page (page.css) and by
+ * uploaded designs (widgets.css): everything is scoped under .astrea-w and uses --bg / --fg / --ac.
+ * The menu is set like a printed one: name on the left, price on the right of the same line.
+ */
+.astrea-w .menu-block, .astrea-w .hours-block, .astrea-w .loyalty-block { margin: 2.5rem 0 0; }
+.astrea-w .menu-block > h2, .astrea-w .hours-block h2 { margin: 0; font-size: 1.35rem; line-height: 1.2; font-weight: 600; }
+.astrea-w .menu-cat { border-top: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); }
+.astrea-w .menu-cat:last-of-type { border-bottom: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); }
+.astrea-w .menu-block > h2 + .menu-cat { margin-top: 1rem; }
+.astrea-w .menu-cat summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.25rem; font-weight: 600; cursor: pointer; list-style: none; }
+.astrea-w .menu-cat summary::-webkit-details-marker { display: none; }
+.astrea-w .menu-cat summary::after { content: ''; flex: none; width: .55rem; height: .55rem; border: solid var(--ac); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform .3s cubic-bezier(.22,.61,.36,1); }
+.astrea-w .menu-cat[open] summary::after { transform: rotate(225deg) translate(-2px, -2px); }
+.astrea-w .menu-cat[open] .menu-items { animation: menu-open .35s cubic-bezier(.22,.61,.36,1); }
+@keyframes menu-open { from { opacity: 0; transform: translateY(-6px); } }
+.astrea-w .menu-items { list-style: none; margin: 0; padding: 0 0 .75rem; }
+.astrea-w .menu-items li { display: flex; gap: .9rem; padding: .7rem 0; scroll-margin-top: 5rem; }
+.astrea-w .menu-items li:target { outline: 2px solid var(--ac); outline-offset: 4px; border-radius: 6px; }
+.astrea-w .menu-items img { flex: none; width: 72px; height: 72px; border-radius: 10px; object-fit: cover; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.astrea-w .menu-item { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-content: start; }
+.astrea-w .menu-item h4 { margin: 0; font-size: 1rem; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+.astrea-w .menu-price { margin: 0; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: end; }
+.astrea-w .menu-price s { display: block; opacity: .6; font-size: 13px; }
+.astrea-w .menu-price strong { color: var(--ac); font-weight: 700; }
+.astrea-w .menu-desc { grid-column: 1 / -1; text-align: start; margin: .2rem 0 0; font-size: 14px; line-height: 1.45; opacity: .72; }
+.astrea-w .menu-all { display: inline-block; margin-top: 1rem; padding: .35rem 0; color: var(--ac); font-weight: 600; text-underline-offset: 4px; }
+
+.astrea-w .hours-now { margin: .35rem 0 0; font-weight: 600; }
+.astrea-w .hours-now.is-open { color: var(--ac); }
+.astrea-w .hours-list { margin: 1rem 0 0; display: grid; gap: .45rem; font-size: 15px; }
+.astrea-w .hours-list div { display: flex; justify-content: space-between; gap: 1rem; opacity: .78; }
+.astrea-w .hours-list .is-today { opacity: 1; font-weight: 600; }
+.astrea-w .hours-list dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+/* The full menu page. */
+.top.menu-top { justify-content: space-between; }
+.menu-page .wrap { max-width: 34rem; }
+.menu-page .top { max-width: 34rem; }
+.menu-tabs { position: sticky; top: 0; z-index: 1; display: flex; gap: 1.25rem; margin: 1.25rem -1.25rem 0; padding: 0 1.25rem; overflow-x: auto; scrollbar-width: none; background: var(--bg); border-bottom: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); }
+.menu-tabs a { flex: none; padding: .9rem 0; font-weight: 600; font-size: 15px; text-decoration: none; }
+.menu-tabs a:hover, .menu-tabs a:focus-visible { color: var(--ac); }
+.menu-section { padding-top: 2rem; scroll-margin-top: 2.5rem; }
+.menu-section h2 { margin: 0 0 .5rem; font-size: 1.35rem; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) { .menu-page { scroll-behavior: smooth; } html:has(.menu-page) { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { .astrea-w .menu-cat summary::after { transition: none; } .astrea-w .menu-cat[open] .menu-items { animation: none; } }
+
+/* "My Loyalty Card": a card in the page's own colours with its seven stamp places; the seventh is the prize visit. */
+.astrea-w .loyalty-btn { display: grid; gap: .8rem; padding: 1.25rem; border-radius: 14px; background: var(--fg); color: var(--bg); text-decoration: none; transition: transform .35s cubic-bezier(.22,.61,.36,1); }
+.astrea-w .loyalty-btn:active { transform: scale(.98); }
+.astrea-w .loyalty-btn strong { font-size: 1.2rem; line-height: 1.2; font-weight: 600; }
+.astrea-w .loyalty-btn small { font-size: 13px; opacity: .8; }
+.astrea-w .loyalty-stamps { display: grid; grid-template-columns: repeat(7, 1fr); gap: .5rem; max-width: 20rem; }
+.astrea-w .loyalty-stamps i { aspect-ratio: 1; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--bg) 45%, transparent); }
+.astrea-w .loyalty-stamps i:last-child { border-color: var(--ac); background: var(--ac); }
+@media (hover: hover) { .astrea-w .loyalty-btn:hover { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .astrea-w .loyalty-btn { transition: none; } .astrea-w .loyalty-btn:hover, .astrea-w .loyalty-btn:active { transform: none; } }

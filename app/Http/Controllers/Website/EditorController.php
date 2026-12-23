@@ -41,6 +41,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EditorController extends Controller
 {
+    use ResolvesWebsite;
     use SendsQrImage;
 
     public function __construct(
@@ -232,6 +233,31 @@ class EditorController extends Controller
         return $this->done($request, $business, $admin, __('website.saved'), 2);
     }
 
+    /** Step 1 — weekly opening hours. Business information, so visitors see the change right away. */
+    public function hours(Request $request): JsonResponse|RedirectResponse
+    {
+        [$business, $admin] = $this->context($request);
+        abort_unless($admin || $request->user()->isOwner(), 403);
+        $data = $request->validate([
+            'hours' => ['array', 'max:7'],
+            'hours.*.open' => ['boolean'],
+            'hours.*.from' => ['nullable', 'date_format:H:i', 'required_if:hours.*.open,1'],
+            'hours.*.to' => ['nullable', 'date_format:H:i', 'required_if:hours.*.open,1'],
+        ]);
+        $hours = [];
+        foreach (\App\Support\OpeningHours::DAYS as $day) {
+            $row = $data['hours'][$day] ?? [];
+            if ($row['open'] ?? false) {
+                $hours[$day] = [$row['from'], $row['to']];
+            }
+        }
+        $before = $business->opening_hours;
+        $business->forceFill(['opening_hours' => $hours ?: null])->save();
+        $this->audit->log('website.hours_updated', $business, ['opening_hours' => $before], ['opening_hours' => $hours], $request->user(), $business->id);
+
+        return $this->done($request, $business, $admin, __('website.hours.saved'), 1);
+    }
+
     /** Step 3 — feature switches and positions (plan checked on the server). */
     public function widgets(Request $request): JsonResponse|RedirectResponse
     {
@@ -241,7 +267,9 @@ class EditorController extends Controller
         $state = $this->tenant->forBusiness($business->id, fn () => $this->websites->saveWidgets($business, $this->pages->ensure($business, $request->user()), (array) $request->input('widgets'), $request->user()));
         $changed = array_key_first((array) $request->input('widgets'));
 
-        return $this->done($request, $business, $admin, __('website.saved'), 3, ['state' => $state, 'focus' => $changed && ($state[$changed]['on'] ?? false) ? 'astrea-w-'.$changed : null]);
+        $moved = $changed && isset($request->input('widgets')[$changed]['move']);
+
+        return $this->done($request, $business, $admin, __('website.saved'), 3, ['state' => $state] + ($moved ? ['reload' => true] : []) + [ 'focus' => $changed && ($state[$changed]['on'] ?? false) ? 'astrea-w-'.$changed : null]);
     }
 
     /** Step 3 — "Add first offer" from the Offer Slider panel. Same rules as the offers screen. */
@@ -299,28 +327,6 @@ class EditorController extends Controller
         $qr = $this->cards->ensureWebsiteLinks($business)['qr'];
 
         return $this->qrDownload($qr->url(), $format, 'qr-'.$business->slug);
-    }
-
-    /** @return array{0: Business, 1: bool} */
-    private function context(Request $request): array
-    {
-        // Admin URLs carry /admin/websites/{business}; the admin route group already requires the Super Admin
-        // role and 2FA, and this check repeats it so the controller is never reachable for anyone else.
-        $bound = $request->route('business');
-        if ($bound !== null) {
-            abort_unless($request->user()->isSuperAdmin(), 403);
-            $business = $bound instanceof Business ? $bound : $this->tenant->asPlatform(fn () => Business::find((int) $bound));
-            abort_unless($business, 404);
-
-            return [$business, true];
-        }
-
-        return [$request->user()->business()->firstOrFail(), false];
-    }
-
-    private function route(Business $business, bool $admin, string $name, array $params = []): string
-    {
-        return $admin ? route('admin.websites.'.$name, ['business' => $business] + $params) : route('dashboard.website.'.$name, $params);
     }
 
     private function done(Request $request, Business $business, bool $admin, string $message, int $step, array $extra = []): JsonResponse|RedirectResponse

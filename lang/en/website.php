@@ -189,7 +189,18 @@ return [
 
     'position' => ['top' => 'Below the top section', 'middle' => 'Above the menu link', 'bottom' => 'Near the end'],
 
+    'hours' => [
+        'title' => 'Opening hours', 'hint' => 'Tick the days you open. Closing earlier than opening means after midnight; the same time twice means open 24 hours.',
+        'save' => 'Save opening hours', 'saved' => 'Opening hours saved. Visitors see them right away.',
+        'opens' => ':day, opens at', 'closes' => ':day, closes at',
+        'open_until' => 'Open now, until :time', 'open_all_day' => 'Open now', 'closed_now' => 'Closed now', 'closed' => 'Closed', 'all_day' => 'Open 24 hours',
+        'day' => [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday'],
+    ],
+
     'w' => [
+        'menu' => ['name' => 'Digital menu', 'how' => 'Shows your menu sections, products and prices. Add them under Configure.'],
+        'hours' => ['name' => 'Opening hours', 'how' => 'Shows your week and whether you are open now. Set the hours in step 1.'],
+        'loyalty' => ['name' => 'My Loyalty Card button', 'how' => 'Customers open their own card. Opening it never adds a point.'],
         'poll' => ['name' => 'Customer poll', 'how' => 'Shows your open poll. Customers vote once; only you see the results.'],
         'event' => ['name' => 'Event banner', 'how' => 'Shows your next upcoming event. Add events under Events.'],
         'offers' => ['name' => 'Offer slider', 'how' => 'Shows your active offers as a slider.'],
@@ -199,6 +210,9 @@ return [
     ],
 
     'empty' => [
+        'menu' => 'The menu has no products yet. Add your first product to show it.',
+        'hours' => 'Set your opening hours in step 1 to show this block.',
+        'loyalty' => '',
         'poll' => 'No poll is open. Open a poll to show this block.',
         'event' => 'No upcoming event yet. Visitors will not see this block until you add one.',
         'offers' => 'No active offer yet. Add your first offer to show the slider.',
@@ -208,6 +222,8 @@ return [
     ],
 
     'features' => [
+        'order_title' => 'Order on the website',
+        'order_hint' => 'Your links always come first. Move the other blocks up or down.',
         'included' => 'Included',
         'needs' => 'Needs :plan',
         'needs_plan' => 'This needs the :plan plan.',

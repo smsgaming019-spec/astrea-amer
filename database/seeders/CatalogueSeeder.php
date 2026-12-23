@@ -19,6 +19,7 @@ class CatalogueSeeder extends Seeder
     public const FEATURES = [
         'public_page' => ['Public business page', 'الصفحة العامة للنشاط', true],
         'themes' => ['Themes', 'السمات', false],
+        'menu' => ['Digital menu', 'القائمة الرقمية', false],
         'google_review' => ['Google review link', 'رابط تقييم Google', false],
         'offers' => ['Offers slider', 'شريط العروض', false],
         'events' => ['Happy Hour and events', 'الساعة السعيدة والمناسبات', false],

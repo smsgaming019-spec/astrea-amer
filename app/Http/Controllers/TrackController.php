@@ -87,11 +87,12 @@ class TrackController extends Controller
 
             return [$model, $model ? Business::find($model->business_id) : null];
         });
-        abort_if(! $model || ! $business || ! $model->link_url || $model->state() !== 'live' || $business->status !== BusinessStatus::Active, 404);
+        abort_if(! $model || ! $business || (! $model->link_url && ! $model->menu_item_id) || $model->state() !== 'live' || $business->status !== BusinessStatus::Active, 404);
 
-        $this->recorder->clickUrl($request, $business, 'offer', $model->link_url);
+        $url = $model->link_url ?: route('menu.show', $business->slug).'#item-'.$model->menu_item_id;
+        $this->recorder->clickUrl($request, $business, 'offer', $url);
 
-        return redirect()->away($model->link_url)->setStatusCode(302)->withHeaders(['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']);
+        return redirect()->away($url)->setStatusCode(302)->withHeaders(['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']);
     }
 
     private function resolve(Request $request, ?NfcCard $card, ?QrCode $qr, string $source, ?int $counter, ?int $previous = null): Response

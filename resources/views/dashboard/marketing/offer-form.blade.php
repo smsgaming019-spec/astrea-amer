@@ -12,6 +12,9 @@
             <x-admin.field name="old_price" :label="__('marketing.old_price', ['cur' => $business->currency])" :value="$offer->old_price" inputmode="decimal" :hint="__('marketing.old_price_hint')" />
             <x-admin.field name="new_price" :label="__('marketing.new_price', ['cur' => $business->currency])" :value="$offer->new_price" inputmode="decimal" />
             <div class="sm:col-span-2"><x-admin.field name="link_url" type="url" :label="__('marketing.link_url')" :value="$offer->link_url" maxlength="500" dir="ltr" placeholder="https://" :hint="__('marketing.link_url_hint')" /></div>
+            @if ($menuItems->isNotEmpty())
+                <div class="sm:col-span-2"><x-admin.field name="menu_item_id" :label="__('menu.link_item')" :value="$offer->menu_item_id" :options="['' => __('menu.no_item')] + $menuItems->mapWithKeys(fn ($m) => [$m->id => $m->label])->all()" :hint="__('menu.link_item_hint')" /></div>
+            @endif
             <x-admin.field name="starts_at" type="datetime-local" :label="__('marketing.starts_at')" :value="$M::toLocal($offer->starts_at, $tz)" :hint="__('marketing.empty_now')" />
             <x-admin.field name="ends_at" type="datetime-local" :label="__('marketing.ends_at')" :value="$M::toLocal($offer->ends_at, $tz)" :hint="__('marketing.empty_no_end')" />
         </div>

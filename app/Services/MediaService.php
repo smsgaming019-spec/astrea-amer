@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
  */
 class MediaService
 {
-    public const MAX_SIDE = ['logo' => 1024, 'background' => 2400, 'offer' => 1600, 'prize' => 1024, 'other' => 1600];
+    public const MAX_SIDE = ['logo' => 1024, 'background' => 2400, 'offer' => 1600, 'menu' => 1000, 'prize' => 1024, 'other' => 1600];
 
     private const ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
 

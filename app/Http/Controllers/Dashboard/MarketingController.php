@@ -48,7 +48,7 @@ class MarketingController extends Controller
 
     public function offerForm(Request $request, ?Offer $offer = null): View
     {
-        return view('dashboard.marketing.offer-form', ['business' => $this->business($request), 'offer' => $offer ?? (new Offer)->forceFill(['is_active' => true]), 'controlled' => $offer ? ($this->controlled('offer')[$offer->id] ?? null) : null]);
+        return view('dashboard.marketing.offer-form', ['business' => $this->business($request), 'offer' => $offer ?? (new Offer)->forceFill(['is_active' => true]), 'menuItems' => $this->menuItems($this->business($request)), 'controlled' => $offer ? ($this->controlled('offer')[$offer->id] ?? null) : null]);
     }
 
     public function saveOffer(Request $request, MediaService $media, ?Offer $offer = null): RedirectResponse
@@ -60,6 +60,7 @@ class MarketingController extends Controller
             'old_price' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
             'new_price' => ['nullable', 'numeric', 'min:0', 'max:9999999', 'required_with:old_price'],
             'link_url' => ['nullable', 'string', 'max:500', 'url:https,http'],
+            'menu_item_id' => ['nullable', 'integer'],
             'starts_at' => ['nullable', self::DATE],
             'ends_at' => ['nullable', self::DATE, 'after:starts_at'],
             'is_active' => ['boolean'],
@@ -110,6 +111,12 @@ class MarketingController extends Controller
         return redirect()->route('dashboard.marketing.offers')->with('success', __('marketing.offer_deleted'));
     }
 
+    /** Menu products for the "Menu product" choice, when the plan includes the menu. */
+    private function menuItems(Business $business): \Illuminate\Support\Collection
+    {
+        return $this->entitlements->isEnabled($business, 'menu') ? \App\Models\MenuItem::orderBy('menu_category_id')->orderBy('sort')->get() : collect();
+    }
+
     /* ───────────── Events ───────────── */
 
     public function events(Request $request): View
@@ -131,6 +138,7 @@ class MarketingController extends Controller
             'event' => $event,
             'items' => $event->exists ? $event->items()->get() : collect(),
             'offers' => Offer::orderBy('sort')->get(),
+            'menuItems' => $this->menuItems($business),
             'themes' => $this->themes($business),
             'controlled' => $event->exists ? ($this->controlled('event')[$event->id] ?? null) : null,
         ]);
@@ -157,12 +165,13 @@ class MarketingController extends Controller
             'items' => ['array', 'max:'.Event::MAX_ITEMS],
             'items.*.kind' => ['required', Rule::in(EventOffer::KINDS)],
             'items.*.offer_id' => ['nullable', 'integer'],
+            'items.*.menu_item_id' => ['nullable', 'integer'],
             'items.*.value' => ['nullable', 'string', 'max:40'],
             'items.*.description_en' => ['nullable', 'string', 'max:120'],
             'items.*.description_ar' => ['nullable', 'string', 'max:120'],
         ]);
         $data['theme_id'] = $this->allowedTheme($business, $data['theme_id'] ?? null);
-        $items = array_filter($data['items'] ?? [], fn ($r) => filled($r['value'] ?? null) || filled($r['description_en'] ?? null) || filled($r['description_ar'] ?? null) || filled($r['offer_id'] ?? null));
+        $items = array_filter($data['items'] ?? [], fn ($r) => filled($r['value'] ?? null) || filled($r['description_en'] ?? null) || filled($r['description_ar'] ?? null) || filled($r['offer_id'] ?? null) || filled($r['menu_item_id'] ?? null));
 
         $this->marketing->saveEvent($business, $event, $data, $items, $request->user());
 

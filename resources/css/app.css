@@ -719,3 +719,22 @@ html.night .feature-group { border-color: rgb(255 255 255 / .09); }
 .pw-toggle:focus-visible { outline: 2px solid var(--color-accent, #c39956); outline-offset: 2px; }
 /* The sticky steps bar must stay readable over the form scrolling under it. */
 html.night .editor-steps { background: rgb(28 25 26 / .94); }
+
+/* ───── Digital menu editor, opening hours, block order (night dashboards) ───── */
+.menu-edit { margin-top: 2.5rem; scroll-margin-top: 8rem; }
+.menu-edit h2 { font-size: 1.15rem; font-weight: 600; }
+.menu-edit__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding-bottom: .75rem; border-bottom: 1px solid rgb(255 255 255 / .18); }
+.menu-edit__tools { display: flex; flex-wrap: wrap; gap: .4rem; }
+.menu-edit__items li { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; padding: .7rem 0; border-bottom: 1px solid rgb(255 255 255 / .09); scroll-margin-top: 8rem; }
+.menu-edit__items img, .menu-edit__noimg { flex: none; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
+.menu-edit__noimg { border: 1px dashed rgb(255 255 255 / .22); }
+.menu-edit__name { flex: 1 1 10rem; min-width: 0; font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
+.menu-edit__name:hover { text-decoration: underline; }
+.menu-edit__name small { display: block; font-size: 13px; font-weight: 400; opacity: .7; }
+.menu-edit__items .is-off img, .menu-edit__items .is-off .menu-edit__name { opacity: .5; }
+.hours-edit__row { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(0, 8rem) minmax(0, 8rem); gap: .6rem; align-items: center; padding: .3rem 0; max-width: 30rem; }
+.hours-edit__day { display: flex; gap: .5rem; align-items: center; font-size: 14px; }
+.hours-edit__row:has(input[type=checkbox]:not(:checked)) .input { opacity: .35; }
+.block-order__list { margin-top: .75rem; max-width: 30rem; counter-reset: place; }
+.block-order__list li { display: flex; align-items: center; gap: .4rem; padding: .5rem 0; border-bottom: 1px solid rgb(255 255 255 / .1); font-size: 14px; }
+.block-order__list li > span { flex: 1; }

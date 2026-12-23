@@ -25,6 +25,22 @@ class Offer extends Model
         return $this->belongsTo(Media::class);
     }
 
+    public function menuItem(): BelongsTo
+    {
+        return $this->belongsTo(MenuItem::class);
+    }
+
+    /** Whole percent off, only when there is a real, higher old price. */
+    public function discountPercent(): ?int
+    {
+        if ($this->old_price === null || $this->new_price === null || (float) $this->old_price <= (float) $this->new_price) {
+            return null;
+        }
+        $percent = (int) round((1 - (float) $this->new_price / (float) $this->old_price) * 100);
+
+        return $percent > 0 ? $percent : null;
+    }
+
     public function getLabelAttribute(): string
     {
         $ar = app()->getLocale() === 'ar';

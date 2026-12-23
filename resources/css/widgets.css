@@ -3,6 +3,7 @@
  * feedback, monthly draw). Everything is scoped under .astrea-w so the design itself is never restyled.
  * Colours come from --bg / --fg / --ac set on .astrea-w by the injector (the page colours chosen in the editor).
  */
+@import './blocks.css';
 .astrea-w { --bg: #ffffff; --fg: #231f20; --ac: #8a6a32; box-sizing: border-box; display: block; max-width: 40rem; margin: 1.5rem auto; padding: 1.25rem; background: var(--bg); color: var(--fg); border-radius: 14px; font: 400 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "IBM Plex Sans Arabic", sans-serif; text-align: start; scroll-margin-top: 1.5rem; }
 .astrea-w *, .astrea-w *::before, .astrea-w *::after { box-sizing: border-box; }
 .astrea-w a { color: inherit; }

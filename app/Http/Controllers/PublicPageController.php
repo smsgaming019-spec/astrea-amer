@@ -7,6 +7,9 @@ use App\Models\Business;
 use App\Models\Page;
 use App\Models\PageVersion;
 use App\Services\Tracking\VisitRecorder;
+use App\Services\EntitlementService;
+use App\Services\Marketing\PageComposer;
+use App\Services\Website\MenuService;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -50,6 +53,22 @@ class PublicPageController extends Controller
             'preview' => false,
             'embedUrl' => $version->mode === 'custom_html' ? SiteFileController::publishedUrl($business, $version) : null,
         ]);
+    }
+
+    /** The full digital menu. Needs an active business, a published website, the menu feature and at least one product. */
+    public function menu(Request $request, string $slug, PageComposer $composer, MenuService $menus, EntitlementService $entitlements): Response
+    {
+        $business = Business::where('slug', $slug)->first();
+        abort_if(! $business || $business->status !== BusinessStatus::Active || ! $entitlements->isEnabled($business, 'menu'), 404);
+        $version = $this->publishedVersion($business);
+        abort_if(! $version, 404);
+
+        $this->useLocale($request, $business);
+        $now = $composer->compose($business, $version->settings ?? []);
+        $menu = $menus->visible($business, $now['offers'], $now['event']);
+        abort_if($menu->isEmpty(), 404);
+
+        return response()->view('public.menu', ['business' => $business, 'menu' => $menu, 'look' => $now['look'], 'logo' => $version->settings['logo'] ?? null]);
     }
 
     /** Published custom HTML, served with a sandbox policy: it gets an opaque origin and cannot read anything of the platform. */

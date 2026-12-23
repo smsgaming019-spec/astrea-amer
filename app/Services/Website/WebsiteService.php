@@ -141,7 +141,14 @@ class WebsiteService
                     if (! in_array($row['position'], Widgets::POSITIONS, true)) {
                         throw ValidationException::withMessages(["widgets.$key" => __('website.features.bad_position')]);
                     }
-                    $state[$key]['position'] = $row['position'];
+                    if ($state[$key]['position'] !== $row['position']) {
+                        $state[$key]['position'] = $row['position'];
+                        $state[$key]['order'] = max(array_column($state, 'order')) + 1; // last in its new place
+                    }
+                }
+                if (in_array($row['move'] ?? null, ['up', 'down'], true)) {
+                    $allowed = array_keys(array_filter(Widgets::ALL, fn ($x) => $this->entitlements->isEnabled($business, $x['feature'])));
+                    $state = Widgets::move($state, $key, $row['move'] === 'up' ? -1 : 1, $allowed);
                 }
             }
 

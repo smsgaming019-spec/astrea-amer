@@ -195,7 +195,7 @@ class ActivationAndSubscriptionTest extends TestCase
         $this->assertSame('expired', $this->platform(fn () => $sub->fresh())->status);
         $this->assertFalse($this->enabled());
         $this->assertSame(1, $this->platform(fn () => Subscription::count()));
-        $this->assertSame(12, $this->platform(fn () => BusinessFeature::where('business_id', $this->business->id)->count()));
+        $this->assertSame(13, $this->platform(fn () => BusinessFeature::where('business_id', $this->business->id)->count()));
         // The plan is the base plan now: when it ends and no other plan is open, the business is suspended (data kept).
         Notification::assertSentTo($this->owner, SubscriptionStage::class, fn ($n) => $n->toArray($this->owner)['stage'] === 'suspended');
         $this->assertSame('base_plan_expired', $this->business->fresh()->suspension_cause);

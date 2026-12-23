@@ -36,6 +36,7 @@
                     <h2 id="step-1-h" class="editor-panel__title">{{ __('website.step.info') }}</h2>
                     <p class="editor-panel__lede">{{ __('website.step_lede.info') }}</p>
                     @include('website._info', ['creating' => false])
+                    @include('website._hours')
                     @include('website._site-links')
                 </section>
 

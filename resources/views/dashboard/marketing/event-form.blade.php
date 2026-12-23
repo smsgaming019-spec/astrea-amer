@@ -1,6 +1,6 @@
 @php
     $tz = $business->timezone; $M = \App\Services\Marketing\MarketingService::class;
-    $rows = array_values(old('items', $items->map->only(['kind', 'offer_id', 'value', 'description_en', 'description_ar'])->all()));
+    $rows = array_values(old('items', $items->map->only(['kind', 'offer_id', 'menu_item_id', 'value', 'description_en', 'description_ar'])->all()));
     while (count($rows) < \App\Models\Event::MAX_ITEMS) { $rows[] = ['kind' => 'discount', 'offer_id' => null, 'value' => '', 'description_en' => '', 'description_ar' => '']; }
 @endphp
 <x-layouts.owner :title="$event->exists ? $event->label : __('marketing.event_new')" :purpose="__('marketing.event_form_purpose', ['tz' => $tz])">
@@ -54,7 +54,7 @@
             <p class="hint">{{ __('marketing.event_items_hint') }}</p>
             @error('items')<p class="error">{{ $message }}</p>@enderror
             <div class="overflow-x-auto"><table class="table">
-                <thead><tr><th>{{ __('marketing.kind_label') }}</th><th>{{ __('marketing.value') }}</th><th>{{ __('marketing.description_en') }}</th><th>{{ __('marketing.description_ar') }}</th><th>{{ __('marketing.offer') }}</th></tr></thead>
+                <thead><tr><th>{{ __('marketing.kind_label') }}</th><th>{{ __('marketing.value') }}</th><th>{{ __('marketing.description_en') }}</th><th>{{ __('marketing.description_ar') }}</th><th>{{ __('marketing.offer') }}</th>@if ($menuItems->isNotEmpty())<th>{{ __('menu.link_item') }}</th>@endif</tr></thead>
                 <tbody>
                 @foreach ($rows as $i => $r)
                     <tr>
@@ -63,6 +63,7 @@
                         <td><input name="items[{{ $i }}][description_en]" value="{{ $r['description_en'] ?? '' }}" maxlength="120" class="input py-1.5 min-w-40" aria-label="{{ __('marketing.description_en') }} {{ $i + 1 }}"></td>
                         <td><input name="items[{{ $i }}][description_ar]" value="{{ $r['description_ar'] ?? '' }}" maxlength="120" dir="rtl" class="input py-1.5 min-w-40" aria-label="{{ __('marketing.description_ar') }} {{ $i + 1 }}"></td>
                         <td><select name="items[{{ $i }}][offer_id]" class="input py-1.5" aria-label="{{ __('marketing.offer') }} {{ $i + 1 }}"><option value="">—</option>@foreach ($offers as $o)<option value="{{ $o->id }}" @selected((string) ($r['offer_id'] ?? '') === (string) $o->id)>{{ $o->label }}</option>@endforeach</select></td>
+                        @if ($menuItems->isNotEmpty())<td><select name="items[{{ $i }}][menu_item_id]" class="input py-1.5" aria-label="{{ __('menu.link_item') }} {{ $i + 1 }}"><option value="">—</option>@foreach ($menuItems as $m)<option value="{{ $m->id }}" @selected((string) ($r['menu_item_id'] ?? '') === (string) $m->id)>{{ $m->label }}</option>@endforeach</select></td>@endif
                     </tr>
                 @endforeach
                 </tbody>

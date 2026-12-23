@@ -251,7 +251,8 @@ class WebsiteEditorTest extends TestCase
 
         // Turning off keeps the chosen position.
         $this->actingAs($owner)->putJson(route('dashboard.website.widgets'), ['widgets' => ['offers' => ['on' => 0, 'position' => 'top']]])->assertOk();
-        $this->assertSame(['on' => false, 'position' => 'top'], $this->draft($b)->settings['widgets']['offers']);
+        $saved = $this->draft($b)->settings['widgets']['offers'];
+        $this->assertSame([false, 'top'], [$saved['on'], $saved['position']]);
     }
 
     public function test_first_offer_from_the_editor_and_editor_only_placeholder(): void

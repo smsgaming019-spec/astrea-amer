@@ -36,7 +36,7 @@ return [
         'setup-password', 'two-factor-challenge', 'user', 'account', 'locale', 'home', 'api', 'up',
         'about', 'products', 'nfc', 'nfc-technology', 'how-it-works', 'features', 'bundles', 'pricing',
         'demos', 'demo', 'contact', 'faq', 'loyalty', 'sign-in', 'signin', 'storage', 'build', 'assets', 'media',
-        'c', 'q', 't', 'l', 'r', 'loyalty', 'draw', 'survey', 'astrea', 'support', 'help', 'privacy', 'terms',
+        'c', 'q', 't', 'l', 'r', 'loyalty', 'draw', 'survey', 'menu', 'poll', 'staff', 'o', 'astrea', 'support', 'help', 'privacy', 'terms',
     ],
 
     // Business staff permissions (owners always have all of them).

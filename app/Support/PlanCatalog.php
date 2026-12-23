@@ -31,7 +31,7 @@ final class PlanCatalog
 
     /** Switchable features each plan adds (cumulative). The public page itself is core (always on). */
     public const FEATURES = [
-        'essential' => ['themes', 'google_review'],
+        'essential' => ['themes', 'menu', 'google_review'],
         'growth' => ['offers', 'events', 'campaigns', 'survey', 'polls', 'analytics'],
         'premium' => ['loyalty_card', 'spin_wheel', 'scratch_win', 'monthly_draw'],
     ];

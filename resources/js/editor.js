@@ -136,7 +136,7 @@ if (root) {
 
     // ---- Dirty tracking ------------------------------------------------------------------------
     const forms = [...root.querySelectorAll('form[data-editor-form]')].filter((f) => f.dataset.editorForm !== 'publish');
-    const textForms = ['info', 'look', 'links'];
+    const textForms = ['info', 'look', 'links', 'hours'];
     function markDirty(form) {
         if (!form || !textForms.includes(form.dataset.editorForm)) return;
         dirty.add(form);

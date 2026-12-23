@@ -2,6 +2,7 @@
 
 return [
     'public' => [
+        'my_card' => 'My Loyalty Card', 'my_card_text' => 'See your points and prizes. Every 7th visit you play for a prize.',
         'title' => 'Loyalty card',
         'tap_title' => 'Tap the card to collect a point',
         'tap_text' => 'Hold your phone near the loyalty card at the counter. The cashier confirms your purchase and you get one point a day; 7 points open a prize game.',

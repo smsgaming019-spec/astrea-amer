@@ -17,7 +17,7 @@ if (! function_exists('fmt_date')) {
 if (! function_exists('fmt_money')) {
     function fmt_money(mixed $amount, ?string $currency): string
     {
-        return number_format((float) $amount, 2).' '.$currency;
+        return number_format((float) $amount, $currency === 'LBP' ? 0 : 2).' '.$currency;
     }
 }
 

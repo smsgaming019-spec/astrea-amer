@@ -20,6 +20,7 @@ class SiteRenderer
         private EngagementService $engagement,
         private EntitlementService $entitlements,
         private \App\Services\Marketing\PollService $polls,
+        private MenuService $menus,
     ) {
     }
 
@@ -33,7 +34,14 @@ class SiteRenderer
         $state = Widgets::state($settings);
         $poll = $this->polls->current($business);
 
+        $menu = $state['menu']['on'] && $this->entitlements->isEnabled($business, 'menu')
+            ? $this->menus->visible($business, $composed['offers'] ?? collect(), $composed['event'] ?? null) : collect();
+        $hours = \App\Support\OpeningHours::of($business);
+
         $has = [
+            'loyalty' => true,
+            'menu' => $menu->isNotEmpty(),
+            'hours' => $hours !== [],
             'event' => (bool) ($composed['event'] ?? null),
             'offers' => ($composed['offers'] ?? collect())->isNotEmpty(),
             'review' => (bool) $eng['review'],
@@ -58,6 +66,8 @@ class SiteRenderer
             'event' => $composed['event'] ?? null,
             'eng' => $eng,
             'poll' => $poll,
+            'menu' => $menu,
+            'hours' => $hours,
             'state' => $state,
             'visible' => $visible,
             'empty' => $empty,

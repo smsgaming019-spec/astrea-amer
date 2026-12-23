@@ -26,6 +26,7 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 .env.testing
+.env.lab
 
 # Bundle explainer videos (generated, shared by hand)
 /marketing-videos/

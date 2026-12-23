@@ -30,6 +30,29 @@
     @endunless
 </div>
 
+{{-- The order of the switched-on blocks on the website, top to bottom. --}}
+@php $sequence = Widgets::sequence($widgets['state'], array_keys(array_filter($widgets['entitled']))); @endphp
+@if (count($sequence) > 1)
+    <section class="block-order mt-8" aria-labelledby="order-h">
+        <h3 id="order-h" class="text-[17px] font-semibold">{{ __('website.features.order_title') }}</h3>
+        <p class="hint">{{ __('website.features.order_hint') }}</p>
+        <ol class="block-order__list">
+            @foreach ($sequence as $key)
+                <li>
+                    <span>{{ __('website.w.'.$key.'.name') }}</span>
+                    @foreach (['up' => '↑', 'down' => '↓'] as $dir => $arrow)
+                        <form method="POST" action="{{ $r('widgets') }}" data-editor-form="widget-move">
+                            @csrf @method('PUT')
+                            <input type="hidden" name="widgets[{{ $key }}][move]" value="{{ $dir }}">
+                            <button class="chip-btn" @disabled($dir === 'up' ? $loop->parent->first : $loop->parent->last) aria-label="{{ __('marketing.move_'.$dir, ['name' => __('website.w.'.$key.'.name')]) }}">{{ $arrow }}</button>
+                        </form>
+                    @endforeach
+                </li>
+            @endforeach
+        </ol>
+    </section>
+@endif
+
 @foreach (PlanCatalog::GROUPS as $group => $groupTier)
     @php
         // Legacy subscriptions can enable a group without a plan: the label follows what is really on.
@@ -50,7 +73,8 @@
                 $entitled = $widgets['entitled'][$key];
                 $state = $widgets['state'][$key];
                 $need = PlanCatalog::minimumPlanFor($w['feature']);
-                $canConfigure = ! $admin && $entitled && $user->hasBusinessPermission($w['permission']);
+                $configureUrl = $key === 'menu' ? $r('menu.index') : ($w['configure'] && ! $admin ? route($w['configure']) : null);
+                $canConfigure = $configureUrl && $entitled && ($admin || $user->hasBusinessPermission($w['permission']));
             @endphp
             <article @class(['feature-row', 'is-locked' => ! $entitled]) data-feature-row="{{ $key }}">
                 <form method="POST" action="{{ $r('widgets') }}" data-editor-form="widget" data-autosubmit novalidate>
@@ -82,7 +106,7 @@
                             </div>
                             <div class="feature-row__links">
                                 @if ($state['on'] && ($widgets['empty'][$key] ?? false))<p class="text-[13px] text-mute">{{ __('website.empty.'.$key) }}</p>@endif
-                                @if ($canConfigure)<a href="{{ route($w['configure']) }}" class="text-[13px]">{{ __('website.features.configure') }}</a>@endif
+                                @if ($canConfigure)<a href="{{ $configureUrl }}" class="text-[13px]">{{ __('website.features.configure') }}</a>@endif
                                 <button type="button" class="linkbtn text-[13px]" data-preview-jump="astrea-w-{{ $key }}">{{ __('website.features.show_in_preview') }}</button>
                             </div>
                         </div>
