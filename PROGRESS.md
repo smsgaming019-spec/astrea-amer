@@ -292,4 +292,4 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 ## PIN once per phone, customer file, card designs (2026-12-23)
 - Done: signed NTAG 424 tap on a remembered phone gives the point with no typing (a PIN reset, block or sign-out ends it); ordinary cards unchanged. Owner → Loyalty → Customers: "Download the list (Excel)" (`App\Support\Xlsx`, text cells only).
 - Verified: full suite 379/379; the file opens in Excel with "+" and leading zeros kept; customers page looked at in Arabic.
-- Waiting for the owner: which of the five loyalty card designs (`samples/loyalty-designs`) to build; yes/no to build notifications. The live card screen still has the old look.
+- Owner rejected the first five card designs (2026-12-23): wants square cards with tidy tick boxes "Day 1, Day 2 …". Six new ones in `samples/loyalty-designs`; waiting for the pick, and for yes/no to build notifications. The live card screen still has the old look.
