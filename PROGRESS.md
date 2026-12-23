@@ -306,3 +306,4 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - The tile menu the owner chose was only used below 1024 px; computers still showed the old side rail, and the owner dashboard a sideways strip. Now `<x-tile-menu>` is the only menu in both dashboards; logo, Menu, search and tools share one bar on computers.
 - Verified in Chrome: 1440 and 375 px, Arabic and English, both dashboards; Escape and Close work and focus returns to Menu.
 - Full width on computers (owner request): both dashboards fill the screen, bigger buttons, text, tables and menu tiles; public website content up to 104rem wide, bigger buttons. Checked at 1536×730, 1920×950 and 375 px.
+- Businesses page: one square card per business instead of a table (owner choice, shape 2): logo or first letter, name, current plan, status, Open page and Details. The owner's email and billing stay in Details; search still finds by email.

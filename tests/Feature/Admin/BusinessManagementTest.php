@@ -59,6 +59,19 @@ class BusinessManagementTest extends TestCase
         $this->assertSame(1, Business::count());
     }
 
+    public function test_list_shows_one_card_per_business_with_its_links(): void
+    {
+        $a = Business::factory()->create(['name_en' => 'Card One']);
+        $b = Business::factory()->create(['name_en' => 'Card Two']);
+
+        $html = $this->get('/admin/businesses')->assertOk()
+            ->assertSee('Card One')->assertSee('Card Two')->assertSee(__('admin.no_plan'))
+            ->assertSee(route('page.show', $a->slug), false)->assertSee(route('admin.businesses.show', $b), false)
+            ->getContent();
+
+        $this->assertSame(2, substr_count($html, '<li class="biz-card">'));
+    }
+
     public function test_validates_required_fields_timezone_and_currency(): void
     {
         $this->post('/admin/businesses', $this->valid(['name_en' => '', 'timezone' => 'Mars/Base', 'currency' => 'DOLLARS', 'contact_email' => 'nope']))

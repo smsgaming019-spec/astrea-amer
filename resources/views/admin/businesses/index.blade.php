@@ -39,40 +39,26 @@
         <x-admin.empty :title="$filtered ? __('admin.no_results') : __('admin.no_businesses')" :text="$filtered ? __('admin.no_results_text') : __('admin.no_businesses_text')" />
     @else
         <p class="text-[13px] text-mute mb-3" role="status">{{ trans_choice('admin.n_results', $businesses->total(), ['n' => $businesses->total()]) }}</p>
-        <div class="panel p-0 sm:p-0 overflow-x-auto">
-            <table class="table min-w-[52rem]">
-                <thead><tr>
-                    <th class="ps-5">{{ __('admin.business') }}</th><th>{{ __('admin.owner') }}</th><th>{{ __('admin.status_label') }}</th>
-                    <th>{{ __('admin.base_plan') }}</th><th>{{ __('admin.bundles_enabled') }}</th><th class="pe-5"><span class="sr-only">{{ __('admin.actions') }}</span></th>
-                </tr></thead>
-                <tbody>
-                @foreach ($businesses as $b)
-                    @php $plan = $basePlans[$b->id] ?? null; $owner = ($owners[$b->id] ?? collect())->first(); @endphp
-                    <tr>
-                        <td class="ps-5">
-                            <a href="{{ route('admin.businesses.show', $b) }}" class="font-medium">{{ $b->label }}</a>
-                            <span class="block mt-1"><span class="chip">/{{ $b->slug }}</span></span>
-                        </td>
-                        <td class="text-[13px]">@if ($owner){{ $owner->email }}@else<span class="text-mute">{{ __('admin.no_owner') }}</span>@endif</td>
-                        <td><x-admin.status :value="$b->status->value" /></td>
-                        <td class="text-[13px]">
-                            @if ($plan)
-                                <x-admin.status :value="$plan->status" />
-                                <span class="block text-mute mt-1">{{ $plan->expires_at ? __('admin.ends_on', ['date' => fmt_date($plan->expires_at)]) : __('admin.no_end') }}</span>
-                            @else
-                                <span class="text-mute">{{ __('admin.sub_filter.none') }}</span>
-                            @endif
-                        </td>
-                        <td class="text-[13px]">{{ ($enabled[$b->id] ?? collect())->join(', ') ?: '—' }}</td>
-                        <td class="pe-5 text-end whitespace-nowrap">
-                            <a href="{{ route('page.show', $b->slug) }}" target="_blank" rel="noopener" class="text-[13px] me-3">{{ __('admin.open_public_page') }}</a>
-                            <a href="{{ route('admin.businesses.show', $b) }}" class="btn btn-quiet btn-sm">{{ __('admin.details') }}</a>
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
+        {{-- One square card per business (owner 2026-12-23): logo, name, plan. The owner's email and billing are in Details. --}}
+        <ul class="biz-cards" role="list">
+            @foreach ($businesses as $b)
+                @php $logo = $logos[$b->id] ?? null; $plan = $plans[$b->id] ?? null; @endphp
+                <li class="biz-card">
+                    <span class="biz-card__status"><x-admin.status :value="$b->status->value" /></span>
+                    @if ($logo)
+                        <img src="{{ route('media.show', $logo) }}" alt="" width="96" height="96" class="biz-card__logo" loading="lazy">
+                    @else
+                        <span class="biz-card__logo biz-card__logo--empty" aria-hidden="true">{{ mb_strtoupper(mb_substr($b->label, 0, 1)) }}</span>
+                    @endif
+                    <h2 class="biz-card__name" title="{{ $b->label }}" dir="auto">{{ $b->label }}</h2>
+                    <p class="biz-card__plan">{{ $plan ? __('admin.card_plan', ['plan' => $plan->label]) : __('admin.no_plan') }}</p>
+                    <div class="biz-card__actions">
+                        <a href="{{ route('page.show', $b->slug) }}" target="_blank" rel="noopener" class="btn btn-quiet btn-sm">{{ __('admin.open_page') }}<span class="sr-only"> — {{ $b->label }}</span></a>
+                        <a href="{{ route('admin.businesses.show', $b) }}" class="btn btn-sm">{{ __('admin.details') }}<span class="sr-only"> — {{ $b->label }}</span></a>
+                    </div>
+                </li>
+            @endforeach
+        </ul>
         <div class="mt-6">{{ $businesses->links() }}</div>
     @endif
 </x-layouts.admin>

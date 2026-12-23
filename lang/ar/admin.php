@@ -502,6 +502,8 @@ return [
     'bundles_enabled' => 'الباقات المفعّلة',
     'actions' => 'إجراءات',
     'open_public_page' => 'فتح الصفحة العامة',
+    'open_page' => 'فتح الصفحة',
+    'card_plan' => 'الخطة: :plan',
     'copy_link' => 'نسخ الرابط',
     'copied' => 'تم النسخ',
     'sections' => 'الأقسام',

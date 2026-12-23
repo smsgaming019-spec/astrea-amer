@@ -515,6 +515,8 @@ return [
     'bundles_enabled' => 'Bundles enabled',
     'actions' => 'Actions',
     'open_public_page' => 'Open public page',
+    'open_page' => 'Open page',
+    'card_plan' => ':plan plan',
     'copy_link' => 'Copy link',
     'copied' => 'Copied',
     'sections' => 'Sections',

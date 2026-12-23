@@ -12,6 +12,7 @@ use App\Models\AuditLog;
 use App\Models\BusinessFeature;
 use App\Models\NfcCard;
 use App\Models\Page;
+use App\Models\PageVersion;
 use App\Models\QrCode;
 use App\Models\User;
 use App\Support\AdminAttention;
@@ -33,7 +34,7 @@ class BusinessController extends Controller
      * Find a business fast: by name (EN/AR), owner or staff email, or slug. Filters: business status,
      * subscription state and enabled bundle. Read-only; customer URLs are never touched here.
      */
-    public function index(Request $request)
+    public function index(Request $request, EntitlementService $entitlements)
     {
         $q = trim((string) $request->query('q'));
         $status = $request->query('status');
@@ -60,16 +61,15 @@ class BusinessController extends Controller
             ->orderBy('name_en')
             ->paginate(25)->withQueryString();
 
-        $ids = $businesses->pluck('id');
+        $pages = Page::whereIn('business_id', $businesses->pluck('id'))->get()->keyBy('business_id');
+        $versions = PageVersion::whereIn('id', $pages->pluck('published_version_id')->merge($pages->pluck('draft_version_id'))->filter())->get(['id', 'settings'])->keyBy('id');
 
         return view('admin.businesses.index', [
             'businesses' => $businesses,
             'q' => $q, 'status' => $status, 'sub' => $sub, 'bundleId' => $filterBundle?->id,
             'bundles' => $bundles,
-            'owners' => User::whereIn('business_id', $ids)->where('role', Role::Owner->value)->orderBy('id')->get()->groupBy('business_id'),
-            'basePlans' => Subscription::whereIn('business_id', $ids)->whereNull('bundle_id')->whereIn('status', ['active', 'grace', 'scheduled'])->orderByDesc('expires_at')->get()->unique('business_id')->keyBy('business_id'),
-            'enabled' => BusinessFeature::withoutGlobalScopes()->whereIn('business_id', $ids)->whereIn('status', ['active', 'grace'])->get()->groupBy('business_id')
-                ->map(fn ($rows) => $bundles->filter(fn ($bd) => $bd->features->pluck('id')->intersect($rows->pluck('feature_id'))->isNotEmpty())->pluck('label')),
+            'plans' => $businesses->getCollection()->mapWithKeys(fn ($b) => [$b->id => $entitlements->currentPlan($b)]),
+            'logos' => $pages->map(fn ($p) => $versions[$p->published_version_id ?? $p->draft_version_id]?->settings['logo'] ?? null),
         ]);
     }
     public function create()
