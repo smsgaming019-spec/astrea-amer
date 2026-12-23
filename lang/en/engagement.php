@@ -42,6 +42,7 @@ return [
     ],
 
     'owner' => [
+        'all_dates' => 'All dates',
         'nav_label' => 'Reviews and draw sections',
         'nav' => ['reviews' => 'Google review', 'survey' => 'Survey', 'draw' => 'Monthly draw'],
         'save' => 'Save',

@@ -55,3 +55,11 @@
 .astrea-w .loyalty-stamps i:last-child { border-color: var(--ac); background: var(--ac); }
 @media (hover: hover) { .astrea-w .loyalty-btn:hover { transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .astrea-w .loyalty-btn { transition: none; } .astrea-w .loyalty-btn:hover, .astrea-w .loyalty-btn:active { transform: none; } }
+
+/* Offer slider additions: real percent off, short description, image kept in its frame while it moves. */
+.astrea-w .offer-img { overflow: hidden; border-radius: 10px; }
+.astrea-w .offer-cut { padding: .15rem .5rem; border-radius: 6px; background: var(--ac); color: var(--bg); font-size: 14px; font-weight: 700; }
+.astrea-w .offer-desc { margin: .4rem 0 0; font-size: 15px; opacity: .8; }
+
+/* Hidden labels inside a slide stay inside it: otherwise the Arabic page can be dragged sideways. */
+.astrea-w .offer { position: relative; }

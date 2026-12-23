@@ -19,6 +19,9 @@ class Campaign extends Model
     /** Stored states; scheduled / live / completed are computed from the dates. */
     public const STATUSES = ['draft', 'active', 'paused', 'cancelled'];
 
+    /** What the campaign is for. A label for the owner; it changes nothing on the page by itself. */
+    public const KINDS = ['black_friday', 'christmas', 'new_year', 'ramadan', 'valentines', 'halloween', 'anniversary', 'custom'];
+
     protected $guarded = ['*'];
 
     protected function casts(): array

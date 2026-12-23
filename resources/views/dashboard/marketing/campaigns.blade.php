@@ -10,7 +10,7 @@
             <tbody>
             @foreach ($campaigns as $c)
                 <tr>
-                    <td><a href="{{ route('dashboard.marketing.campaigns.edit', $c) }}" class="font-medium">{{ $c->name }}</a></td>
+                    <td><a href="{{ route('dashboard.marketing.campaigns.edit', $c) }}" class="font-medium">{{ $c->name }}</a>@if ($c->kind !== 'custom')<span class="block text-[12px] text-mute">{{ __('marketing.type.'.$c->kind) }}</span>@endif</td>
                     <td class="text-[13px]">{{ fmt_date($c->starts_at, true, $business->timezone) }} → {{ fmt_date($c->ends_at, true, $business->timezone) }}</td>
                     <td class="text-[13px]">{{ trans_choice('marketing.offers_count', count($c->itemIds('offer')), ['n' => count($c->itemIds('offer'))]) }} · {{ trans_choice('marketing.events_count', count($c->itemIds('event')), ['n' => count($c->itemIds('event'))]) }}@if ($c->theme) · {{ $c->theme->label }}@endif</td>
                     <td>@include('dashboard.marketing._state', ['state' => $c->state()])</td>

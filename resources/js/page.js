@@ -26,12 +26,43 @@ document.querySelectorAll('[data-ends]').forEach((banner) => {
     tick();
 });
 
+// Offers that were really on screen, once each per page view: sent as a plain counter, nothing about the visitor.
+document.querySelectorAll('[data-shown-url]').forEach((track) => {
+    if (!('IntersectionObserver' in window) || !navigator.sendBeacon) return;
+    const seen = new Set();
+    const waiting = new Set();
+    const send = () => {
+        if (!waiting.size) return;
+        navigator.sendBeacon(track.dataset.shownUrl, new URLSearchParams({ ids: [...waiting].join(',') }));
+        waiting.clear();
+    };
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+        const id = e.target.dataset.offer;
+        if (!e.isIntersecting || seen.has(id)) return;
+        seen.add(id);
+        waiting.add(id);
+        setTimeout(send, 1000);
+    }), { threshold: 0.6 });
+    track.querySelectorAll('[data-offer]').forEach((el) => io.observe(el));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) send(); });
+});
+
 document.querySelectorAll('[data-slider]').forEach((track) => {
     const slides = [...track.children];
     const dots = [...(track.parentElement.querySelectorAll('[data-dot]') ?? [])];
     if (slides.length < 2) return;
     const rtl = getComputedStyle(track).direction === 'rtl';
     const current = () => Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
+    // The arriving slide settles: its picture eases to rest and its text follows. Web Animations are used
+    // instead of a library because this file also runs inside sandboxed designs, where modules cannot load.
+    let shown = 0;
+    const settle = (i) => {
+        if (reduce || i === shown || !slides[i]) return;
+        shown = i;
+        const ease = 'cubic-bezier(.22,.61,.36,1)';
+        slides[i].querySelector('img')?.animate([{ transform: 'scale(1.08)' }, { transform: 'none' }], { duration: 900, easing: ease });
+        slides[i].querySelectorAll('h3, .price, .offer-desc').forEach((el, n) => el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 60 * n, easing: ease, fill: 'backwards' }));
+    };
     const go = (i) => track.scrollTo({ left: (rtl ? -1 : 1) * i * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
 
     dots.forEach((dot, i) => dot.addEventListener('click', () => go(i)));
@@ -40,6 +71,7 @@ document.querySelectorAll('[data-slider]').forEach((track) => {
         cancelAnimationFrame(raf);
         raf = requestAnimationFrame(() => {
             const i = current();
+            settle(i);
             dots.forEach((d, j) => d.setAttribute('aria-current', j === i ? 'true' : 'false'));
         });
     }, { passive: true });

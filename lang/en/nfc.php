@@ -120,6 +120,12 @@ return [
 
     // Analytics
     'a' => [
+        'period' => 'Period', 'preset_day' => 'Today', 'preset_week' => '7 days', 'preset_month' => '30 days',
+        'up' => 'Up :n%', 'down' => 'Down :n%', 'same' => 'No change', 'was_zero' => 'None before',
+        'compared' => 'Compared with :from to :to, the same number of days just before.',
+        'offers' => 'Offers', 'shown' => 'Shown', 'opened' => 'Opened', 'rate' => 'Click rate', 'no_link' => 'No link', 'no_offers' => 'No offer was shown in this period.',
+        'offers_hint' => 'Shown counts once per page view, when most of the offer is on the screen.',
+        'feedback' => 'Feedback', 'feedback_n' => '{1} 1 answer.|[2,*] :n answers.', 'feedback_avg' => 'Average rating :avg out of 5.',
         'purpose' => 'Real visits only, counted on the day they happened in your timezone. Nothing is estimated unless it says so.',
         'admin_title' => 'Visits — :name',
         'from' => 'From',

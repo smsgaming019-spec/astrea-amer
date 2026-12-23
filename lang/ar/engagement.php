@@ -42,6 +42,7 @@ return [
     ],
 
     'owner' => [
+        'all_dates' => 'كل التواريخ',
         'nav_label' => 'أقسام التقييمات والسحب',
         'nav' => ['reviews' => 'تقييم Google', 'survey' => 'الاستبيان', 'draw' => 'السحب الشهري'],
         'save' => 'حفظ',

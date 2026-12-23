@@ -23,24 +23,36 @@
             <x-admin.field name="ends_at" type="datetime-local" :label="__('marketing.ends_at')" :value="$M::toLocal($event->ends_at, $tz)" required />
         </div>
 
-        {{-- Weekly repeat (Happy Hour): chosen days, between two times, inside the dates above. --}}
-        @php $days = array_map('intval', old('repeat_days', $event->repeatDays())); $repeat = (bool) old('repeat', $event->repeats()); @endphp
-        <fieldset class="mt-6 border border-rule rounded-[var(--radius-s)] p-4">
+        {{-- Schedule: once, every day, chosen weekdays or chosen days of the month, between two times. --}}
+        @php
+            $days = array_map('intval', old('repeat_days', $event->repeatDays()));
+            $monthDays = array_map('intval', old('repeat_month_days', $event->monthDays()));
+            $mode = old('repeat_mode', $event->repeatMode());
+        @endphp
+        <fieldset class="repeat mt-6 border border-rule rounded-[var(--radius-s)] p-4">
             <legend class="px-1 text-[13px] font-medium">{{ __('marketing.repeat_title') }}</legend>
-            <input type="hidden" name="repeat" value="0">
-            <label class="flex gap-2 items-center text-[14px]"><input type="checkbox" name="repeat" value="1" @checked($repeat)> {{ __('marketing.repeat_label') }}</label>
-            <p class="hint">{{ __('marketing.repeat_hint', ['tz' => $tz]) }}</p>
-            <div>
-                <div class="flex flex-wrap gap-2 mt-3" role="group" aria-label="{{ __('marketing.repeat_days') }}">
-                    @foreach (range(1, 7) as $d)
-                        <label class="chip-btn gap-1.5 cursor-pointer"><input type="checkbox" name="repeat_days[]" value="{{ $d }}" @checked(in_array($d, $days, true))> {{ __('marketing.weekday_short.'.$d) }}</label>
-                    @endforeach
-                </div>
-                @error('repeat_days')<p class="error">{{ $message }}</p>@enderror
-                <div class="grid grid-cols-2 gap-x-6 max-w-sm">
-                    <x-admin.field name="daily_start" type="time" :label="__('marketing.daily_start')" :value="$event->daily_start ? substr($event->daily_start, 0, 5) : '17:00'" />
-                    <x-admin.field name="daily_end" type="time" :label="__('marketing.daily_end')" :value="$event->daily_end ? substr($event->daily_end, 0, 5) : '19:00'" />
-                </div>
+            <div class="flex flex-wrap gap-2">
+                @foreach (['none', 'daily', 'weekly', 'monthly'] as $m)
+                    <label class="chip-btn gap-1.5 cursor-pointer"><input type="radio" name="repeat_mode" value="{{ $m }}" @checked($mode === $m)> {{ __('marketing.repeat_mode.'.$m) }}</label>
+                @endforeach
+            </div>
+            <div class="repeat__weekly flex flex-wrap gap-2 mt-4" role="group" aria-label="{{ __('marketing.repeat_days') }}">
+                @foreach (range(1, 7) as $d)
+                    <label class="chip-btn gap-1.5 cursor-pointer"><input type="checkbox" name="repeat_days[]" value="{{ $d }}" @checked(in_array($d, $days, true))> {{ __('marketing.weekday_short.'.$d) }}</label>
+                @endforeach
+            </div>
+            @error('repeat_days')<p class="error">{{ $message }}</p>@enderror
+            <div class="repeat__monthly flex flex-wrap gap-2 mt-4" role="group" aria-label="{{ __('marketing.repeat_month_days') }}">
+                @foreach (range(1, 31) as $d)
+                    <label class="chip-btn gap-1.5 cursor-pointer"><input type="checkbox" name="repeat_month_days[]" value="{{ $d }}" @checked(in_array($d, $monthDays, true))> {{ $d }}</label>
+                @endforeach
+                <p class="hint w-full">{{ __('marketing.repeat_month_hint') }}</p>
+            </div>
+            @error('repeat_month_days')<p class="error">{{ $message }}</p>@enderror
+            <div class="repeat__times grid grid-cols-2 gap-x-6 max-w-sm">
+                <x-admin.field name="daily_start" type="time" :label="__('marketing.daily_start')" :value="$event->daily_start ? substr($event->daily_start, 0, 5) : '17:00'" />
+                <x-admin.field name="daily_end" type="time" :label="__('marketing.daily_end')" :value="$event->daily_end ? substr($event->daily_end, 0, 5) : '19:00'" />
+                <p class="hint col-span-2">{{ __('marketing.repeat_hint', ['tz' => $tz]) }}</p>
             </div>
         </fieldset>
 

@@ -738,3 +738,6 @@ html.night .editor-steps { background: rgb(28 25 26 / .94); }
 .block-order__list { margin-top: .75rem; max-width: 30rem; counter-reset: place; }
 .block-order__list li { display: flex; align-items: center; gap: .4rem; padding: .5rem 0; border-bottom: 1px solid rgb(255 255 255 / .1); font-size: 14px; }
 .block-order__list li > span { flex: 1; }
+
+/* Event schedule: only the fields of the chosen repeat are shown. */
+.repeat:not(:has([value=weekly]:checked)) .repeat__weekly, .repeat:not(:has([value=monthly]:checked)) .repeat__monthly, .repeat:has([value=none]:checked) .repeat__times { display: none; }

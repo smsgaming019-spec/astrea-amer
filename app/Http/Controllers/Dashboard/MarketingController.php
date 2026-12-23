@@ -57,6 +57,8 @@ class MarketingController extends Controller
         $data = $request->validate([
             'name_en' => ['nullable', 'string', 'max:80', 'required_without:name_ar'],
             'name_ar' => ['nullable', 'string', 'max:80'],
+            'description_en' => ['nullable', 'string', 'max:200'],
+            'description_ar' => ['nullable', 'string', 'max:200'],
             'old_price' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
             'new_price' => ['nullable', 'numeric', 'min:0', 'max:9999999', 'required_with:old_price'],
             'link_url' => ['nullable', 'string', 'max:500', 'url:https,http'],
@@ -147,6 +149,15 @@ class MarketingController extends Controller
     public function saveEvent(Request $request, ?Event $event = null): RedirectResponse
     {
         $business = $this->business($request);
+        if ($request->filled('repeat_mode')) { // the form's one choice: none, daily, weekly or monthly
+            $mode = $request->input('repeat_mode');
+            $request->merge(['repeat' => $mode === 'none' ? 0 : 1] + match ($mode) {
+                'daily' => ['repeat_days' => range(1, 7), 'repeat_month_days' => []],
+                'monthly' => ['repeat_days' => []],
+                default => ['repeat_month_days' => []],
+            });
+        }
+        $monthly = $request->input('repeat_mode') === 'monthly';
         $data = $request->validate([
             'name_en' => ['nullable', 'string', 'max:80', 'required_without:name_ar'],
             'name_ar' => ['nullable', 'string', 'max:80'],
@@ -158,7 +169,10 @@ class MarketingController extends Controller
             'banner_ar' => ['nullable', 'string', 'max:160'],
             'is_active' => ['boolean'],
             'repeat' => ['boolean'],
-            'repeat_days' => ['array', 'max:7', 'required_if:repeat,1'],
+            'repeat_mode' => ['nullable', Rule::in(['none', 'daily', 'weekly', 'monthly'])],
+            'repeat_days' => ['array', 'max:7', Rule::requiredIf($request->boolean('repeat') && ! $monthly)],
+            'repeat_month_days' => ['array', 'max:31', Rule::requiredIf($monthly)],
+            'repeat_month_days.*' => ['integer', 'between:1,31'],
             'repeat_days.*' => ['integer', 'between:1,7'],
             'daily_start' => ['nullable', 'date_format:H:i', 'required_if:repeat,1'],
             'daily_end' => ['nullable', 'date_format:H:i', 'required_if:repeat,1', 'different:daily_start'],
@@ -200,7 +214,13 @@ class MarketingController extends Controller
         $business = $this->business($request);
         $features = fn (string $f) => $this->entitlements->isEnabled($business, $f);
 
+        $results = $campaign && $campaign->activated_at ? app(\App\Services\Tracking\AnalyticsService::class)->campaign($business, $campaign) : null;
+        $history = $campaign ? \App\Models\AuditLog::where('business_id', $business->id)->where('subject_type', $campaign->getMorphClass())->where('subject_id', $campaign->id)->latest('id')->limit(20)->get() : collect();
+
         return view('dashboard.marketing.campaign-form', [
+            'results' => $results,
+            'history' => $history,
+            'actors' => \App\Models\User::whereIn('id', $history->pluck('actor_user_id')->filter()->unique())->pluck('name', 'id'),
             'business' => $business,
             'campaign' => $campaign?->load('items') ?? (new Campaign)->forceFill(['status' => 'draft']),
             'offers' => $features('offers') ? Offer::orderBy('sort')->get() : collect(),
@@ -214,6 +234,7 @@ class MarketingController extends Controller
         $business = $this->business($request);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
+            'kind' => ['nullable', Rule::in(Campaign::KINDS)],
             'starts_at' => ['required', self::DATE],
             'ends_at' => ['required', self::DATE, 'after:starts_at'],
             'theme_id' => ['nullable', 'integer'],

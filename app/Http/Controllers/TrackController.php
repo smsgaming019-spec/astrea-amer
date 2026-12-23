@@ -90,9 +90,24 @@ class TrackController extends Controller
         abort_if(! $model || ! $business || (! $model->link_url && ! $model->menu_item_id) || $model->state() !== 'live' || $business->status !== BusinessStatus::Active, 404);
 
         $url = $model->link_url ?: route('menu.show', $business->slug).'#item-'.$model->menu_item_id;
-        $this->recorder->clickUrl($request, $business, 'offer', $url);
+        $this->recorder->clickUrl($request, $business, 'offer', $url, $model->id);
 
         return redirect()->away($url)->setStatusCode(302)->withHeaders(['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']);
+    }
+
+    /** page.js reports which offers were on screen. Only live offers of one active business are counted. */
+    public function offersShown(Request $request): \Illuminate\Http\Response
+    {
+        $ids = array_slice(array_unique(array_filter(array_map('intval', explode(',', (string) $request->input('ids'))))), 0, \App\Models\Offer::MAX);
+        $this->tenant->asPlatform(function () use ($request, $ids) {
+            $live = \App\Models\Offer::whereIn('id', $ids)->get()->filter(fn ($o) => $o->state() === 'live');
+            $business = $live->pluck('business_id')->unique()->count() === 1 ? Business::find($live->first()->business_id) : null;
+            if ($business && $business->status === BusinessStatus::Active) {
+                $this->recorder->offersShown($request, $business, $live->pluck('id')->all());
+            }
+        });
+
+        return response()->noContent()->header('Cache-Control', 'no-store');
     }
 
     private function resolve(Request $request, ?NfcCard $card, ?QrCode $qr, string $source, ?int $counter, ?int $previous = null): Response

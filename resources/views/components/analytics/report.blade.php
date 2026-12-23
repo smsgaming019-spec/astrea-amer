@@ -11,15 +11,27 @@
     <a href="{{ $csv }}?from={{ $a['from'] }}&to={{ $a['to'] }}" class="btn btn-quiet">{{ __('nfc.a.csv') }}</a>
 </form>
 
+@php
+    $end = \Carbon\CarbonImmutable::now($a['tz'] ?? config('astrea.default_timezone'));
+    $presets = ['day' => [$end, $end], 'week' => [$end->subDays(6), $end], 'month' => [$end->subDays(29), $end]];
+@endphp
+<nav class="flex flex-wrap gap-2 mb-6" aria-label="{{ __('nfc.a.period') }}">
+    @foreach ($presets as $key => [$f, $t])
+        @php $on = $a['from'] === $f->toDateString() && $a['to'] === $t->toDateString(); @endphp
+        <a href="{{ $action }}?from={{ $f->toDateString() }}&to={{ $t->toDateString() }}" @class(['chip-btn', 'is-on' => $on]) @if ($on) aria-current="true" @endif>{{ __('nfc.a.preset_'.$key) }}</a>
+    @endforeach
+</nav>
 <dl class="grid grid-cols-2 sm:grid-cols-5 border-t border-ink">
     @foreach (['total' => 'visits', 'nfc' => 'nfc', 'qr' => 'qr', 'direct' => 'direct', 'clicks' => 'clicks'] as $key => $label)
         <div class="py-4 pe-4 border-b border-rule">
             <dt class="text-[12px] text-mute">{{ __('nfc.a.'.$label) }}</dt>
             <dd class="text-[28px] font-semibold tabular-nums tracking-tight mt-1">{{ number_format($a[$key]) }}</dd>
+            @php $was = $a['previous'][$key]; $diff = $a[$key] - $was; @endphp
+            <dd class="text-[12px] text-mute mt-1">{{ $diff === 0 ? __('nfc.a.same') : ($was ? __($diff > 0 ? 'nfc.a.up' : 'nfc.a.down', ['n' => round(abs($diff) * 100 / $was)]) : __('nfc.a.was_zero')) }}</dd>
         </div>
     @endforeach
 </dl>
-<p class="hint mt-3 max-w-prose">{{ __('nfc.a.honest') }}</p>
+<p class="hint mt-3 max-w-prose">{{ __('nfc.a.compared', ['from' => $fmtDay($a['previous']['from']), 'to' => $fmtDay($a['previous']['to'])]) }} {{ __('nfc.a.honest') }}</p>
 
 <section class="mt-10" aria-labelledby="daily-title">
     <h2 id="daily-title" class="section-label border-b border-ink pb-2">{{ __('nfc.a.daily') }}</h2>
@@ -74,6 +86,18 @@
         @endforelse
     </section>
 </div>
+
+<section class="mt-12" aria-labelledby="offers-stat-title">
+    <h2 id="offers-stat-title" class="section-label border-b border-ink pb-2">{{ __('nfc.a.offers') }}</h2>
+    @include('dashboard.marketing._offer-stats', ['rows' => $a['offers']])
+</section>
+
+@if ($a['feedback']['answers'])
+    <section class="mt-12" aria-labelledby="fb-stat-title">
+        <h2 id="fb-stat-title" class="section-label border-b border-ink pb-2">{{ __('nfc.a.feedback') }}</h2>
+        <p class="py-3 text-[14px]">{{ trans_choice('nfc.a.feedback_n', $a['feedback']['answers'], ['n' => $a['feedback']['answers']]) }}@if ($a['feedback']['average'] !== null) {{ __('nfc.a.feedback_avg', ['avg' => $a['feedback']['average']]) }}@endif</p>
+    </section>
+@endif
 
 @if (! empty($a['polls']))
     <section class="mt-12" aria-labelledby="votes-title">

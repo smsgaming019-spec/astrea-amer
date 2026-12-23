@@ -35,10 +35,9 @@
         <fieldset @disabled($closed)>
             <div class="grid sm:grid-cols-2 gap-x-6">
                 <x-admin.field name="name" :label="__('marketing.campaign_name')" :value="$campaign->name" required maxlength="80" />
+                <x-admin.field name="kind" :label="__('marketing.campaign_kind')" :value="$campaign->kind ?? 'custom'" :options="collect(\App\Models\Campaign::KINDS)->mapWithKeys(fn ($k) => [$k => __('marketing.type.'.$k)])->all()" />
                 @if ($themes->isNotEmpty())
                     <x-admin.field name="theme_id" :label="__('marketing.theme_while_live')" :value="$campaign->theme_id" :options="['' => __('marketing.no_theme')] + $themes->mapWithKeys(fn ($t) => [$t->id => $t->label])->all()" :hint="__('marketing.campaign_theme_hint')" />
-                @else
-                    <div></div>
                 @endif
                 <x-admin.field name="starts_at" type="datetime-local" :label="__('marketing.starts_at')" :value="$M::toLocal($campaign->starts_at, $tz)" required />
                 <x-admin.field name="ends_at" type="datetime-local" :label="__('marketing.ends_at')" :value="$M::toLocal($campaign->ends_at, $tz)" required />
@@ -70,6 +69,26 @@
             @endunless
         </fieldset>
     </form>
+    @if ($campaign->exists)
+        <section class="mt-12 max-w-3xl" aria-labelledby="results-h">
+            <h2 id="results-h" class="section-label border-b border-ink pb-2">{{ __('marketing.results') }}</h2>
+            @if ($results)
+                <p class="py-3 text-[14px]">{{ __('marketing.results_text', ['from' => fmt_date(\Carbon\Carbon::parse($results['from']), false), 'to' => fmt_date(\Carbon\Carbon::parse($results['to']), false), 'visits' => number_format($results['visits']), 'shown' => number_format($results['shown']), 'opened' => number_format($results['opened'])]) }}</p>
+                @include('dashboard.marketing._offer-stats', ['rows' => $results['offers']])
+                <p class="hint">{{ __('marketing.results_hint') }}</p>
+            @else
+                <p class="py-3 text-[14px] text-mute">{{ __('marketing.results_none') }}</p>
+            @endif
+        </section>
+        <section class="mt-12 max-w-3xl" aria-labelledby="history-h">
+            <h2 id="history-h" class="section-label border-b border-ink pb-2">{{ __('marketing.history') }}</h2>
+            <ul class="text-[14px]">
+                @foreach ($history as $h)
+                    <li class="flex flex-wrap justify-between gap-x-4 py-2 border-b border-rule"><span>{{ __('marketing.history_action.'.\Illuminate\Support\Str::after($h->action, '.')) }}@if (isset($actors[$h->actor_user_id])) <span class="text-mute">{{ $actors[$h->actor_user_id] }}</span>@endif</span><time class="text-mute">{{ fmt_date($h->created_at, true, $tz) }}</time></li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
     @if ($campaign->exists && in_array($state, ['draft', 'cancelled', 'completed'], true))
         <div class="mt-12 pt-6 border-t border-rule">
             <x-admin.action :action="route('dashboard.marketing.campaigns.destroy', $campaign)" method="DELETE" :label="__('marketing.delete_campaign')" :confirm="__('marketing.delete_campaign_confirm')" danger />

@@ -3,10 +3,14 @@
 namespace App\Services\Tracking;
 
 use App\Models\Business;
+use App\Models\Campaign;
 use App\Models\LinkClick;
 use App\Models\NfcCard;
+use App\Models\Offer;
+use App\Models\OfferImpression;
 use App\Models\PageVisit;
 use App\Models\QrCode;
+use App\Models\SurveyResponse;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonPeriod;
@@ -105,12 +109,67 @@ class AnalyticsService
 
             return [
                 'from' => $from, 'to' => $to,
+                'previous' => $this->previous($from, $to), 'offers' => $this->offers($from, $to), 'feedback' => $this->feedback($from, $to),
                 'total' => (int) $bySource->sum(),
                 'nfc' => (int) ($bySource['nfc'] ?? 0), 'qr' => (int) ($bySource['qr'] ?? 0), 'direct' => (int) ($bySource['direct'] ?? 0),
                 'clicks' => (int) array_sum(array_column($days, 'clicks')),
                 'days' => $days, 'links' => $links, 'sources' => $sources,
                 'votes' => (int) array_sum(array_column($polls, 'total')), 'polls' => $polls,
             ];
+        });
+    }
+
+    /** The same counts for the equally long period just before, for an honest comparison. */
+    private function previous(string $from, string $to): array
+    {
+        $start = CarbonImmutable::parse($from);
+        $days = (int) $start->diffInDays(CarbonImmutable::parse($to)) + 1;
+        $range = [$start->subDays($days)->toDateString(), $start->subDay()->toDateString()];
+        $by = PageVisit::whereBetween('local_date', $range)->select('source', DB::raw('count(*) as n'))->groupBy('source')->pluck('n', 'source');
+
+        return ['from' => $range[0], 'to' => $range[1], 'total' => (int) $by->sum(), 'nfc' => (int) ($by['nfc'] ?? 0), 'qr' => (int) ($by['qr'] ?? 0),
+            'direct' => (int) ($by['direct'] ?? 0), 'clicks' => LinkClick::whereBetween('local_date', $range)->count()];
+    }
+
+    /** Per offer: times shown on a screen, times its link was opened, and the rate (null when never shown). */
+    private function offers(string $from, string $to, ?array $only = null): array
+    {
+        $shown = OfferImpression::whereBetween('local_date', [$from, $to])->when($only !== null, fn ($q) => $q->whereIn('offer_id', $only))
+            ->select('offer_id', DB::raw('sum(shown) as n'))->groupBy('offer_id')->pluck('n', 'offer_id');
+        $opened = LinkClick::whereBetween('local_date', [$from, $to])->whereNotNull('offer_id')->when($only !== null, fn ($q) => $q->whereIn('offer_id', $only))
+            ->select('offer_id', DB::raw('count(*) as n'))->groupBy('offer_id')->pluck('n', 'offer_id');
+
+        return Offer::whereIn('id', $shown->keys()->merge($opened->keys())->unique())->get()->map(function (Offer $o) use ($shown, $opened) {
+            [$s, $c] = [(int) ($shown[$o->id] ?? 0), (int) ($opened[$o->id] ?? 0)];
+
+            return ['name' => $o->label, 'shown' => $s, 'opened' => $c, 'rate' => $s ? round($c * 100 / $s, 1) : null, 'linked' => (bool) ($o->link_url || $o->menu_item_id)];
+        })->sortByDesc('shown')->values()->all();
+    }
+
+    private function feedback(string $from, string $to): array
+    {
+        $q = SurveyResponse::whereBetween('local_date', [$from, $to]);
+
+        return ['answers' => (clone $q)->count(), 'average' => ($avg = (clone $q)->avg('rating')) !== null ? round((float) $avg, 1) : null];
+    }
+
+    /** What happened on the days a campaign was on (whole days in the business's timezone; a pause is not cut out). */
+    public function campaign(Business $business, Campaign $campaign): ?array
+    {
+        $tz = $business->timezone ?: config('app.timezone');
+        $start = $campaign->activated_at && $campaign->activated_at > $campaign->starts_at ? $campaign->activated_at : $campaign->starts_at;
+        $end = collect([$campaign->ends_at, $campaign->cancelled_at, now()])->filter()->min();
+        if ($start > $end) {
+            return null; // has not started
+        }
+        $from = $start->copy()->setTimezone($tz)->toDateString();
+        $to = $end->copy()->setTimezone($tz)->toDateString();
+
+        return $this->tenant->forBusiness($business->id, function () use ($campaign, $from, $to) {
+            $offers = $this->offers($from, $to, $campaign->itemIds('offer'));
+
+            return ['from' => $from, 'to' => $to, 'visits' => PageVisit::whereBetween('local_date', [$from, $to])->count(),
+                'shown' => array_sum(array_column($offers, 'shown')), 'opened' => array_sum(array_column($offers, 'opened')), 'offers' => $offers];
         });
     }
 

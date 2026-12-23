@@ -13,7 +13,7 @@
                         <span class="block text-[12px] text-mute">{{ trans_choice('marketing.items_count', $e->items_count, ['n' => $e->items_count]) }}@if (isset($controlled[$e->id])) · {{ __('marketing.in_campaign', ['name' => $controlled[$e->id]]) }}@endif</span></td>
                     <td>{{ __('marketing.type.'.$e->type) }}</td>
                     <td class="text-[13px]">{{ fmt_date($e->starts_at, ! $e->repeats(), $business->timezone) }} → {{ fmt_date($e->ends_at, ! $e->repeats(), $business->timezone) }}
-                        @if ($e->repeats())<span class="block text-mute">{{ __('marketing.repeat_summary', ['days' => collect($e->repeatDays())->map(fn ($d) => __('marketing.weekday_short.'.$d))->implode(', '), 'from' => substr($e->daily_start, 0, 5), 'to' => substr($e->daily_end, 0, 5)]) }}</span>@endif</td>
+                        @if ($e->repeats())<span class="block text-mute">{{ __('marketing.repeat_summary', ['days' => collect($e->monthDays() ?: $e->repeatDays())->map(fn ($d) => $e->monthDays() ? $d : __('marketing.weekday_short.'.$d))->implode(', '), 'from' => substr($e->daily_start, 0, 5), 'to' => substr($e->daily_end, 0, 5)]) }}</span>@endif</td>
                     @php
                         $next = $e->nextStart($business->timezone);
                         $state = $e->status !== 'active' ? 'off' : (isset($controlled[$e->id]) ? 'campaign' : ($e->isInWindow(null, $business->timezone) ? 'live' : ($e->ends_at->isPast() ? 'ended' : 'scheduled')));

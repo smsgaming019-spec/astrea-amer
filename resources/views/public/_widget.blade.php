@@ -84,19 +84,21 @@
         @if ($offers->isNotEmpty())
             <section class="offers" aria-roledescription="{{ __('marketing.public.carousel') }}" aria-labelledby="offers-title">
                 <h2 id="offers-title" class="offers-title">{{ __('marketing.public.offers') }}</h2>
-                <div class="offers-track" data-slider tabindex="0">
+                <div class="offers-track" data-slider tabindex="0" @unless ($preview) data-shown-url="{{ route('track.offers-shown') }}" @endunless>
                     @foreach ($offers as $i => $offer)
-                        <article @class(['offer', 'offer-text' => ! $offer->media]) aria-roledescription="{{ __('marketing.public.slide') }}" aria-label="{{ $i + 1 }} / {{ $offers->count() }}">
+                        <article @class(['offer', 'offer-text' => ! $offer->media]) data-offer="{{ $offer->id }}" aria-roledescription="{{ __('marketing.public.slide') }}" aria-label="{{ $i + 1 }} / {{ $offers->count() }}">
                             @if ($offer->media)
-                                <img src="{{ route('media.show', $offer->media->uuid) }}" alt="{{ $offer->label }}" width="{{ $offer->media->width }}" height="{{ $offer->media->height }}" loading="lazy" decoding="async">
+                                <div class="offer-img"><img src="{{ route('media.show', $offer->media->uuid) }}" alt="{{ $offer->label }}" width="{{ $offer->media->width }}" height="{{ $offer->media->height }}" loading="lazy" decoding="async"></div>
                             @endif
                             <h3>{{ $offer->label }}</h3>
                             @if ($offer->new_price !== null)
                                 <p class="price">
                                     @if ($offer->old_price !== null)<s><span class="sr">{{ __('marketing.public.was') }}</span> {{ fmt_money($offer->old_price, $offer->currency) }}</s>@endif
                                     <strong>@if ($offer->old_price !== null)<span class="sr">{{ __('marketing.public.now') }}</span> @endif{{ fmt_money($offer->new_price, $offer->currency) }}</strong>
+                                    @if ($offer->discountPercent())<span class="offer-cut"><bdi dir="ltr">-{{ $offer->discountPercent() }}%</bdi></span>@endif
                                 </p>
                             @endif
+                            @if ($offer->description)<p class="offer-desc">{{ $offer->description }}</p>@endif
                             @if ($offer->link_url || $offer->menu_item_id)<a class="offer-link" href="{{ $preview ? ($offer->link_url ?: '#') : route('track.offer', $offer->id) }}" target="_blank" rel="noopener">{{ __('marketing.public.see_menu') }}</a>@endif
                             @if ($offer->ends_at)<p class="until">{{ __('marketing.public.until', ['date' => fmt_date($offer->ends_at, true, $tz)]) }}</p>@endif
                         </article>

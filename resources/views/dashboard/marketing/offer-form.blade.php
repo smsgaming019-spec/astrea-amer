@@ -9,6 +9,8 @@
         <div class="grid sm:grid-cols-2 gap-x-6">
             <x-admin.field name="name_en" :label="__('marketing.name_en')" :value="$offer->name_en" maxlength="80" />
             <x-admin.field name="name_ar" :label="__('marketing.name_ar')" :value="$offer->name_ar" maxlength="80" dir="rtl" />
+            <x-admin.field name="description_en" :label="__('marketing.description_en')" :value="$offer->description_en" maxlength="200" />
+            <x-admin.field name="description_ar" :label="__('marketing.description_ar')" :value="$offer->description_ar" maxlength="200" dir="rtl" />
             <x-admin.field name="old_price" :label="__('marketing.old_price', ['cur' => $business->currency])" :value="$offer->old_price" inputmode="decimal" :hint="__('marketing.old_price_hint')" />
             <x-admin.field name="new_price" :label="__('marketing.new_price', ['cur' => $business->currency])" :value="$offer->new_price" inputmode="decimal" />
             <div class="sm:col-span-2"><x-admin.field name="link_url" type="url" :label="__('marketing.link_url')" :value="$offer->link_url" maxlength="500" dir="ltr" placeholder="https://" :hint="__('marketing.link_url_hint')" /></div>

@@ -58,6 +58,8 @@ class MarketingService
                 'business_id' => $business->id,
                 'name_en' => $data['name_en'] ?? null,
                 'name_ar' => $data['name_ar'] ?? null,
+                'description_en' => $data['description_en'] ?? null,
+                'description_ar' => $data['description_ar'] ?? null,
                 'old_price' => $data['old_price'] ?? null,
                 'new_price' => $data['new_price'] ?? null,
                 'link_url' => $data['link_url'] ?? null,
@@ -145,8 +147,9 @@ class MarketingService
                 'banner_en' => $data['banner_en'] ?? null,
                 'banner_ar' => $data['banner_ar'] ?? null,
                 'status' => ($data['is_active'] ?? false) ? 'active' : 'paused',
-                // Weekly repeat: kept only when switched on; switching it off clears it.
-                'repeat_days' => ($data['repeat'] ?? false) ? implode(',', array_unique(array_map('intval', $data['repeat_days'] ?? []))) : null,
+                // Repeat: weekdays (daily = all seven) or days of the month, never both. Switching it off clears it.
+                'repeat_month_days' => ($data['repeat'] ?? false) && ! empty($data['repeat_month_days']) ? implode(',', array_unique(array_map('intval', $data['repeat_month_days']))) : null,
+                'repeat_days' => ($data['repeat'] ?? false) && empty($data['repeat_month_days']) ? implode(',', array_unique(array_map('intval', $data['repeat_days'] ?? []))) : null,
                 'daily_start' => ($data['repeat'] ?? false) ? $data['daily_start'] : null,
                 'daily_end' => ($data['repeat'] ?? false) ? $data['daily_end'] : null,
             ])->save();
@@ -196,7 +199,7 @@ class MarketingService
 
             $before = $campaign->exists ? $campaign->only(['name', 'starts_at', 'ends_at', 'theme_id']) + ['offers' => $campaign->itemIds('offer'), 'events' => $campaign->itemIds('event')] : [];
             $campaign->forceFill([
-                'business_id' => $business->id, 'name' => $data['name'], 'starts_at' => $starts, 'ends_at' => $ends,
+                'business_id' => $business->id, 'name' => $data['name'], 'kind' => $data['kind'] ?? 'custom', 'starts_at' => $starts, 'ends_at' => $ends,
                 'theme_id' => $data['theme_id'] ?? null, 'status' => $campaign->status ?? 'draft',
             ])->save();
 

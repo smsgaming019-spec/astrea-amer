@@ -34,6 +34,7 @@ class RetentionService
         $counts = [
             'link_clicks' => $this->deleteOlder('link_clicks', 'clicked_at', $cutoff),
             'page_visits' => $this->deleteOlder('page_visits', 'visited_at', $cutoff),
+            'offer_impressions' => $this->deleteOlder('offer_impressions', 'local_date', $cutoff),
             'survey_responses' => $this->deleteOlder('survey_responses', 'submitted_at', $cutoff),
             'poll_votes' => $this->deleteOlder('poll_votes', 'voted_at', $cutoff),
             'draw_entries' => $this->pruneDrawEntries($cutoff->format('Y-m')),

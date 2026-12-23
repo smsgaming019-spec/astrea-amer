@@ -15,7 +15,7 @@ class Event extends Model
 {
     use BelongsToBusiness;
 
-    public const TYPES = ['happy_hour', 'black_friday', 'holiday', 'anniversary', 'custom'];
+    public const TYPES = ['happy_hour', 'black_friday', 'christmas', 'new_year', 'ramadan', 'valentines', 'halloween', 'holiday', 'anniversary', 'custom'];
 
     public const MAX_ITEMS = 6;
 
@@ -61,7 +61,29 @@ class Event extends Model
 
     public function repeats(): bool
     {
-        return $this->repeatDays() !== [] && $this->daily_start && $this->daily_end;
+        return ($this->repeatDays() !== [] || $this->monthDays() !== []) && $this->daily_start && $this->daily_end;
+    }
+
+    /** @return list<int> days of the month (1–31) of a monthly event; a month without that day is skipped. */
+    public function monthDays(): array
+    {
+        return array_values(array_filter(array_map('intval', explode(',', (string) $this->repeat_month_days)), fn ($d) => $d >= 1 && $d <= 31));
+    }
+
+    /** none | daily | weekly | monthly */
+    public function repeatMode(): string
+    {
+        return match (true) {
+            ! $this->repeats() => 'none',
+            $this->monthDays() !== [] => 'monthly',
+            count($this->repeatDays()) === 7 => 'daily',
+            default => 'weekly',
+        };
+    }
+
+    private function runsOn(\Carbon\CarbonImmutable $localDay): bool
+    {
+        return $this->monthDays() !== [] ? in_array($localDay->day, $this->monthDays(), true) : in_array($localDay->isoWeekday(), $this->repeatDays(), true);
     }
 
     /**
@@ -85,7 +107,7 @@ class Event extends Model
         // Today's window, and yesterday's in case it runs past midnight.
         foreach ([$local, $local->subDay()] as $day) {
             [$start, $end] = $this->windowOn($day, $tz);
-            if ($start <= $at && $end > $at && in_array($day->isoWeekday(), $this->repeatDays(), true)) {
+            if ($start <= $at && $end > $at && $this->runsOn($day)) {
                 return [$start, $end->min($this->ends_at)];
             }
         }
@@ -101,10 +123,10 @@ class Event extends Model
         }
         $at = \Carbon\CarbonImmutable::instance($at ?? now());
         $local = $at->setTimezone($tz);
-        for ($i = 0; $i <= 7; $i++) {
+        for ($i = 0; $i <= 62; $i++) {
             $day = $local->addDays($i);
             [$start] = $this->windowOn($day, $tz);
-            if ($start > $at && in_array($day->isoWeekday(), $this->repeatDays(), true) && $start >= $this->starts_at && $start < $this->ends_at) {
+            if ($start > $at && $this->runsOn($day) && $start >= $this->starts_at && $start < $this->ends_at) {
                 return $start;
             }
         }

@@ -6,6 +6,13 @@
         @if ($canEdit)<a href="{{ route('dashboard.engagement.survey.edit') }}" class="btn">{{ __('engagement.owner.edit_questions') }}</a>@endif
     </div>
 
+    <form method="GET" class="flex flex-wrap gap-3 items-end mb-8">
+        <x-admin.field name="from" :label="__('nfc.a.from')" :value="$from" type="date" />
+        <x-admin.field name="to" :label="__('nfc.a.to')" :value="$to" type="date" />
+        <button type="submit" class="btn btn-quiet">{{ __('nfc.a.apply') }}</button>
+        @if ($from || $to)<a href="{{ route('dashboard.engagement.survey') }}" class="btn btn-quiet">{{ __('engagement.owner.all_dates') }}</a>@endif
+    </form>
+
     @if ($total === 0)
         <x-admin.empty :title="__('engagement.owner.no_answers')" :text="__('engagement.owner.no_answers_text')" />
     @else

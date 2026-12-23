@@ -63,7 +63,12 @@ class EngagementController extends Controller
     {
         $business = $this->business($request);
         $survey = $this->engagement->survey($business);
-        $responses = SurveyResponse::where('survey_id', $survey->id);
+        // Optional period (business days). No dates = everything that is kept.
+        $date = fn (string $k) => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $request->query($k)) && strtotime((string) $request->query($k)) ? (string) $request->query($k) : null;
+        [$from, $to] = [$date('from'), $date('to')];
+        $responses = SurveyResponse::where('survey_id', $survey->id)
+            ->when($from, fn ($q) => $q->where('local_date', '>=', $from))
+            ->when($to, fn ($q) => $q->where('local_date', '<=', $to));
 
         // Summary from real answers only. Rating = first 1–5 question of each answer set.
         $ratings = (clone $responses)->whereNotNull('rating')->selectRaw('rating, count(*) as n')->groupBy('rating')->pluck('n', 'rating');
@@ -91,13 +96,15 @@ class EngagementController extends Controller
         return view('dashboard.engagement.survey', [
             'business' => $business,
             'survey' => $survey,
+            'from' => $from,
+            'to' => $to,
             'total' => (clone $responses)->count(),
             'last30' => (clone $responses)->where('submitted_at', '>=', now()->subDays(30))->count(),
             'ratings' => $ratings,
             'rated' => $rated,
             'average' => $rated ? round($ratings->map(fn ($n, $r) => $n * $r)->sum() / $rated, 1) : null,
             'choices' => $choices,
-            'latest' => (clone $responses)->orderByDesc('submitted_at')->orderByDesc('id')->paginate(20),
+            'latest' => (clone $responses)->orderByDesc('submitted_at')->orderByDesc('id')->paginate(20)->withQueryString(),
             'canEdit' => $request->user()->isOwner(),
             'showCard' => $this->engagement->settings($business)->show_survey_card,
         ]);

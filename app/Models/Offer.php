@@ -30,6 +30,11 @@ class Offer extends Model
         return $this->belongsTo(MenuItem::class);
     }
 
+    public function getDescriptionAttribute(): ?string
+    {
+        return (app()->getLocale() === 'ar' ? ($this->description_ar ?: $this->description_en) : ($this->description_en ?: $this->description_ar)) ?: null;
+    }
+
     /** Whole percent off, only when there is a real, higher old price. */
     public function discountPercent(): ?int
     {

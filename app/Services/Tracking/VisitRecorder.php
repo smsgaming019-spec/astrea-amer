@@ -77,20 +77,37 @@ class VisitRecorder
     }
 
     /** A click on a link that is not a page link (e.g. the Google review card). */
-    public function clickUrl(Request $request, Business $business, string $type, string $url): void
+    public function clickUrl(Request $request, Business $business, string $type, string $url, ?int $offerId = null): void
     {
         if ($business->is_demo || ! $this->shouldCount($request)) { // demo businesses never count
             return;
         }
 
-        $this->safely(function () use ($business, $type, $url) {
+        $this->safely(function () use ($business, $type, $url, $offerId) {
             $now = now();
             $click = new LinkClick;
             $click->forceFill([
-                'business_id' => $business->id, 'page_link_id' => null, 'link_type' => $type, 'link_url' => mb_substr($url, 0, 500),
+                'business_id' => $business->id, 'page_link_id' => null, 'offer_id' => $offerId, 'link_type' => $type, 'link_url' => mb_substr($url, 0, 500),
                 'clicked_at' => $now, 'local_date' => $now->copy()->setTimezone($business->timezone ?: config('app.timezone'))->toDateString(),
             ]);
             $this->tenant->forBusiness($business->id, fn () => $click->save());
+        });
+    }
+
+    /** Offers that were really on the visitor's screen (reported once per page view by page.js). */
+    public function offersShown(Request $request, Business $business, array $offerIds): void
+    {
+        if ($business->is_demo || ! $this->shouldCount($request)) {
+            return;
+        }
+
+        $this->safely(function () use ($business, $offerIds) {
+            $local = now($business->timezone ?: config('app.timezone'))->toDateString();
+            \Illuminate\Support\Facades\DB::table('offer_impressions')->upsert(
+                array_map(fn ($id) => ['business_id' => $business->id, 'offer_id' => $id, 'local_date' => $local, 'shown' => 1], $offerIds),
+                ['offer_id', 'local_date'],
+                ['shown' => \Illuminate\Support\Facades\DB::raw('shown + 1')],
+            );
         });
     }
 
