@@ -212,14 +212,41 @@ if (planWatch && planWatch.dataset.requestStatus === 'pending') {
 // 4. Cashier: refresh the waiting purchases every 6 s (paused while a request or a dialog is open).
 const claimsBox = document.querySelector('[data-claims-live]');
 if (claimsBox) {
+    // Staff phone page: say it when a new request arrives (sound and vibration where the phone allows it).
+    const alerts = claimsBox.hasAttribute('data-claims-alert');
+    const ids = () => [...claimsBox.querySelectorAll('[data-claim]')].map((c) => c.dataset.claim);
+    let known = new Set(ids());
+    const title = document.title;
+    const count = () => { if (alerts) document.title = ids().length ? `(${ids().length}) ${title}` : title; };
+    let audio;
+    if (alerts) document.addEventListener('pointerdown', () => { audio ??= new AudioContext(); audio.resume(); });
+    const chime = () => {
+        navigator.vibrate?.(200);
+        if (audio?.state !== 'running') return;
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.frequency.value = 880;
+        g.gain.setValueAtTime(0.2, audio.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.5);
+        o.connect(g).connect(audio.destination);
+        o.start(); o.stop(audio.currentTime + 0.5);
+    };
+    const offline = document.querySelector('[data-offline]');
+    count();
     const refresh = async () => {
         if (!document.hidden && !document.documentElement.dataset.busy && !dialog?.open) {
             try {
                 const r = await fetch(claimsBox.dataset.claimsLive, { headers: { Accept: 'text/html' }, cache: 'no-store' });
-                if (r.ok) claimsBox.innerHTML = await r.text();
-            } catch (e) { /* offline for a moment */ }
+                if (r.redirected || r.status === 401) { location.reload(); return; } // signed out
+                if (r.ok) {
+                    claimsBox.innerHTML = await r.text();
+                    if (alerts && ids().some((i) => !known.has(i))) chime();
+                    known = new Set(ids());
+                    count();
+                }
+                if (offline) offline.hidden = r.ok;
+            } catch (e) { if (offline) offline.hidden = false; }
         }
-        setTimeout(refresh, 6000);
+        setTimeout(refresh, alerts ? 4000 : 6000);
     };
     setTimeout(refresh, 6000);
 }

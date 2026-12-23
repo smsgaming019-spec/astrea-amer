@@ -460,6 +460,12 @@ class LoyaltyService
         return LoyaltyVisit::with('confirmer:id,name')->where('loyalty_customer_id', $customer->id)->orderByDesc('visited_at')->orderByDesc('id')->limit($limit)->get();
     }
 
+    /** The customer's prizes, newest first, with what happened to each one. */
+    public function rewards(Business $business, LoyaltyCustomer $customer, int $limit = 10)
+    {
+        return $this->tenant->forBusiness($business->id, fn () => LoyaltyReward::with('prize', 'code')->where('loyalty_customer_id', $customer->id)->orderByDesc('id')->limit($limit)->get());
+    }
+
     public function summary(LoyaltyCustomer $customer): array
     {
         [$cycle, $n] = $customer->progress();

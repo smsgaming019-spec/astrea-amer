@@ -1,6 +1,12 @@
 <x-loyalty-layout :business="$business" :colors="$colors" :logo="$logo" :title="__('loyalty.public.reward_title')">
     @php $decided = $reward->status !== 'awaiting_choice'; @endphp
-    <h1>{{ __('loyalty.public.reward_title') }}</h1>
+    @if ($decided)
+        <h1>{{ __('loyalty.public.reward_title') }}</h1>
+    @else
+        {{-- The seventh point: the seven stamps jump once, then the customer chooses. --}}
+        <h1 class="congrats">{{ __('loyalty.public.congrats', ['name' => $customer->name]) }}</h1>
+        <div class="stamps stamps--party" aria-hidden="true">@for ($i = 1; $i <= 7; $i++)<span class="stamp is-on" style="--i:{{ $i }}">{{ $i === 7 ? '★' : $i }}</span>@endfor</div>
+    @endif
 
     @if ($decided)
         <div class="prize-result" role="status">

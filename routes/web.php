@@ -38,6 +38,7 @@ Route::middleware('throttle:loyalty')->prefix('loyalty')->name('loyalty.')->grou
     Route::get('/tap/{token}', [LoyaltyController::class, 'tap'])->where('token', '[A-Za-z0-9]{40}')->name('tap');
     Route::get('/{slug}', [LoyaltyController::class, 'show'])->name('show');
     Route::post('/{slug}/register', [LoyaltyController::class, 'register'])->name('register');
+    Route::post('/{slug}/sign-in', [LoyaltyController::class, 'signIn'])->name('sign-in');
     Route::post('/{slug}/check-in', [LoyaltyController::class, 'checkIn'])->name('check-in');
     Route::post('/{slug}/pin', [LoyaltyController::class, 'changePin'])->name('pin');
     Route::get('/{slug}/reward', [LoyaltyController::class, 'reward'])->name('reward');
@@ -49,6 +50,8 @@ Route::middleware(['guest', 'throttle:public'])->group(function () {
     Route::get('/setup-password/{token}', [InitialPasswordController::class, 'show'])->name('password.setup');
     Route::post('/setup-password/{token}', [InitialPasswordController::class, 'store'])->name('password.setup.store');
 });
+
+Route::get('/staff/app.webmanifest', [App\Http\Controllers\StaffAppController::class, 'manifest'])->name('staff.manifest');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/home', HomeRedirectController::class)->name('home');
@@ -169,6 +172,12 @@ Route::middleware(['auth'])->group(function () {
     | Business dashboard (owner and staff). Tenant scope is set to the user's business before any
     | binding. Staff reach only what their permissions allow; some screens are owner-only.
     */
+    // ASTREA Staff: the counter screen on the employee's phone.
+    Route::middleware(['role:owner,staff', 'throttle:admin', 'feature:loyalty_card', 'permission:redemptions.redeem'])->prefix('staff')->name('staff.')->group(function () {
+        Route::get('/', [App\Http\Controllers\StaffAppController::class, 'show'])->name('home');
+        Route::get('/claims', [App\Http\Controllers\StaffAppController::class, 'claims'])->name('claims');
+    });
+
     Route::middleware(['role:owner,staff', 'throttle:admin'])->prefix('dashboard')->name('dashboard.')->group(function () {
         Route::get('/', DashboardHome::class)->name('home');
 

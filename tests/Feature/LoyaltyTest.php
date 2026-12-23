@@ -181,10 +181,10 @@ class LoyaltyTest extends TestCase
         $this->cashier();
     }
 
-    public function test_registration_needs_a_recent_tap(): void
+    public function test_registration_without_a_tap_opens_an_empty_card(): void
     {
-        $this->post(route('loyalty.register', $this->business->slug), ['name' => 'X', 'phone' => '+96170111222', 'pin' => '1234', 'pin_confirmation' => '1234'])->assertForbidden();
-        $this->assertSame(0, $this->in(fn () => LoyaltyCustomer::count()));
+        $this->post(route('loyalty.register', $this->business->slug), ['name' => 'Rana', 'phone' => '+96170111222', 'pin' => '1234', 'pin_confirmation' => '1234'])->assertSessionHas('loyalty_status', 'registered');
+        $this->assertSame([1, 0, 0], $this->in(fn () => [LoyaltyCustomer::count(), LoyaltyVisit::count(), \App\Models\LoyaltyClaim::count()]));
     }
 
     public function test_one_point_per_day_however_many_taps(): void

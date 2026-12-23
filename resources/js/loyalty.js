@@ -135,3 +135,10 @@ if (poll) {
     };
     setTimeout(check, 5000);
 }
+
+// Press a stamp to read its day.
+const stampInfo = document.querySelector('[data-stamp-info]');
+if (stampInfo) document.querySelectorAll('[data-stamp]').forEach((b) => b.addEventListener('click', () => {
+    stampInfo.textContent = b.dataset.stamp;
+    if (!reduced) b.animate([{ transform: 'scale(.86)' }, { transform: 'scale(1.06)' }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
+}));

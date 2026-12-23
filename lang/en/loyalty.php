@@ -1,7 +1,23 @@
 <?php
 
 return [
+    // ASTREA Staff phone page
+    'staff' => [
+        'title' => 'ASTREA Staff', 'none_text' => 'When a customer taps the loyalty card, their request appears here.',
+        'seventh' => 'This is the 7th point: the customer will play for a prize.',
+        'offline' => 'No connection. Requests appear again when the phone is back online.',
+        'dashboard' => 'Dashboard', 'open' => 'Open the staff phone page',
+        'open_hint' => 'Each employee signs in on their own phone and adds the page to the home screen.',
+    ],
     'public' => [
+        'signin_text' => 'Enter your phone number and PIN to see your points and prizes.',
+        'keep' => 'Keep me signed in on this phone to see my card. Collecting a point always needs my PIN.',
+        'open_card' => 'Open my card', 'sign_out' => 'Sign out', 'to_site' => 'Back to the website',
+        'signin_failed' => 'This phone number and PIN do not match. After 5 wrong tries, wait :minutes minutes or ask the staff.',
+        'how_point' => 'To collect a point, tap the loyalty card at the counter when you pay.',
+        'stamp_empty' => 'Point :n is still empty.', 'stamp_gift' => 'The seventh point opens your prize game.',
+        'prizes' => 'Your prizes', 'prize_game' => 'Prize game', 'prize_waiting' => 'Ready to play', 'prize_ready' => 'Ready to collect', 'prize_collected' => 'Collected :date',
+        'can_win' => 'What you can win', 'congrats' => 'Congratulations, :name!',
         'my_card' => 'My Loyalty Card', 'my_card_text' => 'See your points and prizes. Every 7th visit you play for a prize.',
         'title' => 'Loyalty card',
         'tap_title' => 'Tap the card to collect a point',
@@ -52,6 +68,7 @@ return [
         'show_code' => 'Show my code',
         'done' => 'Done',
         'status' => [
+            'registered' => 'You are registered. Tap the loyalty card at the counter to collect your first point.',
             'collected' => 'Purchase confirmed. Your point for today is added.',
             'pending' => 'Show your code to the cashier.',
             'rejected' => 'The cashier did not confirm a purchase. No point was added.',

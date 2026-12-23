@@ -741,3 +741,22 @@ html.night .editor-steps { background: rgb(28 25 26 / .94); }
 
 /* Event schedule: only the fields of the chosen repeat are shown. */
 .repeat:not(:has([value=weekly]:checked)) .repeat__weekly, .repeat:not(:has([value=monthly]:checked)) .repeat__monthly, .repeat:has([value=none]:checked) .repeat__times { display: none; }
+
+/* ASTREA Staff: one thumb, one decision. The code is the largest thing on the screen; Confirm is the only gold. */
+.staff { min-height: 100dvh; display: flex; flex-direction: column; }
+.staff-top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .85rem; padding: calc(env(safe-area-inset-top) + 1rem) 1.25rem 1rem; }
+.staff-logo { width: 3rem; height: 3rem; display: grid; place-items: center; overflow: hidden; border-radius: 10px; background: rgb(255 255 255 / .08); font-size: 1.25rem; font-weight: 600; }
+.staff-logo img { width: 100%; height: 100%; object-fit: contain; }
+.staff-main { flex: 1; width: 100%; max-width: 32rem; margin: 0 auto; padding: .5rem 1.25rem 2rem; }
+.staff-claim { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .9rem 1.1rem; padding: 1.25rem; margin-bottom: 1rem; border-radius: 16px; background: rgb(255 255 255 / .07); }
+.staff-claim > :is(form, .staff-claim__note) { grid-column: 1 / -1; }
+.staff-claim__code { font-size: 2.75rem; line-height: 1; font-weight: 700; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.staff-claim h2 { font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
+.staff-claim .btn, .staff-prize .btn { width: 100%; min-height: 3.25rem; justify-content: center; font-size: 1rem; }
+.staff-claim .staff-yes { min-height: 4rem; background: #C39956; border-color: #C39956; color: #231F20; font-size: 1.1rem; font-weight: 700; }
+.staff-claim__note { font-size: .9rem; }
+.staff-empty { padding: 4.5rem 1rem; text-align: center; }
+.staff-empty__title { font-size: 1.3rem; font-weight: 600; margin-bottom: .35rem; }
+.staff-prize { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgb(255 255 255 / .14); }
+.staff-prize h2 { font-weight: 600; margin-bottom: .75rem; }
+.staff-foot { display: flex; justify-content: space-between; padding: 1rem 1.25rem calc(env(safe-area-inset-bottom) + 1rem); font-size: .875rem; }

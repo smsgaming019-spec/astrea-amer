@@ -6,14 +6,13 @@ use App\Enums\BusinessStatus;
 use App\Models\Business;
 use App\Models\LoyaltyClaim;
 use App\Models\LoyaltyCustomer;
-use App\Models\Page;
-use App\Models\PageVersion;
 use App\Services\Loyalty\LoyaltyService;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -23,12 +22,18 @@ use Symfony\Component\HttpFoundation\Response;
  * The customer side of the loyalty card: tap → temporary URL → PIN → today's point → 7th visit game.
  * Uses the session only to bind the tap token and to remember a signed-in customer for 10 minutes.
  * The phone may remember the phone number (encrypted cookie); it never remembers the PIN.
+ *
+ * "My Loyalty Card" on the website (master brief, Phase 4): phone + PIN also open the card without a tap, and
+ * the phone may stay signed in to LOOK at it. That sign-in never gives a point: a point still needs a tap of
+ * the loyalty card, the PIN and the cashier.
  */
 class LoyaltyController extends Controller
 {
     private const CUSTOMER_MINUTES = 10;
 
-    private const TAP_GRACE_MINUTES = 10; // a fresh tap lets a new customer register
+    private const CARD_DAYS = 90; // how long a phone may stay signed in to look at the card
+
+    private const CARD_TRIES = 10; // wrong PINs a day, per phone number, when signing in without a tap
 
     private const DEVICE_COOKIE = 'astrea_dev';
 
@@ -45,7 +50,6 @@ class LoyaltyController extends Controller
         $business = $this->tenant->asPlatform(fn () => Business::find($tap->business_id));
         $key = $this->key($business);
         $request->session()->put("$key.token", $tap->id);
-        $request->session()->put("$key.tapped_at", now()->timestamp);
         $request->session()->forget("$key.customer");
 
         // A clean address: the token does not stay in the address bar or history.
@@ -60,6 +64,11 @@ class LoyaltyController extends Controller
         $customer = $this->sessionCustomer($request, $business);
         $token = $this->loyalty->liveToken($business, $request->session()->get("$key.token"), $request->session()->getId());
 
+        // Signed in to look at the card. A fresh tap always asks for the PIN again.
+        if (! $customer && ! $token) {
+            $customer = $this->cardCustomer($request, $business);
+        }
+
         // A purchase waiting for the cashier: show its code until it is confirmed, rejected or expired.
         $claim = $customer ? $this->sessionClaim($request, $business, $customer) : null;
         if ($claim && ! $claim->isLive()) {
@@ -73,8 +82,7 @@ class LoyaltyController extends Controller
             $claim !== null => 'waiting',
             $customer !== null => 'progress',
             $token !== null => $request->boolean('register') ? 'register' : 'pin',
-            $this->recentTap($request, $business) && $request->boolean('register') => 'register',
-            default => 'tap',
+            default => $request->boolean('register') ? 'register' : 'signin',
         };
 
         return response()->view('loyalty.show', $this->brand($business) + [
@@ -82,6 +90,9 @@ class LoyaltyController extends Controller
             'customer' => $customer,
             'summary' => $customer ? $this->tenant->forBusiness($business->id, fn () => $this->loyalty->summary($customer)) : null,
             'history' => $customer ? $this->tenant->forBusiness($business->id, fn () => $this->loyalty->history($customer)) : collect(),
+            'prizes' => $customer ? $this->loyalty->rewards($business, $customer) : collect(),
+            'canWin' => $customer ? $this->loyalty->availablePrizes($business)->where('is_no_prize', false) : collect(),
+            'hasTap' => $token !== null,
             'claim' => $claim,
             'rememberedPhone' => $this->rememberedPhone($request, $business),
             'expiresIn' => $token ? max(0, (int) floor(now()->diffInSeconds($token->expires_at, false))) : 0,
@@ -93,7 +104,6 @@ class LoyaltyController extends Controller
     {
         $business = $this->business($slug);
         $this->locale($request, $business);
-        abort_unless($this->recentTap($request, $business), 403);
 
         $data = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:80'],
@@ -112,6 +122,9 @@ class LoyaltyController extends Controller
         $device = $this->device($request, $business);
         $customer = $this->loyalty->register($business, $data['name'], $phone, $data['pin'], $device);
         $this->rememberPhone($business, $phone);
+        if (! $request->session()->has($this->key($business).'.token')) {
+            return $this->openCard($request, $business, $customer, $request->boolean('keep'), 'registered');
+        }
 
         return $this->collectAndShow($request, $business, $customer, $device);
     }
@@ -160,6 +173,38 @@ class LoyaltyController extends Controller
         return $this->collectAndShow($request, $business, $customer, $this->device($request, $business));
     }
 
+    /** Open "My Loyalty Card" without a tap: phone + PIN. Shows the card; never gives a point. */
+    public function signIn(Request $request, string $slug): RedirectResponse
+    {
+        $business = $this->business($slug);
+        $this->locale($request, $business);
+        $data = $request->validate(['phone' => ['nullable', 'string', 'max:24'], 'pin' => ['required', 'digits:4']]);
+        $phone = ($data['phone'] ?? null) ?: $this->rememberedPhone($request, $business);
+        if (! $phone) {
+            throw ValidationException::withMessages(['phone' => __('loyalty.public.phone_required')]);
+        }
+
+        // No tap is needed here, so a PIN could be guessed from anywhere: few wrong tries a day per phone number.
+        $limit = 'loyalty-card|'.$business->id.'|'.sha1(LoyaltyService::normalizePhone($phone));
+        [$customer, $reason] = RateLimiter::tooManyAttempts($limit, self::CARD_TRIES) ? [null, 'locked'] : $this->loyalty->authenticate($business, $phone, $data['pin']);
+        if ($reason !== 'ok') {
+            RateLimiter::hit($limit, 86400);
+            // One answer for every failure: from home, nobody can find out who has a card here.
+            throw ValidationException::withMessages(['pin' => __('loyalty.public.signin_failed', ['minutes' => $this->loyalty->settings($business)->pin_lock_minutes])]);
+        }
+        RateLimiter::clear($limit);
+        $this->rememberPhone($business, $customer->phone);
+        $request->session()->forget($this->key($business).'.token');
+        if ($customer->pin_is_temporary) {
+            $request->session()->put($this->key($business).'.change_pin', $customer->id);
+            $request->session()->put($this->key($business).'.keep', $request->boolean('keep'));
+
+            return redirect()->route('loyalty.show', $business->slug);
+        }
+
+        return $this->openCard($request, $business, $customer, $request->boolean('keep'));
+    }
+
     public function changePin(Request $request, string $slug): RedirectResponse
     {
         $business = $this->business($slug);
@@ -172,6 +217,10 @@ class LoyaltyController extends Controller
         $customer = $this->tenant->forBusiness($business->id, fn () => LoyaltyCustomer::findOrFail($id));
         $this->loyalty->changePin($customer, $data['pin']);
         $request->session()->forget("$key.change_pin");
+        $keep = (bool) $request->session()->pull("$key.keep", false);
+        if (! $request->session()->has("$key.token")) {
+            return $this->openCard($request, $business, $customer, $keep);
+        }
 
         return $this->collectAndShow($request, $business, $customer, $this->device($request, $business));
     }
@@ -180,7 +229,7 @@ class LoyaltyController extends Controller
     {
         $business = $this->business($slug);
         $this->locale($request, $business);
-        $customer = $this->sessionCustomer($request, $business);
+        $customer = $this->sessionCustomer($request, $business) ?? $this->cardCustomer($request, $business);
         if (! $customer) {
             return redirect()->route('loyalty.show', $business->slug);
         }
@@ -202,7 +251,7 @@ class LoyaltyController extends Controller
         $business = $this->business($slug);
         $this->locale($request, $business);
         $data = $request->validate(['game' => ['required', Rule::in(['wheel', 'scratch'])]]);
-        $customer = $this->sessionCustomer($request, $business);
+        $customer = $this->sessionCustomer($request, $business) ?? $this->cardCustomer($request, $business);
         abort_unless($customer, 403);
         $reward = $this->tenant->forBusiness($business->id, fn () => $this->loyalty->pendingReward($customer));
         abort_unless($reward, 404);
@@ -241,6 +290,7 @@ class LoyaltyController extends Controller
         $business = $this->business($slug);
         $request->session()->forget([$this->key($business).'.customer', $this->key($business).'.claim']);
         Cookie::queue(Cookie::forget('astrea_lp_'.$business->id));
+        Cookie::queue(Cookie::forget('astrea_card_'.$business->id));
 
         return redirect()->route('loyalty.show', $business->slug);
     }
@@ -299,11 +349,31 @@ class LoyaltyController extends Controller
         return $id ? $this->tenant->forBusiness($business->id, fn () => LoyaltyClaim::where('loyalty_customer_id', $customer->id)->find($id)) : null;
     }
 
-    private function recentTap(Request $request, Business $business): bool
+    private function openCard(Request $request, Business $business, LoyaltyCustomer $customer, bool $keep, ?string $status = null): RedirectResponse
     {
-        $at = (int) $request->session()->get($this->key($business).'.tapped_at', 0);
+        $request->session()->put($this->key($business).'.customer', ['id' => $customer->id, 'until' => now()->addMinutes(self::CUSTOMER_MINUTES)->timestamp]);
+        if ($keep) {
+            Cookie::queue('astrea_card_'.$business->id, $customer->id.'.'.$this->cardStamp($customer), 60 * 24 * self::CARD_DAYS, null, null, null, true, false, 'lax');
+        }
 
-        return $at > now()->subMinutes(self::TAP_GRACE_MINUTES)->timestamp;
+        return redirect()->route('loyalty.show', $business->slug)->with('loyalty_status', $status);
+    }
+
+    /** The customer this phone stays signed in as (encrypted cookie). A new or reset PIN, or a block, ends it at once. */
+    private function cardCustomer(Request $request, Business $business): ?LoyaltyCustomer
+    {
+        [$id, $stamp] = explode('.', (string) $request->cookie('astrea_card_'.$business->id), 2) + [1 => ''];
+        if (! ctype_digit($id)) {
+            return null;
+        }
+        $customer = $this->tenant->forBusiness($business->id, fn () => LoyaltyCustomer::where('status', 'active')->find((int) $id));
+
+        return $customer && ! $customer->pin_is_temporary && hash_equals($this->cardStamp($customer), $stamp) ? $customer : null;
+    }
+
+    private function cardStamp(LoyaltyCustomer $customer): string
+    {
+        return substr(hash_hmac('sha256', $customer->id.'|'.$customer->pin_hash, (string) config('app.key')), 0, 32);
     }
 
     private function device(Request $request, Business $business)
@@ -343,17 +413,7 @@ class LoyaltyController extends Controller
     /** The business's own branding from its published page (logo + colours). */
     private function brand(Business $business): array
     {
-        $settings = $this->tenant->forBusiness($business->id, function () use ($business) {
-            $page = Page::where('business_id', $business->id)->first();
-
-            return $page?->published_version_id ? (PageVersion::find($page->published_version_id)?->settings ?? []) : [];
-        });
-
-        return [
-            'business' => $business,
-            'colors' => ($settings['colors'] ?? []) + \App\Services\PageService::DEFAULT_COLORS,
-            'logo' => $settings['logo'] ?? null,
-        ];
+        return ['business' => $business] + app(\App\Services\PageService::class)->publishedBrand($business);
     }
 
     private function notice(?Business $business, string $message, int $status): Response

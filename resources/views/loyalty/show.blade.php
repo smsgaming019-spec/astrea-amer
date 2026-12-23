@@ -1,10 +1,31 @@
 <x-loyalty-layout :business="$business" :colors="$colors" :logo="$logo" :title="__('loyalty.public.title')">
     @php $status = session('loyalty_status'); $max = \App\Models\LoyaltyCustomer::VISITS_PER_REWARD; @endphp
 
-    @if ($state === 'tap')
-        <h1>{{ __('loyalty.public.tap_title') }}</h1>
-        <p class="intro">{{ __('loyalty.public.tap_text') }}</p>
+    @if ($state === 'signin')
+        {{-- Opened from the website or the QR code: look at the card. Never gives a point. --}}
+        <h1>{{ __('loyalty.public.my_card') }}</h1>
         @if ($status === 'expired')<p class="note" role="status">{{ __('loyalty.public.expired') }}</p>@endif
+        <p class="intro">{{ __('loyalty.public.signin_text') }}</p>
+        <form method="POST" action="{{ route('loyalty.sign-in', $business->slug) }}" class="form" data-busy-label="{{ __('loyalty.public.wait') }}">
+            @csrf
+            @if ($rememberedPhone)
+                <p class="who">{{ __('loyalty.public.phone_on_device', ['phone' => '•••'.substr($rememberedPhone, -3)]) }}</p>
+            @else
+                <label class="lbl" for="phone">{{ __('loyalty.public.phone') }}</label>
+                <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" class="field" value="{{ old('phone') }}" required dir="ltr">
+            @endif
+            @error('phone')<p class="err" role="alert">{{ $message }}</p>@enderror
+            @include('loyalty._pin', ['name' => 'pin', 'label' => __('loyalty.public.pin')])
+            <label class="consent"><input type="checkbox" name="keep" value="1" checked> <span>{{ __('loyalty.public.keep') }}</span></label>
+            <button type="submit" class="cta">{{ __('loyalty.public.open_card') }}</button>
+        </form>
+        <div class="alt">
+            <a href="{{ route('loyalty.show', [$business->slug, 'register' => 1]) }}">{{ __('loyalty.public.new_here') }}</a>
+            @if ($rememberedPhone)
+                <form method="POST" action="{{ route('loyalty.forget', $business->slug) }}">@csrf<button type="submit" class="linkish">{{ __('loyalty.public.not_me') }}</button></form>
+            @endif
+        </div>
+        <p class="fine">{{ __('loyalty.public.tap_text') }}</p>
 
     @elseif ($state === 'pin')
         <h1>{{ __('loyalty.public.pin_title') }}</h1>
@@ -45,6 +66,7 @@
             @include('loyalty._pin', ['name' => 'pin', 'label' => __('loyalty.public.choose_pin')])
             @include('loyalty._pin', ['name' => 'pin_confirmation', 'label' => __('loyalty.public.repeat_pin')])
             <p class="hint">{{ __('loyalty.public.pin_hint') }}</p>
+            @unless ($hasTap)<label class="consent"><input type="checkbox" name="keep" value="1" checked> <span>{{ __('loyalty.public.keep') }}</span></label>@endunless
             <button type="submit" class="cta">{{ __('loyalty.public.register') }}</button>
         </form>
         <div class="alt"><a href="{{ route('loyalty.show', $business->slug) }}">{{ __('loyalty.public.have_account') }}</a></div>
@@ -72,21 +94,48 @@
         @php $visits = $summary['visits']; $reward = $summary['reward']; @endphp
         <h1>{{ __('loyalty.public.hello', ['name' => $customer->name]) }}</h1>
         @if ($status)
-            <p @class(['result', 'result--ok' => in_array($status, ['collected', 'pending'], true)]) role="status">{{ __('loyalty.public.status.'.$status) }}</p>
+            <p @class(['result', 'result--ok' => in_array($status, ['collected', 'pending', 'registered'], true)]) role="status">{{ __('loyalty.public.status.'.$status) }}</p>
         @endif
-        <div class="stamps" role="img" aria-label="{{ __('loyalty.public.progress', ['n' => $visits, 'max' => $max]) }}">
-            @for ($i = 1; $i <= $max; $i++)
-                <span @class(['stamp', 'is-on' => $i <= $visits, 'is-new' => $status === 'collected' && $i === $visits, 'is-gift' => $i === $max])>{{ $i === $max ? '★' : $i }}</span>
-            @endfor
-        </div>
-        <p class="count">{{ __('loyalty.public.progress', ['n' => $visits, 'max' => $max]) }}</p>
+        @php $when = $history->where('cycle_no', $summary['cycle'])->keyBy('visit_no'); @endphp
+        {{-- The card itself. Pressing a collected stamp shows the day it was given. --}}
+        <section class="lcard" aria-label="{{ __('loyalty.public.my_card') }}">
+            <div class="stamps" role="group" aria-label="{{ __('loyalty.public.progress', ['n' => $visits, 'max' => $max]) }}">
+                @for ($i = 1; $i <= $max; $i++)
+                    @php $day = $i <= $visits && isset($when[$i]) ? __('loyalty.public.history_point', ['n' => $i]).': '.fmt_date($when[$i]->visited_at, false, $business->timezone) : null; @endphp
+                    <button type="button" @class(['stamp', 'is-on' => $i <= $visits, 'is-new' => $status === 'collected' && $i === $visits, 'is-gift' => $i === $max]) data-stamp="{{ $day ?? __($i === $max ? 'loyalty.public.stamp_gift' : 'loyalty.public.stamp_empty', ['n' => $i]) }}" aria-label="{{ $day ?? __('loyalty.public.history_point', ['n' => $i]) }}">{{ $i === $max ? '★' : $i }}</button>
+                @endfor
+            </div>
+            <p class="count">{{ __('loyalty.public.progress', ['n' => $visits, 'max' => $max]) }}</p>
+            <p class="stamp-info" data-stamp-info aria-live="polite">{{ $reward ? __('loyalty.public.reward_ready') : __('loyalty.public.next', ['n' => $max - $visits]) }}</p>
+        </section>
         @if ($reward)
             <div class="gift" data-celebrate>
                 <p class="gift-title">{{ __('loyalty.public.reward_ready') }}</p>
                 <a class="cta" href="{{ route('loyalty.reward', $business->slug) }}">{{ $reward->status === 'awaiting_choice' ? __('loyalty.public.play') : __('loyalty.public.show_code') }}</a>
             </div>
         @else
-            <p class="intro">{{ __('loyalty.public.next', ['n' => $max - $visits]) }}</p>
+            <p class="hint">{{ __('loyalty.public.how_point') }}</p>
+        @endif
+        @if ($prizes->isNotEmpty())
+            <section class="history" aria-labelledby="prizes-title">
+                <h2 id="prizes-title" class="lbl">{{ __('loyalty.public.prizes') }}</h2>
+                <ul>
+                    @foreach ($prizes as $p)
+                        <li><span>{{ $p->prize?->label ?? __('loyalty.public.prize_game') }}</span><span>
+                            @if ($p->status === 'awaiting_choice'){{ __('loyalty.public.prize_waiting') }}
+                            @elseif ($p->code?->status === 'issued'){{ __('loyalty.public.prize_ready') }}
+                            @elseif ($p->code?->status === 'redeemed'){{ __('loyalty.public.prize_collected', ['date' => fmt_date($p->code->redeemed_at, false, $business->timezone)]) }}
+                            @else{{ fmt_date($p->decided_at ?? $p->earned_at, false, $business->timezone) }}@endif
+                        </span></li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+        @if ($canWin->isNotEmpty())
+            <section class="history" aria-labelledby="win-title">
+                <h2 id="win-title" class="lbl">{{ __('loyalty.public.can_win') }}</h2>
+                <ul>@foreach ($canWin as $p)<li><span>{{ $p->label }}</span></li>@endforeach</ul>
+            </section>
         @endif
         @if ($history->isNotEmpty())
             <section class="history" aria-labelledby="history-title">
@@ -98,6 +147,6 @@
                 </ul>
             </section>
         @endif
-        <form method="POST" action="{{ route('loyalty.forget', $business->slug) }}" class="alt">@csrf<button type="submit" class="linkish">{{ __('loyalty.public.done') }}</button></form>
+        <form method="POST" action="{{ route('loyalty.forget', $business->slug) }}" class="alt">@csrf<button type="submit" class="linkish">{{ __('loyalty.public.sign_out') }}</button><a href="{{ route('page.show', $business->slug) }}">{{ __('loyalty.public.to_site') }}</a></form>
     @endif
 </x-loyalty-layout>

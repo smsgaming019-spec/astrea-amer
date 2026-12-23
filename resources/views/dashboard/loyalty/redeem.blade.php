@@ -2,6 +2,7 @@
 @php $max = \App\Models\LoyaltyCustomer::VISITS_PER_REWARD; @endphp
 <x-layouts.owner :title="__('loyalty.owner.nav.redeem')" :purpose="__('loyalty.owner.cashier_purpose')">
     @include('dashboard.loyalty._nav')
+    <p class="mb-8 text-[14px]"><a href="{{ route('staff.home') }}" class="font-medium">{{ __('loyalty.staff.open') }}</a> <span class="text-mute">{{ __('loyalty.staff.open_hint') }}</span></p>
 
     <section aria-labelledby="waiting-h">
         <h2 id="waiting-h" class="section-label border-b border-ink pb-2">{{ __('loyalty.owner.cashier_waiting') }}</h2>

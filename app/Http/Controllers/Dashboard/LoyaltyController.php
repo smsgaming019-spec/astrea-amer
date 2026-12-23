@@ -168,7 +168,7 @@ class LoyaltyController extends Controller
         $max = LoyaltyCustomer::VISITS_PER_REWARD;
         $status = $result['status'] === 'confirmed' && ($result['visits'] ?? 0) === $max ? 'confirmed_reward' : $result['status'];
 
-        return redirect()->route('dashboard.loyalty.redeem')->with(in_array($result['status'], ['confirmed'], true) ? 'success' : 'error', __('loyalty.owner.claim_status.'.$status, [
+        return $this->cashierScreen($request)->with(in_array($result['status'], ['confirmed'], true) ? 'success' : 'error', __('loyalty.owner.claim_status.'.$status, [
             'name' => $claim->customer?->name, 'n' => $result['visits'] ?? 0, 'max' => $max,
         ]));
     }
@@ -177,7 +177,7 @@ class LoyaltyController extends Controller
     {
         $done = $this->loyalty->reject($request->user()->business()->first(), $claim, $request->user());
 
-        return redirect()->route('dashboard.loyalty.redeem')->with($done ? 'success' : 'error', __('loyalty.owner.claim_status.'.($done ? 'rejected' : 'decided')));
+        return $this->cashierScreen($request)->with($done ? 'success' : 'error', __('loyalty.owner.claim_status.'.($done ? 'rejected' : 'decided')));
     }
 
     public function redeem(Request $request): RedirectResponse
@@ -185,13 +185,19 @@ class LoyaltyController extends Controller
         $data = $request->validate(['code' => ['required', 'string', 'max:20']]);
         $result = $this->loyalty->redeem($data['code'], $request->user());
 
-        return redirect()->route('dashboard.loyalty.redeem')->with('redeem_result', [
+        return $this->cashierScreen($request)->with('redeem_result', [
             'status' => $result['status'],
             'code' => $result['code']?->code,
             'prize' => $result['code']?->reward?->prize?->label,
             'customer' => $result['code']?->reward?->customer?->name,
             'at' => $result['code']?->redeemed_at?->toIso8601String(),
         ]);
+    }
+
+    /** Back to the screen the press came from: the dashboard or the staff phone page. */
+    private function cashierScreen(Request $request): RedirectResponse
+    {
+        return redirect()->route($request->input('screen') === 'staff' ? 'staff.home' : 'dashboard.loyalty.redeem');
     }
 
     public function review(Request $request): View

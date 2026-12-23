@@ -180,4 +180,16 @@ class PageService
 
         return $version;
     }
+
+    /** Logo and colours of the published page, for the customer and staff screens of the same business. */
+    public function publishedBrand(\App\Models\Business $business): array
+    {
+        $settings = app(\App\Support\Tenancy\TenantContext::class)->forBusiness($business->id, function () use ($business) {
+            $page = \App\Models\Page::where('business_id', $business->id)->first();
+
+            return $page?->published_version_id ? (\App\Models\PageVersion::find($page->published_version_id)?->settings ?? []) : [];
+        });
+
+        return ['colors' => ($settings['colors'] ?? []) + self::DEFAULT_COLORS, 'logo' => $settings['logo'] ?? null];
+    }
 }
