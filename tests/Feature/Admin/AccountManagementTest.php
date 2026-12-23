@@ -79,6 +79,18 @@ class AccountManagementTest extends TestCase
             ->assertSessionHasErrors(['email', 'business_id']);
     }
 
+    public function test_list_shows_one_card_per_account_and_no_edit_link_for_the_super_admin(): void
+    {
+        $staff = User::factory()->staff($this->business)->create(['name' => 'Card Person']);
+
+        $html = $this->get('/admin/accounts')->assertOk()->assertSee('Card Person')->assertSee($staff->email)
+            ->assertSee(route('admin.accounts.edit', $staff), false)
+            ->assertDontSee(route('admin.accounts.edit', $this->admin), false)
+            ->getContent();
+
+        $this->assertSame(User::count(), substr_count($html, 'class="biz-card biz-card--person"'));
+    }
+
     public function test_updates_staff_details_and_permissions(): void
     {
         $staff = User::factory()->staff($this->business)->create();

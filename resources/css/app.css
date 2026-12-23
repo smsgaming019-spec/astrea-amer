@@ -819,3 +819,8 @@ html.night .btn-sm { min-height: 2.5rem; font-size: 14px; }
 .biz-card__plan { max-width: 100%; margin-top: .15rem; font-size: 15.5px; color: var(--color-mute); }
 .biz-card__actions { display: flex; gap: .5rem; width: 100%; margin-top: auto; }
 .biz-card__actions .btn { flex: 1; min-width: 0; padding-inline: .5rem; }
+.biz-card--person .biz-card__logo { width: 80px; height: 80px; margin-bottom: .6rem; border-radius: 50%; font-size: 32px; }
+.biz-card--person .biz-card__name { font-size: 20px; }
+.biz-card__line { max-width: 100%; font-size: 15px; line-height: 1.5; color: var(--color-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.biz-card__role { color: #fff; }
+.biz-card__seen { font-size: 14px; }
