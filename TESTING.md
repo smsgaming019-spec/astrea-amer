@@ -50,3 +50,9 @@
 ## Honest limits
 - Session expiry is tested at the session-store level (sessions older than `SESSION_LIFETIME` are discarded) and by invalidating the session; Laravel's test client cannot fully simulate a browser waiting 2 hours.
 - Screens are tested for content and behaviour, not visual design.
+
+### NTAG 424 DNA: real card check (not done yet)
+1. Admin → Websites → the business → NTAG 424 box → Card programming data. Program one card with it.
+2. Tap twice: both open the loyalty card, with different addresses.
+3. Open the first address again (browser history or a copy sent to another phone): it must say the link was already used.
+Automated: `php artisan test tests/Feature/Ntag424Test.php`.

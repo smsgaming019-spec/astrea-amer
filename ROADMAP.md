@@ -43,7 +43,7 @@ Remaining website pages (Demos when bundles exist), performance budget review, f
 5. ASTREA Staff phone page (`/staff`) — first version DONE. The brief was cut off after "Employee name": the rest is WAITING for the owner.
 
 ## Later (ask first)
-Owner 3D logo preview in card-ordering flow. NTAG 424 DNA verification per business.
+Owner 3D logo preview in card-ordering flow.
 
 ## Postponed
 AI assistant, WhatsApp messaging, SMS, payment gateways.

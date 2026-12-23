@@ -75,6 +75,31 @@ return [
         'qr_print_caption' => 'Scan me',
     ],
 
+    'ntag424' => [
+        'title' => 'NTAG 424: loyalty card link',
+        'hint' => 'For NTAG 424 DNA cards only. It opens the loyalty card, and the card makes a new link on every tap: a used or copied link does not open again.',
+        'locked' => 'It starts working when the loyalty card is on in this plan.',
+        'none' => 'No NTAG 424 card has tapped yet.',
+        'chips' => '{1} 1 card in use. Last tap: :when.|[2,*] :n cards in use. Last tap: :when.',
+        'program' => 'Card programming data',
+        'program_title' => 'NTAG 424 programming: :name',
+        'program_purpose' => 'What to write on the NTAG 424 DNA cards of this business.',
+        'secret' => 'These keys are secret. Anyone who has them can make fake taps. Opening this page is recorded in the activity log.',
+        'local' => 'This link is a test address on this computer. Program the real cards only after the final domain is set, because the address is written on the card.',
+        'template' => 'Link to write on the card (the card replaces the zeros)',
+        'data_offset' => 'Encrypted data position (PICCData offset)', 'mac_offset' => 'Signature position (SDMMAC offset)', 'mac_input' => 'Signature input position (SDMMACInput offset)',
+        'key_master' => 'Key 0: master key', 'key_meta' => 'Key 1: SDM meta read key', 'key_file' => 'Key 2: SDM file read key',
+        'copy' => 'Copy', 'how' => 'How to program a card', 'back' => 'Back to the website',
+        'steps' => [
+            'Use a genuine NTAG 424 DNA card and a program that can set SDM and change AES keys, for example NXP TagXplorer with a USB reader.',
+            'Write the link above as the web address (URI record) of the card.',
+            'Turn on Secure Dynamic Messaging with the card ID and tap counter mirrored, encrypted, at the positions above.',
+            'Set meta read access to key 1, file read access to key 2, and write access to key 0.',
+            'Change keys 0, 1 and 2 to the values above. Do not lock the card before testing it.',
+            'Tap it twice: both taps must open the loyalty card, with a different link each time.',
+        ],
+    ],
+
     'links_card' => [
         'title' => 'NFC link and QR code',
         'lede' => 'Made automatically for this website. Both keep working after a new design, address or destination.',

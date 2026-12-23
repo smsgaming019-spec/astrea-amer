@@ -163,3 +163,11 @@
 .main-qr__img { flex: none; width: 132px; height: 132px; padding: 8px; background: #fff; border-radius: 12px; }
 .main-qr__url { margin: 0; font-family: var(--font-mono, ui-monospace, monospace); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; text-align: start; }
 @media (max-width: 420px) { .main-qr { flex-direction: column; } }
+
+/* NTAG 424 loyalty link: full width under the main link and QR code. */
+@media (min-width: 900px) { .main-link--424 { grid-column: 1 / -1; } }
+.ntag-data { display: grid; gap: 1rem; max-width: 52rem; }
+.ntag-data dt { font-size: 13px; color: var(--color-mute); }
+.ntag-data dd { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: .25rem 0 0; }
+.ntag-data code { overflow-wrap: anywhere; font-size: 15px; font-weight: 600; }
+.ntag-steps { list-style: decimal; padding-inline-start: 1.4rem; margin-top: 1rem; max-width: 46rem; display: grid; gap: .5rem; font-size: 14px; }

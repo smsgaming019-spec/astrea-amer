@@ -276,3 +276,9 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - Start MySQL from the XAMPP Control Panel before working.
 - Emails (setup links, password reset) go to `storage/logs/laravel.log` locally.
 - The scheduler must run in production (`php artisan schedule:run` every minute) for subscription warnings and locking.
+
+## NTAG 424 DNA loyalty link (2026-12-23)
+- Done: `/n/{code}` per business; signature check (AES-128 + CMAC, NXP AN12196), each tap address works once, older ones die; red "NTAG 424" box on the website page (admin and owner, AR/EN); programming page for the Super Admin only (audited, not cached); link previews do not use up a tap.
+- Verified: `Ntag424Test` (8 tests, incl. the published NXP example and RFC 4493), full suite 375/375, screens checked in EN/AR, desktop and phone. Backup #11 taken before the migration on the dev database.
+- NOT verified: a real NTAG 424 DNA card. Needs genuine cards programmed with the keys (SDM on). Program them only after the final domain is set.
+- Limit: if keys ever leak they cannot be changed from the dashboard yet; cards would need reprogramming anyway.

@@ -36,4 +36,6 @@
             </div>
         </div>
     </section>
+
+    @include('website._ntag424')
 </div>

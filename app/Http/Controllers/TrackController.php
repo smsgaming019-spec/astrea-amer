@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Enums\BusinessStatus;
 use App\Models\Business;
 use App\Models\NfcCard;
+use App\Models\Ntag424Link;
 use App\Models\Page;
 use App\Models\PageLink;
 use App\Models\QrCode;
 use App\Services\Loyalty\LoyaltyService;
+use App\Services\Loyalty\Ntag424Verifier;
 use App\Services\Tracking\VisitRecorder;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
@@ -18,12 +20,13 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Managed redirect addresses printed on cards and QR codes:
  *   /t/{uid}  NFC tap of a card        /q/{code} QR scan (stand-alone code, or the QR printed on a card)
+ *   /n/{code} NTAG 424 DNA loyalty tap (signed, works once)
  *   /l/{link} click on a page link
  * Always 302 + no-store: browsers must ask us every time, so destinations can change without reprogramming.
  */
 class TrackController extends Controller
 {
-    public function __construct(private TenantContext $tenant, private VisitRecorder $recorder, private LoyaltyService $loyalty)
+    public function __construct(private TenantContext $tenant, private VisitRecorder $recorder, private LoyaltyService $loyalty, private Ntag424Verifier $ntag424)
     {
     }
 
@@ -41,6 +44,41 @@ class TrackController extends Controller
         }
 
         return $this->resolve($request, $card, null, 'nfc', $counter, $previous);
+    }
+
+    /**
+     * NTAG 424 DNA loyalty card. The address is accepted once: its signature must be right and its tap counter
+     * newer than every earlier tap of that chip. A copied, shared or already used address opens nothing.
+     */
+    public function ntag424(Request $request, string $code): Response
+    {
+        $link = $this->tenant->asPlatform(fn () => Ntag424Link::where('code', strtolower($code))->first());
+        $business = $link ? $this->tenant->asPlatform(fn () => Business::find($link->business_id)) : null;
+        if (! $business || $business->status !== BusinessStatus::Active) {
+            return $this->inactive();
+        }
+        app()->setLocale(in_array($business->default_locale, ['en', 'ar'], true) ? $business->default_locale : 'en');
+
+        [$d, $m] = [$request->query('d'), $request->query('m')];
+        $tap = is_string($d) && is_string($m) ? $this->ntag424->read($link, $d, $m) : null;
+        if (! $tap) {
+            return $this->tapNotice($business, 'ntag_invalid');
+        }
+        // A link preview or a browser loading ahead must not use up the customer's tap.
+        if (! $request->isMethod('GET') || ! $this->recorder->shouldCount($request)) {
+            return response()->noContent()->header('Cache-Control', 'no-store');
+        }
+        if (! $this->ntag424->consume($business, $tap[0], $tap[1])) {
+            return $this->tapNotice($business, 'ntag_used');
+        }
+
+        return $this->loyaltyTap($request, $business, null, null, 'nfc', $tap[1], null);
+    }
+
+    private function tapNotice(Business $business, string $message): Response
+    {
+        return response()->view('public.card-notice', ['business' => $business, 'message' => __('loyalty.public.'.$message)], 403)
+            ->withHeaders(['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']);
     }
 
     public function qr(Request $request, string $code): Response

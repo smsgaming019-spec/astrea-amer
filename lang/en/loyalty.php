@@ -10,6 +10,8 @@ return [
         'open_hint' => 'Each employee signs in on their own phone and adds the page to the home screen.',
     ],
     'public' => [
+        'ntag_used' => 'This link was already used. Tap the loyalty card again with your phone.',
+        'ntag_invalid' => 'This link does not come from a tap. Tap the loyalty card with your phone.',
         'signin_text' => 'Enter your phone number and PIN to see your points and prizes.',
         'keep' => 'Keep me signed in on this phone to see my card. Collecting a point always needs my PIN.',
         'open_card' => 'Open my card', 'sign_out' => 'Sign out', 'to_site' => 'Back to the website',

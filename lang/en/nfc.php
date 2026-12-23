@@ -21,7 +21,7 @@ return [
     'purpose' => ['main_page' => 'Business page', 'loyalty' => 'Loyalty card'],
     'purpose_hint' => 'Loyalty cards need the business’s loyalty card feature unlocked.',
     'chip' => 'Chip',
-    'chip_hint' => 'NTAG215 for the large card, NTAG213 for the small card. NTAG 424 DNA is not supported yet.',
+    'chip_hint' => 'NTAG215 for the large card, NTAG213 for the small card. NTAG 424 DNA uses its own loyalty link, on the website page of the business.',
     'color_label' => 'Colour',
     'color' => ['black' => 'Black', 'white' => 'White'],
     'form_label' => 'Type',

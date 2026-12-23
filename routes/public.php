@@ -32,6 +32,8 @@ Route::permanentRedirect('/pricing', '/bundles#pricing');
 
 // Managed tracking addresses (cards, QR codes, page links). Must come before /{slug}.
 Route::get('/t/{uid}', [TrackController::class, 'nfc'])->where('uid', CodeGenerator::PATTERN)->name('track.nfc');
+// NTAG 424 DNA loyalty card: the chip adds a new signed ?d=…&m=… on every tap.
+Route::get('/n/{code}', [TrackController::class, 'ntag424'])->where('code', CodeGenerator::PATTERN)->name('track.ntag424');
 Route::get('/q/{code}', [TrackController::class, 'qr'])->where('code', CodeGenerator::PATTERN)->name('track.qr');
 Route::get('/l/{link}', [TrackController::class, 'link'])->whereNumber('link')->name('track.link');
 Route::post('/o/shown', [TrackController::class, 'offersShown'])->middleware('throttle:public')->name('track.offers-shown');

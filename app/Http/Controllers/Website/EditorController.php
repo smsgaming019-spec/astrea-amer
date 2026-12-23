@@ -14,6 +14,7 @@ use App\Services\AuditLogger;
 use App\Services\BusinessService;
 use App\Services\EntitlementService;
 use App\Services\Marketing\MarketingService;
+use App\Services\Loyalty\Ntag424Verifier;
 use App\Services\MediaService;
 use App\Services\PageService;
 use App\Services\Tracking\CardService;
@@ -79,6 +80,9 @@ class EditorController extends Controller
                 'widgets' => $renderer->widgets($business, $draft->settings ?? [], true),
                 'themes' => $this->websites->themes($business),
                 'siteLinks' => $this->cards->ensureWebsiteLinks($business),
+                'ntag424' => app(Ntag424Verifier::class)->ensureLink($business),
+                'ntag424Chips' => \App\Models\Ntag424Chip::get(),
+                'ntag424On' => $entitlements->isEnabled($business, 'loyalty_card'),
                 'counts' => $this->cards->sourceCounts($business),
                 'owners' => User::where('business_id', $business->id)->where('role', \App\Enums\Role::Owner)->get(),
                 'offers' => $entitlements->isEnabled($business, 'offers') ? Offer::with('media')->orderBy('sort')->orderBy('id')->get() : collect(),
@@ -87,6 +91,26 @@ class EditorController extends Controller
                 'r' => fn (string $name, array $params = []) => $this->route($business, $admin, $name, $params),
             ]);
         });
+    }
+
+    /** Super Admin only: the secret keys and settings for programming this business's NTAG 424 chips. Audited, never cached. */
+    public function ntag424(Request $request, Ntag424Verifier $verifier): Response
+    {
+        [$business, $admin] = $this->context($request);
+        abort_unless($admin, 403);
+        $link = $verifier->ensureLink($business);
+        $this->audit->log('loyalty.ntag424_keys_viewed', $business, actor: $request->user(), businessId: $business->id);
+        $at = Ntag424Verifier::offsets($link->template());
+
+        return response()->view('website.ntag424', [
+            'business' => $business,
+            'local' => ! str_starts_with($link->url(), 'https://'),
+            'rows' => [
+                'template' => $link->template(),
+                'data_offset' => $at['data'], 'mac_offset' => $at['mac'], 'mac_input' => $at['mac'],
+                'key_master' => $link->keys['master'], 'key_meta' => $link->keys['meta'], 'key_file' => $link->keys['file'],
+            ],
+        ])->header('Cache-Control', 'no-store, private');
     }
 
     /** The draft exactly as visitors would see it after publishing (editor-only placeholders included). */

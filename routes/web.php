@@ -67,6 +67,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/websites', [Admin\WebsiteController::class, 'index'])->name('websites.index');
         Route::get('/websites/create', [Admin\WebsiteController::class, 'create'])->name('websites.create');
         Route::post('/websites', [Admin\WebsiteController::class, 'store'])->name('websites.store');
+        Route::post('/websites/{business}/ntag424', [App\Http\Controllers\Website\EditorController::class, 'ntag424'])->whereNumber('business')->name('websites.ntag424');
         Route::prefix('/websites/{business}')->whereNumber('business')->name('websites.')->group(base_path('routes/website-editor.php'));
 
         Route::get('/businesses', [Admin\BusinessController::class, 'index'])->name('businesses.index');
