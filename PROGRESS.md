@@ -308,3 +308,8 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - Full width on computers (owner request): both dashboards fill the screen, bigger buttons, text, tables and menu tiles; public website content up to 104rem wide, bigger buttons. Checked at 1536×730, 1920×950 and 375 px.
 - Businesses page: one square card per business instead of a table (owner choice, shape 2): logo or first letter, name, current plan, status, Open page and Details. The owner's email and billing stay in Details; search still finds by email.
 - Accounts page: the same square cards (owner request): round first letter, name, email, role and business, last sign-in or "password not set", Business and Details buttons.
+
+## Tidy cards in both dashboards, motion drawings on the website (2026-12-24)
+- Every list page of both dashboards now shows one card per thing (`<x-cards>`, `<x-item>`), long logs show one strip per entry, tabs and filters are one row of pills (`<x-pill-tabs>`). Cards enter one by one and lift a little under the pointer; reduced motion shows them still. Tables stay only where rows are compared: plan comparison, invoice lines, offer statistics, event items.
+- Website: 11 small animated drawings (`<x-site.motion>`): six on the homepage ("What your customers see"), four on the steps of How it works, one per plan. They play only while on screen, have a pause button, and stand still with reduced motion.
+- Verified: full test suite, Chrome at 1366 and 375 px, Arabic and English. Not verified: a real phone.

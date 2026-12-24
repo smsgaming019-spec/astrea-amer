@@ -186,7 +186,27 @@
         </div>
     </section>
 
-    {{-- 6. Bundles teaser --}}
+    {{-- 6. What customers see: six small drawings that move --}}
+    <section class="section t-ink t-deep" data-theme="dark" aria-labelledby="moments-title" data-mo-group>
+        <div class="wrap">
+            <div class="head">
+                <h2 class="h2" id="moments-title">{{ __('web.home.moments_title') }}</h2>
+                <p class="lede">{{ __('web.home.moments_lede') }}</p>
+            </div>
+            <ul class="moments" role="list">
+                @foreach (__('web.home.moments') as $name => [$h, $p])
+                    <li class="moment">
+                        <x-site.motion :name="$name" />
+                        <h3>{{ $h }}</h3>
+                        <p>{{ $p }}</p>
+                    </li>
+                @endforeach
+            </ul>
+            <p class="moments__pause"><button class="pausebtn" type="button" data-mo-pause aria-pressed="false" hidden><span>{{ __('web.pause') }}</span></button></p>
+        </div>
+    </section>
+
+    {{-- 7. Bundles teaser --}}
     <section class="section t-ink" data-theme="dark" aria-labelledby="bundles-title">
         <div class="wrap bundles__grid">
             <div class="head">

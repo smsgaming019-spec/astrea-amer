@@ -2,6 +2,7 @@ import { initNav } from './site/modules/nav.js';
 import { mountPhones } from './site/modules/scene.js';
 import { initLottie } from './site/modules/lottie.js';
 import { initSmooth, initMagnetic, initSwitches } from './site/modules/feel.js';
+import { initMotions } from './site/modules/motions.js';
 import { $ } from './site/modules/env.js';
 
 const page = document.documentElement.dataset.page;
@@ -13,6 +14,7 @@ initSmooth();
 initMagnetic();
 initSwitches();
 initLottie();
+initMotions();
 // The 3D background behind the page loads on its own; without WebGL (or
 // with data saver on) the page keeps its plain dark surfaces.
 const stage = document.querySelector('[data-stage]');

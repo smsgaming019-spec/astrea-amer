@@ -21,7 +21,7 @@
         </div>
     </section>
 
-    <section class="section t-ink t-deep" data-theme="dark" id="features" aria-labelledby="ft-h">
+    <section class="section t-ink t-deep" data-theme="dark" id="features" aria-labelledby="ft-h" data-mo-group>
         <div class="wrap">
             <div class="head">
                 <p class="eyebrow">{{ __('web.bundles.features_eyebrow') }}</p>
@@ -39,8 +39,10 @@
                             @if ($demos[$plan->key] ?? null)
                                 <a class="link" href="{{ site_url('site.demos') }}#{{ $demos[$plan->key] }}"><span>{{ __('web.try_demo') }}</span><svg class="i-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
                             @endif
+                            @if ($scene = ['essential' => 'scan', 'growth' => 'poll', 'premium' => 'points'][$plan->key] ?? null)<x-site.motion :name="$scene" />@endif
                         </div>
-                        <p class="mt-1">{{ __('plans.tagline.'.$plan->key) }}</p>
+                        <div class="bundle__body">
+                        <p>{{ __('plans.tagline.'.$plan->key) }}</p>
                         @foreach (\App\Support\PlanCatalog::GROUPS as $group => $tier)
                             @continue($tier !== $plan->tier)
                             <p class="eyebrow mt-2">{{ __('plans.groups.'.$group) }}</p>
@@ -48,9 +50,11 @@
                                 @foreach (\App\Support\PlanCatalog::benefits()->where('group', $group) as $item)<li>{{ $item['text'] }}</li>@endforeach
                             </ul>
                         @endforeach
+                        </div>
                     </article>
                 @endforeach
             </div>
+            <p class="moments__pause"><button class="pausebtn" type="button" data-mo-pause aria-pressed="false" hidden><span>{{ __('web.pause') }}</span></button></p>
         </div>
     </section>
     <section class="section t-ink" data-theme="dark" aria-labelledby="tr-h">

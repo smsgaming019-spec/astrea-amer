@@ -33,6 +33,17 @@ class SiteTest extends TestCase
         }
     }
 
+    public function test_small_motion_drawings_show_with_a_pause_button(): void
+    {
+        foreach (['/' => 6, '/how-it-works' => 4, '/bundles' => 3] as $path => $count) {
+            foreach (['', '?lang=ar'] as $lang) {
+                $html = $this->get($path.$lang)->assertOk()->assertSee('data-mo-pause', false)->getContent();
+                $this->assertSame($count, substr_count($html, ' data-mo>'), $path.$lang);
+            }
+        }
+        $this->get('/?lang=ar')->assertSee(__('web.home.moments_title', [], 'ar'));
+    }
+
     public function test_arabic_links_keep_the_language(): void
     {
         $this->get('/?lang=ar')->assertSee(route('site.products').'?lang=ar', false);

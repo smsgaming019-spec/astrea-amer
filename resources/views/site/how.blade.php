@@ -29,18 +29,20 @@
         </div>
     </section>
 
-    <section class="section t-ink" data-theme="dark" aria-labelledby="st-h" style="padding-top:0">
+    <section class="section t-ink" data-theme="dark" aria-labelledby="st-h" style="padding-top:0" data-mo-group>
         <div class="wrap">
             <h2 class="h2" id="st-h">{{ __('web.how.steps_title') }}</h2>
             <ol class="steps">
                 @foreach (__('web.how.steps') as $i => [$h, $p])
                     <li class="step">
+                        <x-site.motion :name="['setup', 'build', 'ship', 'tap'][$i] ?? 'links'" />
                         <span class="step__n">{{ sprintf('%02d', $i + 1) }}</span>
                         <h3>{{ $h }}</h3>
                         <p>{{ $p }}</p>
                     </li>
                 @endforeach
             </ol>
+            <p class="moments__pause"><button class="pausebtn" type="button" data-mo-pause aria-pressed="false" hidden><span>{{ __('web.pause') }}</span></button></p>
         </div>
     </section>
 
