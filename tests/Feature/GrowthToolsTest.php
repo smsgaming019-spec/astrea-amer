@@ -231,6 +231,7 @@ class GrowthToolsTest extends TestCase
         auth()->logout();
         $this->withHeaders(self::UA)->post(route('engagement.poll.vote', $this->business->slug), ['poll' => $poll->id, 'option' => 0]);
         $this->travelTo(now()->addMonths(13));
+        config(['astrea.retention_months' => 12]); // off by default: everything is kept
         app(RetentionService::class)->prune();
         $this->assertSame(0, $this->in(fn () => PollVote::count()));
     }

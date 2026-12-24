@@ -31,7 +31,7 @@ return [
         'phone' => 'Phone number',
         'name_attr' => 'name',
         'phone_attr' => 'phone number',
-        'consent' => 'I agree that :business keeps my name and phone number for this draw (deleted automatically after :n months) and may call me if I win.',
+        'consent' => 'I agree that :business keeps my name and phone number for this draw and may call me if I win.',
         'join' => 'Join the draw',
         'joined' => 'You’re in. Good luck — if you win, the business will call you.',
         'result_already' => 'This phone number is already in this month’s draw.',

@@ -11,7 +11,7 @@ return [
     'no_revenue' => 'Nothing yet',
     'subscriptions' => 'Active plans',
     'taps_scans' => 'NFC taps · QR scans',
-    'taps_scans_hint' => 'Kept 12 months',
+    'taps_scans_hint' => 'All records are kept',
     'paid_invoices_hint' => 'Paid invoices',
 
     'action_title' => 'Action required',

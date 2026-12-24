@@ -11,7 +11,7 @@ return [
     'no_revenue' => 'لا شيء بعد',
     'subscriptions' => 'الخطط النشطة',
     'taps_scans' => 'لمسات NFC · مسحات QR',
-    'taps_scans_hint' => 'محفوظة 12 شهراً',
+    'taps_scans_hint' => 'كل السجلات محفوظة',
     'paid_invoices_hint' => 'فواتير مدفوعة',
 
     'action_title' => 'إجراءات مطلوبة',

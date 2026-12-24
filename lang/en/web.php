@@ -478,7 +478,7 @@ return [
                 ['What we collect', [
                     'Business accounts: name, email address, password (stored scrambled, never readable), the two-step verification key, and a record of sign-ins with a scrambled form of the network address.',
                     'Anyone who opens a business page by tap, scan or link: the time, which card, code or link was used, the browser type, and a scrambled code made from the network address and device that changes every day. This lets us count visits honestly without knowing who you are.',
-                    'Loyalty card customers: name, phone number, a 4-digit PIN (stored scrambled, never readable), visits, points and prizes. Location only if the business turns it on, and only when you allow it in your browser. If you say yes to a business\'s offers, the notification address your phone gives us, until you stop them. Notifications travel encrypted through the service of your browser (Google, Apple, Mozilla or Microsoft), and we record that you opened one (deleted after 12 months).',
+                    'Loyalty card customers: name, phone number, a 4-digit PIN (stored scrambled, never readable), visits, points and prizes. Location only if the business turns it on, and only when you allow it in your browser. If you say yes to a business\'s offers, the notification address your phone gives us, until you stop them. Notifications travel encrypted through the service of your browser (Google, Apple, Mozilla or Microsoft), and we record that you opened one.',
                     'Monthly draw: name and phone number. Surveys and polls: your answers, linked only to a scrambled device code so the same phone cannot vote twice.',
                     'The ASTREA website you are reading sets no cookies and collects nothing about you.',
                 ]],
@@ -495,7 +495,7 @@ return [
                     'The ASTREA website: none. Dashboards, sign-in and loyalty pages use one necessary session cookie, to keep you signed in and to make sure a card tap cannot be reused. There are no tracking or advertising cookies.',
                 ]],
                 ['How long we keep it', [
-                    'Visits, link clicks, survey answers and draw entries are deleted automatically after 12 months.',
+                    'Visits, link clicks, survey answers and draw entries are kept without a time limit. You can ask for your own records to be deleted.',
                     'Loyalty records stay while the business uses its loyalty card, or until you ask for them to be deleted. Account data stays while the account exists. Backups are replaced on a regular cycle.',
                 ]],
                 ['How we protect it', [

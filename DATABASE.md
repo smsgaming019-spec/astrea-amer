@@ -87,7 +87,7 @@ Campaigns never overwrite base page settings: the public page is computed as *ba
 **events** (added part 3): repeat_days (`1,2,…` ISO weekdays, null = no weekly repeat), daily_start, daily_end (local times; end before start = crosses midnight).
 **offers** (added part 3): link_url (menu item, opened through `/o/{id}`), published_at (first time published; null + inactive = Draft).
 **polls**: id, business_id, question_en/ar, options (json list of {en, ar}), status `draft|open|closed`, opened_at, closes_at (optional auto close), closed_at, created_by, timestamps. Max 50 per business; one open at a time.
-**poll_votes**: id, business_id, poll_id, option (index), device_hash (HMAC, never the raw cookie), local_date, voted_at. Unique (poll_id, device_hash). Deleted after 12 months.
+**poll_votes**: id, business_id, poll_id, option (index), device_hash (HMAC, never the raw cookie), local_date, voted_at. Unique (poll_id, device_hash).
 **coupons**, **coupon_redemptions**: reserved. **Not created until coupons are approved.**
 
 ## 8. Bundle Three — Reviews and engagement [P5]
@@ -106,7 +106,7 @@ Review-link taps are stored in **link_clicks** with `link_type = google_review` 
 **idempotency_keys**: id, key (unique), scope, actor, response_code, created_at. Blocks duplicate submits on points/prizes/redemptions/entries.
 **backups** (built Phase 7): id, type (`database|files`), path (file name inside the protected backup folder), size, checksum (sha256), status (`running|done|failed`), error, started_at, finished_at, triggered_by (null = scheduler), restored_at, restored_by (console user).
 
-**Retention (owner decision 2026-12-17):** page_visits, link_clicks, survey_responses and draw_entries are deleted after 12 months (`config('astrea.retention_months')`, nightly `astrea:retention:prune`). Draw rows keep month, prize and entries_at_draw; winner_entry_id is cleared. Loyalty tables are not affected.
+**Retention (owner decision 2026-12-24):** every record is kept; nothing is deleted automatically (`config('astrea.retention_months')` is null). `astrea:retention:prune` stays as a manual tool that does nothing until a number of months is set.
 
 **Timestamp note (Phase 7):** with `explicit_defaults_for_timestamp=OFF`, MariaDB gives the first NOT NULL timestamp column of a table `ON UPDATE CURRENT_TIMESTAMP`. Migration `2026_12_23_100200` removes it from admin_previews.started_at, backups.started_at, initial_password_tokens.expires_at, link_clicks.clicked_at, page_visits.visited_at, subscriptions.starts_at; a test keeps it that way.
 **jobs**, **failed_jobs**, **cache**: Laravel standard.
@@ -114,7 +114,7 @@ Review-link taps are stored in **link_clicks** with `link_type = google_review` 
 ## 10. Master brief additions (2026-12-23)
 - `menu_categories`, `menu_items` (business_id, names/descriptions EN+AR, price, media, sold out, sort); `businesses.opening_hours` json; `offers.menu_item_id`, `event_offers.menu_item_id`.
 - `events.repeat_month_days` ("1,15"); `campaigns.kind`; `offers.description_en/ar`.
-- `offer_impressions` (offer_id + local_date unique, `shown` counter; deleted after 12 months); `link_clicks.offer_id`.
+- `offer_impressions` (offer_id + local_date unique, `shown` counter); `link_clicks.offer_id`.
 - `loyalty_settings.card_design` json (look of the loyalty card, set by the Super Admin).
 - `push_subscriptions` (one consenting phone: business, customer, endpoint, unique endpoint_hash, keys; deleted when stopped or gone); `push_messages` (title, body, look json, image, audience, status scheduled|sending|sent|cancelled|missed, send_at, sent_at); `push_deliveries` (message + phone unique, token, status pending|sent|gone|failed, opened_at; deleted after 12 months).
 

@@ -159,6 +159,7 @@ class GrowthMeasurementTest extends TestCase
 
     public function test_old_offer_counters_are_deleted_with_the_visits(): void
     {
+        config(['astrea.retention_months' => 12]); // off by default: everything is kept
         $offer = $this->offer();
         $this->withHeaders(self::UA)->post(route('track.offers-shown'), ['ids' => $offer->id]);
         $this->travel(13)->months();

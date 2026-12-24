@@ -6,8 +6,9 @@ use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Deletes customer and visitor records older than the retention period
- * (owner decision 2026-12-17: 12 months). Runs daily from the scheduler.
+ * Deletes customer and visitor records older than `astrea.retention_months`.
+ * Off (owner decision 2026-12-24): the setting is null, so everything is kept
+ * and prune() deletes nothing. It is not scheduled.
  *
  * - page_visits / link_clicks: by the moment of the visit or click.
  * - survey_responses: by the moment the answer was sent.
@@ -22,15 +23,22 @@ class RetentionService
 
     public function __construct(private AuditLogger $audit) {}
 
-    public function cutoff(): \Illuminate\Support\Carbon
+    /** Null when records are kept without a time limit. */
+    public function cutoff(): ?\Illuminate\Support\Carbon
     {
-        return now()->subMonthsNoOverflow(max(1, (int) config('astrea.retention_months')));
+        $months = (int) config('astrea.retention_months');
+
+        return $months > 0 ? now()->subMonthsNoOverflow($months) : null;
     }
 
     /** @return array<string,int> rows deleted per table */
     public function prune(): array
     {
         $cutoff = $this->cutoff();
+        if ($cutoff === null) {
+            return [];
+        }
+
         $counts = [
             'link_clicks' => $this->deleteOlder('link_clicks', 'clicked_at', $cutoff),
             'page_visits' => $this->deleteOlder('page_visits', 'visited_at', $cutoff),

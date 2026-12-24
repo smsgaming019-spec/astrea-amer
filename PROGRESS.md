@@ -1,9 +1,9 @@
 # PROGRESS.md
 
-_Last updated: 2026-12-23_
+_Last updated: 2026-12-24_
 
 ## Current phase
-**Unified brief, all 6 parts done and verified — waiting for the owner's review.** Nothing is deployed.
+**Unified brief, all 6 parts done and verified — waiting for the owner's review.** Online at https://astrea-x.com (Hostinger) since 2026-12-24.
 
 Brief parts: 1 Plans ✔ · 2 Website editor + automatic NFC/QR ✔ · 3 Growth tools ✔ · 4 Premium loyalty (cashier-confirmed) ✔ · 5 Super Admin Overview, Websites list, NFC/QR controls ✔ · 6 Black/ivory/gold design, GSAP, plan illustrations ✔.
 
@@ -202,7 +202,10 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - **Bug fixed (older, found during QA)**: MariaDB silently made six timestamp columns update to “now” on every row change — including `subscriptions.starts_at`. Fixed by migration + regression test. Dev data checked: no subscription had been edited, nothing was damaged.
 - DEPLOYMENT.md rewritten as a full launch checklist (domain first — cards store fixed addresses — server, env, install, scheduler, updates, backups, email, security checklist, performance budget).
 
-## Done — Data retention (owner decision 2026-12-17: 12 months)
+## Changed 2026-12-24 — Old data is kept
+- Owner decision: nothing is deleted automatically any more. The nightly deletion is out of the scheduler, `retention_months` is null, and the owner, customer and privacy texts say records are kept. Replaces the section below.
+
+## Replaced — Data retention (owner decision 2026-12-17: 12 months)
 - Visits, link clicks, survey answers and draw entries older than 12 months are deleted automatically every night at 04:00 (`php artisan astrea:retention:prune`, period in `config/astrea.php` `retention_months`). Draw entries go by whole draw month; the draw and its prize stay, the winner link is cleared. Loyalty records are not affected. Each run with deletions is written to the activity log.
 - Owners are told on Visits, Survey and Monthly draw screens; customers see it in the draw consent line.
 

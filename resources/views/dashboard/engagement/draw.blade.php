@@ -22,7 +22,7 @@
             <label class="flex gap-2 items-center mt-4 text-[14px]"><input type="hidden" name="show_draw_card" value="0"><input type="checkbox" name="show_draw_card" value="1" @checked(old('show_draw_card', $showCard))> {{ __('engagement.owner.show_draw_card') }}</label>
             <div class="mt-6"><button type="submit" class="btn">{{ __('engagement.owner.save') }}</button></div>
         </form>
-        <p class="hint mt-6">{{ __('engagement.owner.draw_independent') }} {{ __('owner.retention_draw', ['n' => config('astrea.retention_months')]) }}</p>
+        <p class="hint mt-6">{{ __('engagement.owner.draw_independent') }} {{ __('owner.retention_draw') }}</p>
     </section>
 
     <div class="mt-12">

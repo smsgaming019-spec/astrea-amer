@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-/** Owner decision 2026-12-17: visits, link clicks, survey answers and draw entries are kept 12 months. */
+/** Owner decision 2026-12-24: every record is kept. The deletion tool works only when a period is set, and is never scheduled. */
 class RetentionTest extends TestCase
 {
     use RefreshDatabase;
@@ -64,8 +64,24 @@ class RetentionTest extends TestCase
         return $id;
     }
 
-    public function test_records_older_than_twelve_months_are_deleted_and_newer_kept(): void
+    public function test_old_records_are_kept_by_default(): void
     {
+        $this->assertNull(config('astrea.retention_months'));
+        $this->click('2020-01-01 10:00:00', $this->visit('2020-01-01 10:00:00'));
+        $draw = $this->draw('2020-01', 2);
+
+        $this->artisan('astrea:retention:prune')->assertSuccessful();
+
+        $this->assertSame(1, DB::table('page_visits')->count());
+        $this->assertSame(1, DB::table('link_clicks')->count());
+        $this->assertSame(2, DB::table('draw_entries')->where('draw_id', $draw)->count());
+        $this->assertNotNull(DB::table('draws')->find($draw)->winner_entry_id);
+        $this->assertFalse(AuditLog::where('action', 'retention.pruned')->exists());
+    }
+
+    public function test_with_a_period_set_older_records_are_deleted_and_newer_kept(): void
+    {
+        config(['astrea.retention_months' => 12]);
         $oldVisit = $this->visit('2025-11-30 10:00:00');
         $this->visit('2025-12-18 10:00:00');
         $this->click('2025-12-01 10:00:00', $oldVisit);
@@ -98,6 +114,7 @@ class RetentionTest extends TestCase
 
     public function test_loyalty_records_are_not_touched_and_nothing_logged_when_nothing_old(): void
     {
+        config(['astrea.retention_months' => 12]);
         $this->visit('2026-12-01 10:00:00');
         $loyalty = DB::table('loyalty_customers')->count();
 
@@ -108,12 +125,17 @@ class RetentionTest extends TestCase
         $this->assertFalse(AuditLog::where('action', 'retention.pruned')->exists());
     }
 
-    public function test_it_is_scheduled_daily_and_owners_are_told(): void
+    public function test_no_deletion_is_scheduled_and_no_text_promises_one(): void
     {
         $events = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())->map->command->implode(' ');
-        $this->assertStringContainsString('astrea:retention:prune', $events);
-        $this->assertSame(12, config('astrea.retention_months'));
-        $this->assertStringContainsString('12', __('owner.retention_visits', ['n' => 12]));
-        $this->assertStringContainsString('12', __('engagement.public.consent', ['business' => 'X', 'n' => 12], 'ar'));
+        $this->assertStringNotContainsString('astrea:retention:prune', $events);
+        $this->assertStringContainsString('astrea:backup', $events);
+        foreach (['en', 'ar'] as $locale) {
+            foreach (['owner.retention_visits', 'owner.retention_survey', 'owner.retention_draw', 'engagement.public.consent'] as $key) {
+                $text = __($key, [], $locale);
+                $this->assertStringNotContainsString(':n', $text);
+                $this->assertDoesNotMatchRegularExpression('/deleted automatically|تلقائي/u', $text);
+            }
+        }
     }
 }

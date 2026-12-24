@@ -126,9 +126,9 @@ return [
     'nav_engagement' => 'Reviews & draw',
     'nav_loyalty' => 'Loyalty',
     'nav_analytics' => 'Visits',
-    'retention_visits' => 'Visit and click records are deleted automatically after :n months. Download a CSV if you need them longer.',
-    'retention_survey' => 'Answers are deleted automatically after :n months.',
-    'retention_draw' => 'Entries (names and phone numbers) are deleted automatically :n months after the draw month; the draw and its prize stay in the history.',
+    'retention_visits' => 'Visit and click records are kept. You can also download them as a CSV file.',
+    'retention_survey' => 'Answers are kept.',
+    'retention_draw' => 'Entries (names and phone numbers), the draw and its prize are kept in the history.',
     'unlock_steps_label' => 'How a bundle is unlocked',
     'unlock_steps' => [
         'Try the demo with sample data.',

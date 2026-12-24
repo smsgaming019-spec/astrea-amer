@@ -91,7 +91,7 @@ export const dyn = {
     'e.prize.v': 'A gift voucher',
     'e.name': 'Your name',
     'e.phone': 'Phone number',
-    'e.consent': 'I agree that :business keeps my name and phone number for this draw (deleted automatically after :n months) and may call me if I win.',
+    'e.consent': 'I agree that :business keeps my name and phone number for this draw and may call me if I win.',
     'e.join': 'Join the draw',
     'e.joined': 'You’re in. Good luck. If you win, the business will call you.',
     'e.dup': 'This phone number is already in this month’s draw.',

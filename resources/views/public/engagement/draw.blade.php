@@ -22,7 +22,7 @@
             <label class="lbl" for="d-phone">{{ __('engagement.public.phone') }}</label>
             <input id="d-phone" name="phone" type="tel" class="field" dir="ltr" value="{{ old('phone') }}" maxlength="24" autocomplete="tel" inputmode="tel" required>
             @error('phone')<p class="err" role="alert">{{ $message }}</p>@enderror
-            <label class="consent"><input type="checkbox" name="consent" value="1" required> <span>{{ __('engagement.public.consent', ['business' => $business->label, 'n' => config('astrea.retention_months')]) }}</span></label>
+            <label class="consent"><input type="checkbox" name="consent" value="1" required> <span>{{ __('engagement.public.consent', ['business' => $business->label]) }}</span></label>
             @error('consent')<p class="err" role="alert">{{ $message }}</p>@enderror
             <button class="cta" type="submit">{{ __('engagement.public.join') }}</button>
         </form>

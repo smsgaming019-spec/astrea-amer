@@ -565,7 +565,7 @@ function engagementDemo() {
             ${field('d-phone', t('e.phone'), 'tel', S.form?.phone, S.errors.phone)}
             <label style="display:flex;gap:.5rem;align-items:flex-start;font-size:.72rem;margin-top:.8rem;line-height:1.4">
               <input type="checkbox" id="d-consent" ${S.form?.consent ? 'checked' : ''} style="width:20px;height:20px;flex:none;margin-top:2px" ${S.errors.consent ? 'aria-describedby="d-consent-err" aria-invalid="true"' : ''}>
-              <span>${esc(t('e.consent', { business: t('business'), n: document.documentElement.dataset.retention || 12 }))}</span></label>
+              <span>${esc(t('e.consent', { business: t('business') }))}</span></label>
             ${S.errors.consent ? `<p id="d-consent-err" style="color:#a3261f;font-size:.75rem;margin-top:.25rem">${esc(S.errors.consent)}</p>` : ''}
             ${S.errors.dup ? `<p style="color:#a3261f;font-size:.75rem;margin-top:.5rem">${esc(S.errors.dup)}</p>` : ''}
             <p style="margin-top:12px"><button class="pg-btn" type="submit">${esc(t('e.join'))}</button></p>

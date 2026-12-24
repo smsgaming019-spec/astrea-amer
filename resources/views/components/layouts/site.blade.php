@@ -11,7 +11,7 @@
     $desc = $description ?? __('web.meta_description');
 @endphp
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ $ar ? 'rtl' : 'ltr' }}" class="no-js" data-page="{{ $jsPage }}" data-retention="{{ (int) config('astrea.retention_months') }}" @if($embed) data-embed @endif>
+<html lang="{{ app()->getLocale() }}" dir="{{ $ar ? 'rtl' : 'ltr' }}" class="no-js" data-page="{{ $jsPage }}" @if($embed) data-embed @endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
