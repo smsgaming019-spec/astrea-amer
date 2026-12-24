@@ -18,7 +18,7 @@ return [
     'keep_unassigned' => 'Keep in stock (not assigned)',
     'assign_hint' => 'Stock cards can be assigned later. A card in stock opens a neutral "not active" page.',
     'purpose_label' => 'Use',
-    'purpose' => ['main_page' => 'Business page', 'loyalty' => 'Loyalty card'],
+    'purpose' => ['main_page' => 'Business page', 'loyalty' => 'Loyalty card', 'business_card' => 'Business card'],
     'purpose_hint' => 'Loyalty cards need the business’s loyalty card feature unlocked.',
     'chip' => 'Chip',
     'chip_hint' => 'NTAG215 for the large card, NTAG213 for the small card. NTAG 424 DNA uses its own loyalty link, on the website page of the business.',

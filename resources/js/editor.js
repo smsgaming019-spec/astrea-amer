@@ -201,7 +201,7 @@ if (root) {
             dirty.delete(form);
             if (data.reload) {
                 dirty.clear();
-                window.location.hash = form.closest('[data-step]') ? 'step-' + form.closest('[data-step]').dataset.step : '';
+                window.location.hash = data.focus_id ? data.focus_id : form.closest('[data-step]') ? 'step-' + form.closest('[data-step]').dataset.step : '';
                 window.location.reload();
                 return true;
             }

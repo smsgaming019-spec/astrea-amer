@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class NfcCard extends Model
 {
-    public const PURPOSES = ['main_page', 'loyalty'];
+    public const PURPOSES = ['main_page', 'loyalty', 'business_card'];
 
     public const CHIPS = ['ntag213', 'ntag215', 'ntag424'];
 
@@ -49,7 +49,7 @@ class NfcCard extends Model
 
     protected function casts(): array
     {
-        return ['assigned_at' => 'datetime', 'last_chip_counter' => 'integer', 'is_website_link' => 'boolean'];
+        return ['assigned_at' => 'datetime', 'last_chip_counter' => 'integer', 'is_website_link' => 'boolean', 'is_business_card_link' => 'boolean'];
     }
 
     public function business(): BelongsTo

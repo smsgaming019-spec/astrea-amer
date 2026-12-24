@@ -12,6 +12,12 @@ class QrCode extends Model
 
     protected $guarded = ['*'];
 
+    /** Its label, or what it is for. */
+    public function title(): string
+    {
+        return $this->label ?: ($this->purpose === 'main_page' ? __('nfc.owner.main_qr') : __('nfc.purpose.'.$this->purpose));
+    }
+
     public function url(): string
     {
         return route('track.qr', $this->code);

@@ -54,12 +54,19 @@ Route::get('/_sandbox/draft/{version}', [PublicPageController::class, 'draftEmbe
 Route::get('/_card/{business}/{key}/{path}', [SiteFileController::class, 'card'])
     ->where(['business' => '[0-9]+', 'key' => '[a-f0-9-]{36}', 'path' => '.+'])->name('card.file');
 
+// Uploaded business card screen of a business (website editor, step 1), sandboxed.
+Route::get('/_bcard/{business}/{key}/{path}', [SiteFileController::class, 'businessCard'])
+    ->where(['business' => '[0-9]+', 'key' => '[a-f0-9-]{36}', 'path' => '.+'])->name('business-card.file');
+
 // The full digital menu of a business.
 Route::get('/menu/{slug}', [PublicPageController::class, 'menu'])
     ->where('slug', PublicPageController::SLUG_PATTERN)->name('menu.show');
 
 Route::get('/{slug}/embed', [PublicPageController::class, 'embed'])
     ->where('slug', PublicPageController::SLUG_PATTERN)->name('page.embed');
+
+Route::get('/{slug}/card', [PublicPageController::class, 'card'])
+    ->where('slug', PublicPageController::SLUG_PATTERN)->name('page.card');
 
 Route::get('/{slug}', [PublicPageController::class, 'show'])
     ->where('slug', PublicPageController::SLUG_PATTERN)->name('page.show');

@@ -67,6 +67,8 @@ class EditorController extends Controller
             $published = $page->published_version_id ? PageVersion::find($page->published_version_id) : null;
             $plan = $entitlements->currentPlan($business);
 
+            $cardLinks = $this->cards->ensureBusinessCardLinks($business);
+
             return view('website.editor', [
                 'business' => $business,
                 'admin' => $admin,
@@ -80,6 +82,8 @@ class EditorController extends Controller
                 'widgets' => $renderer->widgets($business, $draft->settings ?? [], true),
                 'themes' => $this->websites->themes($business),
                 'siteLinks' => $this->cards->ensureWebsiteLinks($business),
+                'cardLinks' => $cardLinks,
+                'cardCounts' => $this->cards->businessCardCounts($business, $cardLinks),
                 'ntag424' => app(Ntag424Verifier::class)->ensureLink($business),
                 'ntag424Chips' => \App\Models\Ntag424Chip::get(),
                 'ntag424On' => $entitlements->isEnabled($business, 'loyalty_card'),

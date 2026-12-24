@@ -75,6 +75,28 @@ return [
         'qr_print_caption' => 'Scan me',
     ],
 
+    'bcard' => [
+        'title' => 'Business card',
+        'lede' => 'Its own NFC link and QR code, separate from the stand, and its own screen.',
+        'link' => 'Business card link',
+        'link_hint' => 'Put this link on the business card. It belongs to this business only and stays the same after a new file.',
+        'qr' => 'Business card QR code',
+        'counts' => 'Last :days days: :taps taps and :scans scans of the business card.',
+        'none' => 'No file yet. Until you upload one, the business card opens the website.',
+        'current' => 'The business card opens this file: :file',
+        'links_later' => 'The links of the business appear on it after the website is published.',
+        'file' => 'HTML or ZIP file of the business card',
+        'file_hint' => 'One HTML file up to 2 MB, or a ZIP up to 25 MB with its pictures and fonts. Customers see it right after the upload. Links that the file has no button for appear below it.',
+        'file_type' => 'Choose an HTML or ZIP file.',
+        'file_big' => 'An HTML file can be up to 2 MB. Use a ZIP for a bigger one.',
+        'upload' => 'Upload the file',
+        'replace' => 'Replace the file',
+        'remove' => 'Remove the file',
+        'confirm_remove' => 'Remove the business card file? It is deleted, and the business card opens the website again. The link and the QR code stay the same.',
+        'uploaded' => 'The business card file is live.',
+        'removed' => 'The file was removed. The business card opens the website.',
+    ],
+
     'ntag424' => [
         'title' => 'NTAG 424: loyalty card link',
         'hint' => 'For NTAG 424 DNA cards only. It opens the loyalty card, and the card makes a new link on every tap: a used or copied link does not open again. The point is added right after the PIN, without the cashier.',

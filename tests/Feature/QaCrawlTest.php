@@ -48,6 +48,7 @@ class QaCrawlTest extends TestCase
         $skip = [
             'admin.businesses.analytics.csv', 'admin.nfc.export', // downloads, covered elsewhere
             'dashboard.analytics.csv', 'dashboard.cards.qr',
+            'dashboard.website.bcard.test', // redirects to the business card screen (BusinessCardTest)
             'dashboard.bundles.index', // old address, redirects to the plans page
         ];
 

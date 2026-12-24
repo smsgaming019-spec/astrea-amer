@@ -38,6 +38,7 @@
                     @include('website._info', ['creating' => false])
                     @include('website._hours')
                     @include('website._site-links')
+                    @include('website._business-card')
                 </section>
 
                 <section id="step-2" class="editor-panel" data-step="2" aria-labelledby="step-2-h">

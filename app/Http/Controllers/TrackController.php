@@ -93,7 +93,7 @@ class TrackController extends Controller
                 return $this->loyaltyTap($request, $qr->business, null, $qr, 'qr', null, null);
             }
 
-            return $this->go($request, $qr->business, $qr->destination_url, 'qr', null, $qr);
+            return $this->go($request, $qr->business, $qr->destination_url, 'qr', null, $qr, null, $qr->purpose);
         }
 
         // The QR printed on an ASTREA card carries the card's ID.
@@ -158,10 +158,10 @@ class TrackController extends Controller
             return $this->loyaltyTap($request, $card->business, $card, null, $source, $counter, $previous);
         }
 
-        return $this->go($request, $card->business, $card->destination_url, $source, $card, $qr, $counter);
+        return $this->go($request, $card->business, $card->destination_url, $source, $card, $qr, $counter, $card->purpose);
     }
 
-    private function go(Request $request, Business $business, ?string $destination, string $source, ?NfcCard $card, ?QrCode $qr, ?int $counter = null): Response
+    private function go(Request $request, Business $business, ?string $destination, string $source, ?NfcCard $card, ?QrCode $qr, ?int $counter = null, string $purpose = 'main_page'): Response
     {
         if ($business->status === BusinessStatus::Archived) {
             return $this->inactive();
@@ -172,7 +172,9 @@ class TrackController extends Controller
         }
 
         // src= tells the page this visit was already counted here (so it is not counted twice as "direct").
-        $target = $destination ?: route('page.show', ['slug' => $business->slug, 'src' => $source]);
+        // A business card opens its own screen once a file was uploaded; until then, the website.
+        $screen = $purpose === 'business_card' && $business->business_card ? 'page.card' : 'page.show';
+        $target = $destination ?: route($screen, ['slug' => $business->slug, 'src' => $source]);
 
         return redirect()->away($target)->setStatusCode(302)->withHeaders(['Cache-Control' => 'no-store, private', 'Referrer-Policy' => 'no-referrer']);
     }

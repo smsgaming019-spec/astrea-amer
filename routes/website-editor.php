@@ -36,3 +36,9 @@ Route::post('/offers', [EditorController::class, 'offer'])->middleware('throttle
 Route::post('/publish', [EditorController::class, 'publish'])->name('publish');
 Route::get('/test/{kind}', [EditorController::class, 'test'])->name('test');
 Route::get('/qr/{format}', [EditorController::class, 'qr'])->name('qr');
+Route::prefix('business-card')->name('bcard.')->controller(\App\Http\Controllers\Website\BusinessCardController::class)->group(function () {
+    Route::post('/', 'upload')->middleware('throttle:uploads')->name('upload');
+    Route::delete('/', 'remove')->name('remove');
+    Route::get('/test', 'test')->name('test');
+    Route::get('/qr/{format}', 'qr')->name('qr');
+});

@@ -41,7 +41,7 @@
         @if ($qrCodes->isNotEmpty())
             <x-cards>
                 @foreach ($qrCodes as $qr)
-                    <x-item :title="$qr->label ?: __('nfc.owner.main_qr')" :sub="$qr->business?->label" :img="route('admin.nfc.qr.image', [$qr, 'svg'])" class="item--qr"
+                    <x-item :title="$qr->title()" :sub="$qr->business?->label" :img="route('admin.nfc.qr.image', [$qr, 'svg'])" class="item--qr"
                         :facts="[__('nfc.code') => strtoupper($qr->code), __('nfc.destination') => $qr->destination_url ?: __('nfc.business_page')]">
                         <x-slot:status><x-admin.status :value="$qr->status" /></x-slot:status>
                         <p class="item__links">{{ __('nfc.download') }}: @foreach (['png', 'svg', 'eps'] as $x)<a href="{{ route('admin.nfc.qr.image', [$qr, $x]) }}">{{ strtoupper($x) }}</a> @endforeach</p>

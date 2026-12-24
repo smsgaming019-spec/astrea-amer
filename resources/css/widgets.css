@@ -72,7 +72,7 @@
 .astrea-w .offer-link { display: inline-block; margin-top: .5rem; font-size: .9rem; color: var(--ac); text-underline-offset: 3px; }
 
 /* Links block (uploaded designs): same structure as the built-in page — icon square, name, short line, arrow. */
-.astrea-w--links { background: transparent; padding: 0 1.25rem; }
+.astrea-w--links { background: transparent; color: inherit; padding: 0 1.25rem; }
 .astrea-w .astrea-links__title { margin: 0 0 .9rem; font-size: 1.35rem; line-height: 1.2; font-weight: 600; text-align: center; }
 .astrea-w .links { list-style: none; padding: 0; margin: 0; display: grid; gap: .65rem; }
 .astrea-w .links li { animation: astrea-rise .6s cubic-bezier(.22,.61,.36,1) both; animation-delay: calc(var(--i) * 70ms + 120ms); }

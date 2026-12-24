@@ -85,6 +85,24 @@ class SiteFileController extends Controller
         return $this->file($custom['root'], $path, false);
     }
 
+    /** The uploaded business card screen (DOMAIN/slug/card shows it in a sandboxed frame). Only the current file of an active business. */
+    public function businessCard(\App\Services\Website\BusinessCardService $cards, int $business, string $key, string $path): Response
+    {
+        $business = $this->tenant->asPlatform(fn () => Business::find($business));
+        $card = $business?->status === BusinessStatus::Active ? $business->business_card : null;
+        $path = $this->importer->normalise($path);
+        abort_if(! $card || ! hash_equals($card['key'], $key) || $path === null || $path === '', 404);
+
+        if ($path === $cards::entry($card)) {
+            app()->setLocale(in_array($business->default_locale, ['en', 'ar'], true) ? $business->default_locale : 'en');
+
+            return response($cards->html($business), 200, PublicPageController::sandboxHeaders());
+        }
+        abort_unless($card['root'], 404);
+
+        return $this->file($card['root'], $path, false);
+    }
+
     public static function entryName(PageVersion $version): string
     {
         return $version->asset_root ? substr((string) $version->custom_html_path, strlen($version->asset_root) + 1) : 'index.html';

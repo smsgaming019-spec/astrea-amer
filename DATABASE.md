@@ -118,6 +118,8 @@ Review-link taps are stored in **link_clicks** with `link_type = google_review` 
 - `loyalty_settings.card_design` json (look of the loyalty card, set by the Super Admin).
 - `push_subscriptions` (one consenting phone: business, customer, endpoint, unique endpoint_hash, keys; deleted when stopped or gone); `push_messages` (title, body, look json, image, audience, status scheduled|sending|sent|cancelled|missed, send_at, sent_at); `push_deliveries` (message + phone unique, token, status pending|sent|gone|failed, opened_at; deleted after 12 months).
 
+- `businesses.business_card` json (uploaded business card screen: key, path, root, report); `nfc_cards.is_business_card_link`; purpose `business_card` on nfc_cards and qr_codes.
+
 ## Demo isolation
 Bundle demos (Phase 6) use no database at all: fixed sample data (`App\Support\Demo\DemoData`) is rendered once and played in the visitor's browser, so a demo can never read or change a business. The `is_demo` flag stays available; Super Admin lists, analytics and billing already exclude `is_demo` businesses.
 

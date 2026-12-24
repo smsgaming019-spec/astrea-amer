@@ -95,7 +95,7 @@ class AnalyticsService
             }
             foreach ($qrs as $id => $n) {
                 $qr = $qrModels[$id] ?? null;
-                $sources[] = ['kind' => 'qr', 'name' => $qr?->label, 'code' => $qr?->code, 'nfc' => 0, 'qr' => (int) $n];
+                $sources[] = ['kind' => 'qr', 'name' => $qr?->purpose === 'business_card' ? $qr->title() : $qr?->label, 'code' => $qr?->code, 'nfc' => 0, 'qr' => (int) $n];
             }
             usort($sources, fn ($a, $b) => ($b['nfc'] + $b['qr']) <=> ($a['nfc'] + $a['qr']));
 

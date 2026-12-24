@@ -83,6 +83,23 @@ class WidgetInjector
         return ['html' => $html, 'placed' => $placed];
     }
 
+    /**
+     * Business card screen: only the links. The design's own buttons are bound and tracked; the rest appear in
+     * one links block, in data-astrea-slot="links" or below the card (a card comes first, unlike a website).
+     */
+    public function injectLinks(string $html, PageVersion $version): string
+    {
+        $rest = $this->unboundLinks($html, $version, []);
+        $html = $this->bindLinks($html, $version, [], false);
+        if ($rest->isEmpty()) {
+            return $html;
+        }
+        $offset = $this->slotOffset($html, 'links') ?? $this->positionOffset($html, 'bottom');
+        $html = substr($html, 0, $offset).view('public._links-block', ['links' => $rest, 'preview' => false])->render().substr($html, $offset);
+
+        return $this->addAssets($html, $version->settings['colors'] ?? []);
+    }
+
     /** Point data-astrea-link="<name>" elements at the bound ASTREA link. Unbound or hidden links are left as designed. */
     private function bindLinks(string $html, PageVersion $version, array $settings, bool $preview): string
     {

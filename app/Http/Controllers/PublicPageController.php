@@ -55,6 +55,29 @@ class PublicPageController extends Controller
         ]);
     }
 
+    /** The business card screen: the uploaded design in a sandboxed frame. Without a file, the website. */
+    public function card(Request $request, string $slug): Response
+    {
+        $business = Business::where('slug', $slug)->first();
+        abort_if(! $business || $business->status === BusinessStatus::Archived, 404);
+        $this->useLocale($request, $business);
+        if ($business->status !== BusinessStatus::Active) {
+            return response()->view('public.unavailable', ['business' => $business], 503)->header('Retry-After', '3600');
+        }
+        if (! $business->business_card) {
+            return redirect()->route('page.show', $slug)->header('Cache-Control', 'no-store');
+        }
+        if (! in_array($request->query('src'), ['nfc', 'qr', 'test'], true)) {
+            app(VisitRecorder::class)->visit($request, $business, 'direct');
+        }
+
+        return response()->view('public.business-card', [
+            'business' => $business,
+            'embedUrl' => \App\Services\Website\BusinessCardService::fileUrl($business),
+            'logo' => $this->publishedVersion($business)?->settings['logo'] ?? null,
+        ]);
+    }
+
     /** The full digital menu. Needs an active business, a published website, the menu feature and at least one product. */
     public function menu(Request $request, string $slug, PageComposer $composer, MenuService $menus, EntitlementService $entitlements): Response
     {

@@ -96,7 +96,7 @@
                             </x-item>
                         @endforeach
                         @foreach ($qrCodes as $qr)
-                            <x-item :title="$qr->label ?? __('admin.qr_code')" :sub="__('admin.qr_code')">
+                            <x-item :title="$qr->title()" :sub="__('admin.qr_code')">
                                 <x-slot:status><x-admin.status :value="$qr->status" /></x-slot:status>
                                 <p class="item__text" dir="ltr">QR {{ preg_replace('#^https?://#', '', $qr->url()) }}</p>
                                 <x-slot:actions><button type="button" class="btn btn-quiet btn-sm" data-copy="{{ $qr->url() }}" data-copied="{{ __('admin.copied') }}">{{ __('admin.copy_link') }}</button></x-slot:actions>

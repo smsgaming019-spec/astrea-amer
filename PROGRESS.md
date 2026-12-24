@@ -313,3 +313,10 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - Every list page of both dashboards now shows one card per thing (`<x-cards>`, `<x-item>`), long logs show one strip per entry, tabs and filters are one row of pills (`<x-pill-tabs>`). Cards enter one by one and lift a little under the pointer; reduced motion shows them still. Tables stay only where rows are compared: plan comparison, invoice lines, offer statistics, event items.
 - Website: 11 small animated drawings (`<x-site.motion>`): six on the homepage ("What your customers see"), four on the steps of How it works, one per plan. They play only while on screen, have a pause button, and stand still with reduced motion.
 - Verified: full test suite, Chrome at 1366 and 375 px, Arabic and English. Not verified: a real phone.
+
+## Business card (2026-12-24)
+- Done: every business has a business card like the table stand: its own permanent NFC link (`/t/…`) and QR code (`/q/…`), both separate from the main link, and an HTML/ZIP file that opens as its own screen at `/{slug}/card`. Website editor → step 1 → Business card. Upload, replace and remove: Super Admin only; the owner sees the links and the QR code.
+- The file is live right after the upload (no draft). Without a file the links open the website. The file runs in the sandbox. Links of the published website appear on it: in the file's own buttons (`data-astrea-link`), the rest below the card or in `data-astrea-slot="links"`.
+- One business card per business. Extra cards can be made with the purpose "Business card" (NFC cards page) and open the same screen.
+- Migration `2026_12_30_100600_business_card` (reversible), backup #15 before it.
+- Verified: every test group passed (one crawl entry corrected and re-run), a real upload, tap, and removal in Chrome at 1366 and 375 px in Arabic. Not verified: a real phone or a real card.

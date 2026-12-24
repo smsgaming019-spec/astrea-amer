@@ -196,6 +196,47 @@ class CardService
         return ['nfc' => $nfc, 'qr' => $qr];
     }
 
+    /**
+     * The business card's own permanent NFC link and QR code, made once (owner request 2026-12-24).
+     *
+     * @return array{nfc: NfcCard, qr: QrCode}
+     */
+    public function ensureBusinessCardLinks(Business $business): array
+    {
+        return $this->tenant->asPlatform(fn () => DB::transaction(function () use ($business) {
+            Business::whereKey($business->id)->lockForUpdate()->first();
+            $card = NfcCard::where('business_id', $business->id)->where('is_business_card_link', true)->orderBy('id')->first();
+            if (! $card) {
+                $card = new NfcCard;
+                $card->forceFill([
+                    'uid' => $this->codes->unique(), 'business_id' => $business->id, 'purpose' => 'business_card', 'is_business_card_link' => true,
+                    'chip_type' => 'ntag215', 'card_color' => 'black', 'form' => 'card', 'status' => 'active', 'assigned_at' => now(),
+                ])->save();
+                $this->audit->log('nfc.business_card_link_created', $card, after: ['uid' => $card->uid], actor: null, businessId: $business->id);
+            }
+            $qr = QrCode::where('business_id', $business->id)->where('purpose', 'business_card')->orderBy('id')->first();
+            if (! $qr) {
+                $qr = new QrCode;
+                $qr->forceFill(['code' => $this->codes->unique(), 'business_id' => $business->id, 'purpose' => 'business_card', 'status' => 'active'])->save();
+                $this->audit->log('qr.created', $qr, after: ['code' => $qr->code, 'purpose' => 'business_card'], actor: null, businessId: $business->id);
+            }
+
+            return ['nfc' => $card, 'qr' => $qr];
+        }));
+    }
+
+    /** Taps and scans of the business card link and QR code only. */
+    public function businessCardCounts(Business $business, array $links, int $days = 30): array
+    {
+        $visits = fn () => \App\Models\PageVisit::where('business_id', $business->id)->where('visited_at', '>=', now()->subDays($days));
+
+        return $this->tenant->forBusiness($business->id, fn () => [
+            'nfc' => $visits()->where('nfc_card_id', $links['nfc']->id)->count(),
+            'qr' => $visits()->where('qr_code_id', $links['qr']->id)->count(),
+            'days' => $days,
+        ]);
+    }
+
     /** Taps and scans of a business in the last N days, by source (real counted visits only). */
     public function sourceCounts(Business $business, int $days = 30): array
     {

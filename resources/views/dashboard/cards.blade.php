@@ -6,7 +6,7 @@
         <h2 id="qr-title" class="section-title mb-4">{{ __('nfc.owner.qr_codes') }}</h2>
         <x-cards>
             @foreach ($qrCodes as $qr)
-                <x-item :title="$qr->label ?: __('nfc.owner.main_qr')" class="item--qr-big" :sub="$qr->url()">
+                <x-item :title="$qr->title()" class="item--qr-big" :sub="$qr->url()">
                     @if ($qr->status !== 'active')<x-slot:status><span class="status status-off">{{ __('nfc.status.'.$qr->status) }}</span></x-slot:status>
                     @endif
                     <img src="{{ route('dashboard.cards.qr-image', [$qr, 'svg']) }}" alt="" width="160" height="160" class="item__qr" loading="lazy">
