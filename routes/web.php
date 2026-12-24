@@ -128,6 +128,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/features/{feature}/edit', [Admin\BundleController::class, 'editFeature'])->name('features.edit');
         Route::put('/features/{feature}', [Admin\BundleController::class, 'updateFeature'])->name('features.update');
 
+        Route::get('/guide', [Admin\GuideController::class, 'index'])->name('guide.index');
+        Route::get('/guide/{guide}', [Admin\GuideController::class, 'show'])->name('guide.show');
         Route::get('/contact', [Admin\ContactController::class, 'edit'])->name('contact.edit');
         Route::put('/contact', [Admin\ContactController::class, 'update'])->name('contact.update');
         Route::get('/prices', [Admin\PriceController::class, 'index'])->name('prices.index');

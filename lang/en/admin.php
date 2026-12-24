@@ -402,6 +402,7 @@ return [
     'nav_nfc' => 'NFC & QR',
     // Phase 7 — system health and backups
     'nav_health' => 'System health',
+    'nav_guide' => 'Guide',
     'nav_contact' => 'Contact details',
     'contact' => [
         'purpose' => 'The email and phone customers see on the Contact page of the website.',

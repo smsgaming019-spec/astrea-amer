@@ -297,4 +297,6 @@ document.addEventListener('click', (e) => {
     btn.textContent = show ? btn.dataset.hide : btn.dataset.show;
 });
 
+if (document.querySelector('[data-guide-search], [data-guide-steps]')) import('./guide.js');
+
 initBack();

@@ -334,3 +334,6 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 
 ## Contact details (2026-12-24)
 - The owner supplied a public email and phone (first in `.env`), and changes them himself on Admin → Contact details; the website follows at once, an empty field is hidden. The old address `/nfc-technology` now lands on the right section too.
+
+## Guide (2026-12-24)
+- Admin → Guide: 18 jobs in five groups with search; every step has a written line and a drawing. Button names in it are read from the real screens. Super Admin only.

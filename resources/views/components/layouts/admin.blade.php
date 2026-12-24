@@ -4,6 +4,7 @@
     $groups = [
         null => [
             ['admin.home', 'nav_overview', $navCounts['attention'] ?? 0, 'grid'],
+            ['admin.guide.index', 'nav_guide', null, 'book'],
         ],
         'nav_group_clients' => [
             ['admin.businesses.index', 'nav_businesses', null, 'building'],

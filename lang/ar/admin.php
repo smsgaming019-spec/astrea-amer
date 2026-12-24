@@ -389,6 +389,7 @@ return [
     'nav_nfc' => 'NFC و QR',
     // Phase 7 — system health and backups
     'nav_health' => 'حالة النظام',
+    'nav_guide' => 'الدليل',
     'nav_contact' => 'بيانات التواصل',
     'contact' => [
         'purpose' => 'البريد والرقم اللذان يراهما الزبائن في صفحة «تواصل معنا» في الموقع.',
