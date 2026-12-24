@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'back' => 'Back',
     'language' => 'العربية',
     'auth_statement' => 'One less problem to solve. Your business, one tap away.',
     'sign_in' => 'Sign in',

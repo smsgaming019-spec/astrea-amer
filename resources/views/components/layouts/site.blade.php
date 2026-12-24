@@ -62,6 +62,9 @@
         <svg class="mark" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
         <span class="nav__word" aria-hidden="true">ASTREA</span>
     </a>
+    @unless ($current === 'site.home')
+        <x-back class="back-btn--site" :href="site_url('site.home')" />
+    @endunless
     <div class="nav__actions">
         <a class="nav__lang" href="{{ $switchUrl }}" hreflang="{{ $other }}" lang="{{ $other }}">{{ __('web.language') }}</a>
         <a class="nav__signin" href="{{ route('login') }}">{{ __('web.sign_in') }}</a>

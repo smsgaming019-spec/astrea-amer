@@ -1,3 +1,4 @@
+import { initBack } from './back.js';
 // Sign-in, password and renewal screens.
 
 // Show / hide password: an eye button inside every password field.
@@ -35,3 +36,5 @@ if (host && !navigator.connection?.saveData) {
     if (canWebGL()) import('./auth/backdrops.js').then((m) => m.initBackdrop(host, 'rings'));
   });
 }
+
+initBack();

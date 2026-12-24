@@ -4,6 +4,9 @@ import { initLottie } from './site/modules/lottie.js';
 import { initSmooth, initMagnetic, initSwitches } from './site/modules/feel.js';
 import { initMotions } from './site/modules/motions.js';
 import { $ } from './site/modules/env.js';
+import { initBack } from './back.js';
+
+initBack();
 
 const page = document.documentElement.dataset.page;
 

@@ -10,11 +10,14 @@
     @vite(['resources/css/app.css', 'resources/js/auth.js'])
 </head>
 {{-- Sign-in, password and renewal screens: black satin folding slowly behind a dark glass card, gold mark on top. --}}
-<body class="auth">
+<body class="auth" {{ request()->routeIs('account.*') ? '' : (request()->routeIs('password.confirm*') ? 'data-back-skip' : 'data-back-reset') }}>
 <div class="auth-bg" data-auth-silk aria-hidden="true"></div>
 <div class="auth-veil" aria-hidden="true"></div>
 
 <header class="auth-top">
+    @unless (request()->routeIs('renewal*'))
+        <x-back class="back-btn--auth" :href="request()->routeIs('account.*', 'password.confirm*') ? route('home') : (request()->routeIs('login') ? route('site.home').(app()->getLocale() === 'ar' ? '?lang=ar' : '') : route('login'))" />
+    @endunless
     <form method="POST" action="{{ route('locale', app()->getLocale() === 'ar' ? 'en' : 'ar') }}">
         @csrf
         <button type="submit" class="link">{{ __('astrea.language') }}</button>

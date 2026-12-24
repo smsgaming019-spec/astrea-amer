@@ -326,3 +326,8 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - Fixed: "Open page" on the Businesses list led to a "not found" page for businesses without a published website (now "Edit"); the event form was wider than a phone; the footer link "NFC technology" did not reach its section; How it works still promised a one-time password link; the activity log showed codes instead of names (`lang/*/activity.php`, a test keeps it complete); two fields shared one id in the website editor.
 - Missing, waiting for the owner: public contact details (the Contact page says "being prepared"), final domain and HTTPS, email sender, hosting, the rest of the brief's Phase 5, Apple Wallet approval.
 - Verified: every test group passed (one old assertion that expected the broken link was corrected and re-run).
+
+## Back button (2026-12-24)
+- A small "Back" button above the title of every dashboard page, on the sign-in and account screens and in the header of the public website; not on the three home pages, nor on the renewal page (the only page its owner may open).
+- It leads to the page the person was on before in that tab (`resources/js/back.js`): saving, filters and language changes do not count as a page, "new" forms are skipped. Opened in a new tab it leads to the screen above (`App\Support\BackLink`).
+- Checked in Chrome at 1366 and 375 px. The customers' pages (business page, menu, loyalty card) keep their own links.

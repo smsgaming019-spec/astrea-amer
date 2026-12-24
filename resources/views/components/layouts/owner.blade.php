@@ -103,6 +103,7 @@
 @endif
 
 <main id="main" class="px-5 lg:px-10 py-8 sm:py-10 rise">
+    <x-back :href="\App\Support\BackLink::parent(request(), route('dashboard.home'))" />
     <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
         <div>
             <h1 class="page-title min-w-0">{{ $title }}</h1>

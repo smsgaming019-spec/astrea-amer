@@ -929,3 +929,14 @@ html.motion main.rise:has([data-cards]) { animation: none; }
 
 /* A fieldset is as wide as its widest table by default and pushed the event form off phones; let it shrink. */
 fieldset { min-width: 0; }
+
+/* Small "Back" button above every page title and on the sign-in screens. */
+.back-btn { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.5rem; margin-bottom: 1.1rem; padding: 0 1rem 0 .8rem; border-radius: 999px; border: 1px solid var(--color-rule); color: var(--color-ink); font-size: 14px; font-weight: 600; text-decoration: none; transition: border-color .3s var(--ease-soft), background-color .3s var(--ease-soft); }
+[dir=rtl] .back-btn { padding: 0 .8rem 0 1rem; }
+[dir=rtl] .back-btn svg { transform: scaleX(-1); }
+.back-btn svg { transition: translate .3s var(--ease-soft); }
+.back-btn:hover { border-color: var(--color-gold); }
+.motion .back-btn:hover svg { translate: -3px 0; }
+.motion[dir=rtl] .back-btn:hover svg { translate: 3px 0; }
+html.night .back-btn { border-color: rgb(255 255 255 / .16); background: rgb(255 255 255 / .04); }
+.back-btn--auth { margin: 0; margin-inline-end: auto; border-color: rgb(255 255 255 / .18); color: #f4efe6; }

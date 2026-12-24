@@ -1036,3 +1036,9 @@
   @media (max-width: 900px) { .moments { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 520px) { .moments { gap: 2rem .9rem; } .moment h3 { font-size: 1.1rem; } .moment p { font-size: var(--t-small); } }
 }
+
+/* Small "Back" button in the header of every page except the homepage. */
+.back-btn--site { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin-inline: .9rem auto; padding: 0 .9rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--nav-fg) 20%, transparent); color: var(--nav-fg); font-size: 1rem; font-weight: 500; text-decoration: none; transition: border-color .3s var(--ease); }
+.back-btn--site:hover { border-color: var(--gold); }
+[dir='rtl'] .back-btn--site svg { transform: scaleX(-1); }
+@media (max-width: 560px) { .back-btn--site { width: 44px; padding: 0; justify-content: center; } .back-btn--site span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

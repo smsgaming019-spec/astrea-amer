@@ -1,3 +1,4 @@
+import { initBack } from './back.js';
 /*
  * ASTREA admin behaviour (no framework needed):
  * 1. Loading state: submit buttons disable and show "please wait" (also blocks double submits).
@@ -295,3 +296,5 @@ document.addEventListener('click', (e) => {
     btn.setAttribute('aria-pressed', String(show));
     btn.textContent = show ? btn.dataset.hide : btn.dataset.show;
 });
+
+initBack();

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'back' => 'رجوع',
     'language' => 'English',
     'auth_statement' => 'مشكلة أقل عليك حلّها. نشاطك على بُعد نقرة.',
     'sign_in' => 'تسجيل الدخول',

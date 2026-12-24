@@ -40,5 +40,4 @@
         @endunless
     @endif
 
-    <p style="margin-top:2rem"><a href="{{ route('home') }}">←</a></p>
 </x-layouts.app>

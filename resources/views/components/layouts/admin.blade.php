@@ -78,6 +78,7 @@
 
     <div class="min-w-0">
         <main id="main" class="px-5 lg:px-10 py-8 lg:py-10 rise">
+            <x-back :href="\App\Support\BackLink::parent(request(), route('admin.home'))" />
             <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
                 <div class="min-w-0">
                     <h1 class="page-title">{{ $title }}</h1>
