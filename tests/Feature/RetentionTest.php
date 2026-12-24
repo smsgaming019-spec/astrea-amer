@@ -127,7 +127,7 @@ class RetentionTest extends TestCase
 
     public function test_no_deletion_is_scheduled_and_no_text_promises_one(): void
     {
-        $events = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())->map->command->implode(' ');
+        $events = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())->map->getSummaryForDisplay()->implode(' ');
         $this->assertStringNotContainsString('astrea:retention:prune', $events);
         $this->assertStringContainsString('astrea:backup', $events);
         foreach (['en', 'ar'] as $locale) {

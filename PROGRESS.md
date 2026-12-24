@@ -204,6 +204,7 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 
 ## Changed 2026-12-24 — Old data is kept
 - Owner decision: nothing is deleted automatically any more. The nightly deletion is out of the scheduler, `retention_months` is null, and the owner, customer and privacy texts say records are kept. Replaces the section below.
+- Scheduled jobs run inside the scheduler process, because the live hosting blocks `proc_open`. **Blocked:** the nightly database backup on the live server (mysqldump needs `proc_open`); files backup works.
 
 ## Replaced — Data retention (owner decision 2026-12-17: 12 months)
 - Visits, link clicks, survey answers and draw entries older than 12 months are deleted automatically every night at 04:00 (`php artisan astrea:retention:prune`, period in `config/astrea.php` `retention_months`). Draw entries go by whole draw month; the draw and its prize stay, the winner link is cleared. Loyalty records are not affected. Each run with deletions is written to the activity log.

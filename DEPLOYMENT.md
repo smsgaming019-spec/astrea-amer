@@ -1,6 +1,6 @@
 # DEPLOYMENT.md
 
-**Not deployed. Nothing is deployed or published without the owner's written approval.**
+**Online at https://astrea-x.com (Hostinger Premium, since 2026-12-24). Nothing is published without the owner's approval.** The site folder is a Git clone of `main`; `public/build` is built locally and uploaded; then `php artisan optimize`. Hostinger blocks `proc_open`: scheduled jobs run in-process, but the database backup (mysqldump) cannot run there yet.
 This is the checklist to follow once the owner approves a launch. No paid service is required; any paid option below is marked and needs approval first.
 
 ## 0. Decide before anything is produced

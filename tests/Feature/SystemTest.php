@@ -239,4 +239,15 @@ class SystemTest extends TestCase
         $this->post(route('admin.businesses.dashboard-preview', $suspended), ['reason' => 'Check'])->assertSessionHas('error');
         $this->assertSame(0, AdminPreview::where('kind', 'dashboard')->count());
     }
+
+    /** Shared hosting blocks proc_open: a scheduled shell command would never start there. */
+    public function test_scheduled_jobs_run_inside_the_scheduler_process(): void
+    {
+        $events = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events());
+        foreach (['astrea:subscriptions:sweep', 'astrea:push:send', 'astrea:backup database --prune', 'astrea:backup files'] as $job) {
+            $event = $events->first(fn ($e) => $e->getSummaryForDisplay() === $job);
+            $this->assertInstanceOf(\Illuminate\Console\Scheduling\CallbackEvent::class, $event, $job);
+        }
+        $this->assertEmpty($events->filter(fn ($e) => $e->command !== null));
+    }
 }
