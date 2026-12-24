@@ -331,3 +331,6 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - A small "Back" button above the title of every dashboard page, on the sign-in and account screens and in the header of the public website; not on the three home pages, nor on the renewal page (the only page its owner may open).
 - It leads to the page the person was on before in that tab (`resources/js/back.js`): saving, filters and language changes do not count as a page, "new" forms are skipped. Opened in a new tab it leads to the screen above (`App\Support\BackLink`).
 - Checked in Chrome at 1366 and 375 px. The customers' pages (business page, menu, loyalty card) keep their own links.
+
+## Contact details (2026-12-24)
+- The owner supplied a public email and phone (first in `.env`), and changes them himself on Admin → Contact details; the website follows at once, an empty field is hidden. The old address `/nfc-technology` now lands on the right section too.

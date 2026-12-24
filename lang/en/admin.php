@@ -402,6 +402,14 @@ return [
     'nav_nfc' => 'NFC & QR',
     // Phase 7 — system health and backups
     'nav_health' => 'System health',
+    'nav_contact' => 'Contact details',
+    'contact' => [
+        'purpose' => 'The email and phone customers see on the Contact page of the website.',
+        'email' => 'Email', 'phone' => 'Phone', 'phone_hint' => 'With the country code, for example +961 70 000 000.',
+        'phone_invalid' => 'Write a phone number, for example +961 70 000 000.',
+        'note' => 'The website changes as soon as you save. An empty field is not shown.',
+        'save' => 'Save', 'saved' => 'Saved. The Contact page shows the new details.', 'view' => 'Open the Contact page',
+    ],
     'nav_backups' => 'Backups',
     'health_title' => 'System health',
     'health_purpose' => 'Live checks of the server, database, scheduler and backups.',

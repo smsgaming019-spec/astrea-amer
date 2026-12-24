@@ -80,7 +80,7 @@ class SiteTest extends TestCase
 
     public function test_merged_pages_redirect_to_their_new_place(): void
     {
-        $this->get('/nfc-technology')->assertRedirect(route('site.how').'#nfc')->assertStatus(301);
+        $this->get('/nfc-technology')->assertRedirect(route('site.how').'#nfc-technology')->assertStatus(301);
         $this->get('/features?lang=ar')->assertRedirect(route('site.bundles', ['lang' => 'ar']).'#features');
     }
 
@@ -89,7 +89,7 @@ class SiteTest extends TestCase
         $this->get('/products/nothing-here')->assertNotFound()->assertSee(__('web.notfound.headline'));
     }
 
-    public function test_contact_details_come_from_config_only(): void
+    public function test_contact_details_come_from_config_until_saved(): void
     {
         config(['astrea.contact_email' => null, 'astrea.contact_phone' => null]);
         $this->get('/contact')->assertSee(__('web.contact.pending'))->assertDontSee('mailto:', false);

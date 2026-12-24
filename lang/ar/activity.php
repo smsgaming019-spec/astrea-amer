@@ -43,6 +43,7 @@ return [
     'campaign.pause' => 'إيقاف حملة مؤقتاً',
     'campaign.resume' => 'استئناف حملة',
     'campaign.updated' => 'تعديل حملة',
+    'contact.updated' => 'تعديل بيانات التواصل',
     'draw.confirmed' => 'تأكيد رابح السحب',
     'draw.picked' => 'اختيار رابح السحب',
     'draw.picked_again' => 'إعادة اختيار رابح السحب',

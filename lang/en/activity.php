@@ -43,6 +43,7 @@ return [
     'campaign.pause' => 'Campaign paused',
     'campaign.resume' => 'Campaign resumed',
     'campaign.updated' => 'Campaign changed',
+    'contact.updated' => 'Contact details changed',
     'draw.confirmed' => 'Draw winner confirmed',
     'draw.picked' => 'Draw winner picked',
     'draw.picked_again' => 'Draw winner picked again',

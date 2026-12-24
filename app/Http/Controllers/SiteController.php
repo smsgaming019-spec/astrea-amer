@@ -57,27 +57,24 @@ class SiteController extends Controller
 
     public function contact(Request $request): View
     {
-        return $this->page($request, 'contact', [
-            'email' => config('astrea.contact_email'),
-            'phone' => config('astrea.contact_phone'),
-        ]);
+        return $this->page($request, 'contact', \App\Support\ContactSettings::get());
     }
 
     /** Privacy policy and terms of use: fixed text in the 'legal' block of lang/{en,ar}/web.php. */
     public function privacy(Request $request): View
     {
-        return $this->page($request, 'legal', ['doc' => 'privacy', 'email' => config('astrea.privacy_email') ?: config('astrea.contact_email')]);
+        return $this->page($request, 'legal', ['doc' => 'privacy', 'email' => \App\Support\ContactSettings::privacyEmail()]);
     }
 
     public function terms(Request $request): View
     {
-        return $this->page($request, 'legal', ['doc' => 'terms', 'email' => config('astrea.privacy_email') ?: config('astrea.contact_email')]);
+        return $this->page($request, 'legal', ['doc' => 'terms', 'email' => \App\Support\ContactSettings::privacyEmail()]);
     }
 
     /** NFC technology now lives on How it works (new design, 2026-12-19). */
     public function nfc(Request $request): RedirectResponse
     {
-        return $this->moved($request, 'site.how', 'nfc');
+        return $this->moved($request, 'site.how', 'nfc-technology');
     }
 
     /** Features now live on Bundles & pricing. */

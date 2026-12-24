@@ -22,6 +22,7 @@
             ['admin.themes.index', 'nav_themes', null, 'palette'],
         ],
         'nav_group_system' => [
+            ['admin.contact.edit', 'nav_contact', null, 'phone'],
             ['admin.notifications.index', 'nav_notifications', $navCounts['notifications'] ?? 0, 'bell'],
             ['admin.activity.index', 'nav_activity', null, 'activity'],
             ['admin.system.health', 'nav_health', null, 'heart'],
