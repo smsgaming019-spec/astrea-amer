@@ -1,7 +1,7 @@
 <x-layouts.owner :title="__('engagement.owner.nav.survey')" :purpose="__('engagement.owner.survey_purpose')">
     @include('dashboard.engagement._nav')
     <div class="flex flex-wrap items-center gap-3 mb-8">
-        <span @class(['section-label border px-2 py-1', 'border-ink' => $survey->is_active, 'border-rule text-mute' => ! $survey->is_active])>{{ $survey->is_active ? __('engagement.owner.survey_open') : __('engagement.owner.survey_closed') }}</span>
+        <span @class(['status', 'status-on' => $survey->is_active, 'status-off' => ! $survey->is_active])>{{ $survey->is_active ? __('engagement.owner.survey_open') : __('engagement.owner.survey_closed') }}</span>
         @if ($survey->is_active)<a href="{{ route('engagement.survey', $business->slug) }}" target="_blank" rel="noopener" class="btn btn-quiet">{{ __('engagement.owner.open_survey') }}</a>@endif
         @if ($canEdit)<a href="{{ route('dashboard.engagement.survey.edit') }}" class="btn">{{ __('engagement.owner.edit_questions') }}</a>@endif
     </div>
@@ -16,10 +16,10 @@
     @if ($total === 0)
         <x-admin.empty :title="__('engagement.owner.no_answers')" :text="__('engagement.owner.no_answers_text')" />
     @else
-        <dl class="grid grid-cols-2 sm:grid-cols-3 gap-6 mb-10 max-w-3xl">
-            <div><dt class="section-label">{{ __('engagement.owner.answers_total') }}</dt><dd class="text-[28px] font-semibold tabular-nums mt-1">{{ number_format($total) }}</dd></div>
-            <div><dt class="section-label">{{ __('engagement.owner.answers_30') }}</dt><dd class="text-[28px] font-semibold tabular-nums mt-1">{{ number_format($last30) }}</dd></div>
-            @if ($average !== null)<div><dt class="section-label">{{ __('engagement.owner.average') }}</dt><dd class="text-[28px] font-semibold tabular-nums mt-1">{{ $average }} <span class="text-[14px] text-mute font-normal">/ 5</span></dd></div>@endif
+        <dl class="figures mb-10">
+            <div><dt>{{ __('engagement.owner.answers_total') }}</dt><dd>{{ number_format($total) }}</dd></div>
+            <div><dt>{{ __('engagement.owner.answers_30') }}</dt><dd>{{ number_format($last30) }}</dd></div>
+            @if ($average !== null)<div><dt>{{ __('engagement.owner.average') }}</dt><dd>{{ $average }} <span class="text-[14px] text-mute font-normal">/ 5</span></dd></div>@endif
         </dl>
 
         @if ($rated)
@@ -50,24 +50,23 @@
             @endif
         @endforeach
 
-        <section aria-labelledby="sv-latest">
-            <h2 id="sv-latest" class="section-label mb-3">{{ __('engagement.owner.latest') }}</h2>
-            <ul class="border-t border-rule">
+        <div>
+            <h2 id="sv-latest" class="section-title mb-4">{{ __('engagement.owner.latest') }}</h2>
+            <x-cards>
                 @foreach ($latest as $resp)
-                    <li class="py-4 border-b border-rule text-[14px]">
-                        <p class="text-[12px] text-mute">{{ fmt_date($resp->submitted_at, true, $business->timezone) }}</p>
-                        <dl class="mt-1 grid gap-1">
+                    <li class="item">
+                        <p class="item__note"><bdi dir="ltr">{{ fmt_date($resp->submitted_at, true, $business->timezone) }}</bdi></p>
+                        <dl class="item__facts item__facts--stack">
                             @foreach ($resp->answers as $a)
-                                <div class="flex flex-wrap gap-x-2"><dt class="text-mute">{{ \App\Models\Survey::questionText($a) }}</dt>
-                                    @php $shown = match ($a['type']) { 'choice' => \App\Models\Survey::options($a)[$a['value']] ?? '', 'rating' => $a['value'].' / 5', default => (string) $a['value'] }; @endphp
-                                    <dd class="font-medium">{{ $shown }}</dd></div>
+                                @php $shown = match ($a['type']) { 'choice' => \App\Models\Survey::options($a)[$a['value']] ?? '', 'rating' => $a['value'].' / 5', default => (string) $a['value'] }; @endphp
+                                <div><dt>{{ \App\Models\Survey::questionText($a) }}</dt><dd><bdi>{{ $shown }}</bdi></dd></div>
                             @endforeach
                         </dl>
                     </li>
                 @endforeach
-            </ul>
+            </x-cards>
             <div class="mt-4">{{ $latest->links() }}</div>
-        </section>
+        </div>
     @endif
     <p class="hint mt-8">{{ __('engagement.owner.survey_privacy') }} {{ __('owner.retention_survey', ['n' => config('astrea.retention_months')]) }}</p>
 </x-layouts.owner>

@@ -6,6 +6,7 @@
  *    group comes into view. Only opacity and transform change, so nothing jumps and every control stays
  *    clickable and focusable during the move.
  * 2. Smooth expandable panels: <details> inside the page open and close by height.
+ *    Lists of cards ([data-cards]) are watched card by card, so a very long list never waits off screen.
  * 3. Plan illustrations ([data-illus]): play once when visible, pause when scrolled away, replay on
  *    hover or keyboard focus of their card. Without JS or with reduced motion the final frame shows.
  */
@@ -26,6 +27,25 @@ document.querySelectorAll('[data-reveal-group]').forEach((group) => {
     gsap.set(group.children, { opacity: 0, y: 12 });
     group.classList.add('is-armed');
     reveal.observe(group);
+});
+
+// On a phone the chosen tab may sit outside the row: bring it into view.
+document.querySelectorAll('.pill-tabs a.is-on').forEach((a) => {
+    const row = a.closest('.pill-tabs');
+    row.scrollLeft += a.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - a.offsetWidth) / 2;
+});
+
+const cards = new IntersectionObserver((entries) => {
+    const seen = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+    if (!seen.length) return;
+    seen.forEach((el) => cards.unobserve(el));
+    gsap.to(seen, { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: 'power3.out', stagger: 0.06, clearProps: 'opacity,transform' });
+}, { rootMargin: '0px 0px -4% 0px' });
+
+document.querySelectorAll('[data-cards]').forEach((list) => {
+    gsap.set(list.children, { opacity: 0, y: 26, scale: 0.97 });
+    list.classList.add('is-armed');
+    [...list.children].forEach((el) => cards.observe(el));
 });
 
 // ---- 2. Smooth expandable panels -----------------------------------------------------------------

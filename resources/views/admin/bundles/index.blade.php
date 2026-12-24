@@ -18,16 +18,16 @@
                     @if ($demo = \App\Http\Controllers\Dashboard\PlanController::DEMOS[$bundle->key] ?? null)
                         <x-demo.buttons :bundle="$bundle" :demo="$demo" class="mt-4" />
                     @endif
-                    <table class="table mt-4">
-                        <thead><tr><th>{{ __('admin.feature') }}</th><th>{{ __('admin.description') }}</th><th></th></tr></thead>
-                        <tbody>
-                        @forelse ($bundle->features as $f)
-                            <tr><td class="font-medium">{{ app()->getLocale() === 'ar' ? $f->name_ar : $f->label }}</td><td class="text-mute">{{ (app()->getLocale() === 'ar' ? $f->description_ar : $f->description_en) ?: '—' }}</td><td class="text-end"><a href="{{ route('admin.features.edit', $f) }}">{{ __('admin.edit') }}</a></td></tr>
-                        @empty
-                            <tr><td colspan="3" class="text-mute">{{ __('admin.bundle_empty') }}</td></tr>
-                        @endforelse
-                        </tbody>
-                    </table>
+                    <h3 class="section-label mt-6 mb-3">{{ __('admin.features') }}</h3>
+                    @if ($bundle->features->isEmpty())
+                        <p class="text-mute">{{ __('admin.bundle_empty') }}</p>
+                    @else
+                        <ul class="mini-grid" role="list">
+                            @foreach ($bundle->features as $f)
+                                <li><strong>{{ app()->getLocale() === 'ar' ? $f->name_ar : $f->label }}</strong>@if ($text = app()->getLocale() === 'ar' ? $f->description_ar : $f->description_en)<span>{{ $text }}</span>@endif<a href="{{ route('admin.features.edit', $f) }}">{{ __('admin.edit') }}<span class="sr-only"> — {{ $f->label }}</span></a></li>
+                            @endforeach
+                        </ul>
+                    @endif
                 </div>
                 <div>
                     <p class="section-label mb-2">{{ __('admin.current_prices') }}</p>
@@ -44,9 +44,9 @@
         <section class="border-t border-ink pt-5">
             <h2 class="section-label mb-2">{{ __('admin.core_features') }}</h2>
             <p class="text-mute text-[13px] mb-3">{{ __('admin.core_features_text') }}</p>
-            <ul class="text-[13px]">
+            <ul class="mini-grid" role="list">
                 @foreach ($features->where('is_core', true) as $f)
-                    <li>{{ app()->getLocale() === 'ar' ? $f->name_ar : $f->label }} · <a href="{{ route('admin.features.edit', $f) }}">{{ __('admin.edit') }}</a></li>
+                    <li><strong>{{ app()->getLocale() === 'ar' ? $f->name_ar : $f->label }}</strong><a href="{{ route('admin.features.edit', $f) }}">{{ __('admin.edit') }}<span class="sr-only"> — {{ $f->label }}</span></a></li>
                 @endforeach
             </ul>
             @php $base = $prices[0] ?? collect(); @endphp

@@ -21,22 +21,22 @@
     @if ($customers->isEmpty())
         <x-admin.empty :title="__('loyalty.owner.no_customers')" :text="__('loyalty.owner.no_customers_text')" />
     @else
-        <div class="overflow-x-auto"><table class="table">
-            <thead><tr><th>{{ __('loyalty.owner.name') }}</th><th>{{ __('loyalty.owner.phone') }}</th><th>{{ __('loyalty.owner.registered') }}</th><th>{{ __('loyalty.owner.counter') }}</th><th>{{ __('loyalty.owner.last_visit') }}</th></tr></thead>
-            <tbody>
+        <x-cards>
             @foreach ($customers as $c)
-                @php [$cycle, $n] = $c->progress(); @endphp
-                <tr>
-                    <td><a href="{{ route('dashboard.loyalty.customer', $c) }}" class="font-medium">{{ $c->name }}</a>
-                        @if ($c->status === 'blocked')<span class="status status-danger ms-2">{{ __('loyalty.owner.blocked') }}</span>@elseif ($c->isLocked())<span class="status status-alert ms-2">{{ __('loyalty.owner.locked') }}</span>@endif</td>
-                    <td dir="ltr" class="num">{{ $c->phone }}</td>
-                    <td>{{ fmt_date($c->registered_at, tz: $business->timezone) }}</td>
-                    <td class="num">{{ __('loyalty.owner.n_of_7', ['n' => $n, 'max' => \App\Models\LoyaltyCustomer::VISITS_PER_REWARD]) }}</td>
-                    <td>{{ $c->visits_max_visited_at ? fmt_date(\Carbon\Carbon::parse($c->visits_max_visited_at), true, $business->timezone) : '—' }}</td>
-                </tr>
+                @php [$cycle, $n] = $c->progress(); $max = \App\Models\LoyaltyCustomer::VISITS_PER_REWARD; @endphp
+                <x-item :title="$c->name" as="h2" :mark="$c->name" class="item--person" :href="route('dashboard.loyalty.customer', $c)" :sub="$c->phone"
+                    :facts="[__('loyalty.owner.registered') => fmt_date($c->registered_at, tz: $business->timezone), __('loyalty.owner.last_visit') => $c->visits_max_visited_at ? fmt_date(\Carbon\Carbon::parse($c->visits_max_visited_at), true, $business->timezone) : '—']">
+                    @if ($c->status === 'blocked' || $c->isLocked())
+                        <x-slot:status>@if ($c->status === 'blocked')<span class="status status-danger">{{ __('loyalty.owner.blocked') }}</span>@else<span class="status status-alert">{{ __('loyalty.owner.locked') }}</span>@endif</x-slot:status>
+                    @endif
+                    <div>
+                        <p class="item__label">{{ __('loyalty.owner.n_of_7', ['n' => $n, 'max' => $max]) }}</p>
+                        <span class="points" aria-hidden="true">@for ($i = 1; $i <= $max; $i++)<span @class(['is-on' => $i <= $n])></span>@endfor</span>
+                    </div>
+                    <x-slot:actions><a href="{{ route('dashboard.loyalty.customer', $c) }}" class="btn btn-quiet btn-sm">{{ __('admin.details') }}<span class="sr-only"> — {{ $c->name }}</span></a></x-slot:actions>
+                </x-item>
             @endforeach
-            </tbody>
-        </table></div>
+        </x-cards>
         <div class="mt-6">{{ $customers->links() }}</div>
     @endif
 </x-layouts.owner>

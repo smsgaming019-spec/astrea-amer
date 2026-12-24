@@ -47,19 +47,14 @@
                 @if ($users->isEmpty())
                     <x-admin.empty :title="__('admin.no_accounts')" :text="__('admin.no_accounts_text')" />
                 @else
-                    <div class="overflow-x-auto"><table class="table">
-                        <thead><tr><th>{{ __('admin.name') }}</th><th>{{ __('admin.role_label') }}</th><th>{{ __('admin.status_label') }}</th><th>{{ __('admin.last_login') }}</th></tr></thead>
-                        <tbody>
+                    <x-cards>
                         @foreach ($owners->concat($staff) as $u)
-                            <tr>
-                                <td><a href="{{ route('admin.accounts.edit', $u) }}" class="font-medium">{{ $u->name }}</a><span class="block text-mute text-[12.5px]">{{ $u->email }}</span></td>
-                                <td>{{ __('admin.role.'.$u->role->value) }}</td>
-                                <td><x-admin.status :value="$u->status->value" />@if($u->must_set_password)<span class="block text-[12px] text-mute mt-1">{{ __('admin.password_not_set') }}</span>@endif</td>
-                                <td class="text-mute text-[12.5px]">{{ $u->last_login_at ? fmt_date($u->last_login_at, true) : __('admin.never') }}</td>
-                            </tr>
+                            <x-item :title="$u->name" :mark="$u->name" class="item--person" :href="route('admin.accounts.edit', $u)" :sub="$u->email" :facts="[__('admin.role_label') => __('admin.role.'.$u->role->value), __('admin.last_login') => $u->last_login_at ? fmt_date($u->last_login_at, true) : __('admin.never')]">
+                                <x-slot:status><x-admin.status :value="$u->status->value" /></x-slot:status>
+                                @if ($u->must_set_password)<p class="item__note">{{ __('admin.password_not_set') }}</p>@endif
+                            </x-item>
                         @endforeach
-                        </tbody>
-                    </table></div>
+                    </x-cards>
                 @endif
             </section>
 
@@ -92,52 +87,46 @@
                 @if ($cards->isEmpty() && $qrCodes->isEmpty())
                     <x-admin.empty :title="__('admin.no_cards')" :text="__('admin.no_cards_text')" />
                 @else
-                    <div class="overflow-x-auto"><table class="table">
-                        <thead><tr><th>{{ __('admin.item') }}</th><th>{{ __('admin.status_label') }}</th><th>{{ __('admin.tracking_link') }}</th><th><span class="sr-only">{{ __('admin.actions') }}</span></th></tr></thead>
-                        <tbody>
+                    <x-cards>
                         @foreach ($cards as $c)
-                            <tr>
-                                <td>{{ $c->label ?: __('nfc.form.'.$c->form) }}<span class="block text-mute text-[12.5px]">{{ __('nfc.form.'.$c->form) }} · {{ strtoupper($c->chip_type) }} · {{ __('nfc.purpose.'.$c->purpose) }}</span></td>
-                                <td><x-admin.status :value="$c->status" /></td>
-                                <td><span class="chip">NFC {{ preg_replace('#^https?://#', '', $c->tapUrl()) }}</span><span class="block mt-1"><span class="chip">QR {{ preg_replace('#^https?://#', '', $c->printedQrUrl()) }}</span></span></td>
-                                <td class="text-end"><button type="button" class="btn btn-quiet btn-sm" data-copy="{{ $c->tapUrl() }}" data-copied="{{ __('admin.copied') }}">{{ __('admin.copy_link') }}</button></td>
-                            </tr>
+                            <x-item :title="$c->label ?: __('nfc.form.'.$c->form)" :sub="__('nfc.form.'.$c->form).' · '.strtoupper($c->chip_type).' · '.__('nfc.purpose.'.$c->purpose)">
+                                <x-slot:status><x-admin.status :value="$c->status" /></x-slot:status>
+                                <p class="item__text" dir="ltr">NFC {{ preg_replace('#^https?://#', '', $c->tapUrl()) }}<br>QR {{ preg_replace('#^https?://#', '', $c->printedQrUrl()) }}</p>
+                                <x-slot:actions><button type="button" class="btn btn-quiet btn-sm" data-copy="{{ $c->tapUrl() }}" data-copied="{{ __('admin.copied') }}">{{ __('admin.copy_link') }}</button></x-slot:actions>
+                            </x-item>
                         @endforeach
                         @foreach ($qrCodes as $qr)
-                            <tr>
-                                <td>{{ $qr->label ?? __('admin.qr_code') }}<span class="block text-mute text-[12.5px]">{{ __('admin.qr_code') }}</span></td>
-                                <td><x-admin.status :value="$qr->status" /></td>
-                                <td><span class="chip">QR {{ preg_replace('#^https?://#', '', $qr->url()) }}</span></td>
-                                <td class="text-end"><button type="button" class="btn btn-quiet btn-sm" data-copy="{{ $qr->url() }}" data-copied="{{ __('admin.copied') }}">{{ __('admin.copy_link') }}</button></td>
-                            </tr>
+                            <x-item :title="$qr->label ?? __('admin.qr_code')" :sub="__('admin.qr_code')">
+                                <x-slot:status><x-admin.status :value="$qr->status" /></x-slot:status>
+                                <p class="item__text" dir="ltr">QR {{ preg_replace('#^https?://#', '', $qr->url()) }}</p>
+                                <x-slot:actions><button type="button" class="btn btn-quiet btn-sm" data-copy="{{ $qr->url() }}" data-copied="{{ __('admin.copied') }}">{{ __('admin.copy_link') }}</button></x-slot:actions>
+                            </x-item>
                         @endforeach
-                        </tbody>
-                    </table></div>
+                    </x-cards>
                 @endif
             </section>
 
             {{-- Bundles --}}
             <section id="sec-bundles" class="panel scroll-mt-32" aria-labelledby="h-bundles">
                 <h2 id="h-bundles" class="font-semibold text-[16px] mb-3">{{ __('admin.sec_bundles') }}</h2>
-                <div class="overflow-x-auto"><table class="table">
-                    <thead><tr><th>{{ __('admin.bundle') }}</th><th>{{ __('admin.status_label') }}</th><th><span class="sr-only">{{ __('admin.actions') }}</span></th></tr></thead>
-                    <tbody>
+                <x-cards>
                     @foreach ($bundles as $bundle)
                         @php $st = $bundleStatus[$bundle->id] ?? 'locked'; $open = $subscriptions->first(fn ($s) => $s->bundle_id === $bundle->id && in_array($s->status, ['scheduled', 'active', 'grace'])); @endphp
-                        <tr>
-                            <td class="font-medium">{{ $bundle->label }}<span class="block text-mute text-[12.5px] font-normal">{{ $bundle->features->pluck('label')->join(' · ') }}</span></td>
-                            <td><x-admin.status :value="$st" /></td>
-                            <td class="text-end whitespace-nowrap">
-                                @if ($open)
-                                    <a href="{{ route('admin.subscriptions.show', $open) }}" class="btn btn-quiet btn-sm">{{ __('admin.view_subscription') }}</a>
-                                @elseif ($business->isActive())
-                                    <a href="{{ route('admin.subscriptions.create', ['business' => $business->id, 'bundle' => $bundle->id]) }}" class="btn btn-quiet btn-sm">{{ __('admin.unlock') }}</a>
-                                @endif
-                            </td>
-                        </tr>
+                        <x-item :title="$bundle->label">
+                            <x-slot:status><x-admin.status :value="$st" /></x-slot:status>
+                            <p class="item__text">{{ $bundle->features->pluck('label')->join(' · ') }}</p>
+                            @if ($open || $business->isActive())
+                                <x-slot:actions>
+                                    @if ($open)
+                                        <a href="{{ route('admin.subscriptions.show', $open) }}" class="btn btn-quiet btn-sm">{{ __('admin.view_subscription') }}</a>
+                                    @else
+                                        <a href="{{ route('admin.subscriptions.create', ['business' => $business->id, 'bundle' => $bundle->id]) }}" class="btn btn-quiet btn-sm">{{ __('admin.unlock') }}</a>
+                                    @endif
+                                </x-slot:actions>
+                            @endif
+                        </x-item>
                     @endforeach
-                    </tbody>
-                </table></div>
+                </x-cards>
                 <p class="hint">{{ __('admin.unlock_explainer') }}</p>
 
                 <h3 class="section-label mt-6 mb-2">{{ __('admin.activation_requests') }}</h3>
@@ -172,9 +161,9 @@
                     </span>
                 </div>
                 <h3 class="section-label mb-2">{{ __('admin.subscriptions') }}</h3>
-                <div class="overflow-x-auto">@include('admin.subscriptions._table', ['subs' => $subscriptions, 'businessNames' => null, 'bundleNames' => $bundles->pluck('label', 'id')])</div>
+                @include('admin.subscriptions._table', ['subs' => $subscriptions, 'businessNames' => null, 'bundleNames' => $bundles->pluck('label', 'id')])
                 <h3 class="section-label mt-6 mb-2">{{ __('admin.invoices') }}</h3>
-                <div class="overflow-x-auto">@include('admin.invoices._table', ['invoices' => $invoices, 'businessNames' => null])</div>
+                @include('admin.invoices._table', ['invoices' => $invoices, 'businessNames' => null])
             </section>
 
             {{-- Activity --}}

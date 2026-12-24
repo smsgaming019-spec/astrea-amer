@@ -4,9 +4,9 @@
         <a href="{{ route('admin.nfc.create') }}" class="btn">{{ __('nfc.new_cards') }}</a>
     </x-slot:actions>
 
-    <dl class="flex flex-wrap gap-x-8 gap-y-2 text-[13px] mb-6">
+    <dl class="figures mb-6">
         @foreach (\App\Models\NfcCard::STATUSES as $s)
-            <div><dt class="inline text-mute">{{ __('admin.status.'.$s) }}</dt> <dd class="inline tabular-nums font-medium">{{ $counts[$s] ?? 0 }}</dd></div>
+            <div><dt>{{ __('admin.status.'.$s) }}</dt><dd>{{ $counts[$s] ?? 0 }}</dd></div>
         @endforeach
     </dl>
 
@@ -22,21 +22,15 @@
         @if ($cards->isEmpty())
             <x-admin.empty :title="$q || $status || $businessId ? __('admin.no_results') : __('nfc.no_cards')" :text="$q || $status || $businessId ? null : __('nfc.no_cards_text')" />
         @else
-            <div class="overflow-x-auto"><table class="table">
-                <thead><tr><th>{{ __('nfc.card_id') }}</th><th>{{ __('admin.business') }}</th><th>{{ __('nfc.purpose_label') }}</th><th>{{ __('nfc.hardware') }}</th><th>{{ __('nfc.destination') }}</th><th>{{ __('admin.status_label') }}</th></tr></thead>
-                <tbody>
+            <x-cards>
                 @foreach ($cards as $c)
-                    <tr>
-                        <td><a href="{{ route('admin.nfc.show', $c) }}" class="font-medium font-mono">{{ strtoupper($c->uid) }}</a>@if($c->label)<span class="block text-[12px] text-mute">{{ $c->label }}</span>@endif</td>
-                        <td>{{ $c->business?->label ?? '—' }}</td>
-                        <td>{{ __('nfc.purpose.'.$c->purpose) }}</td>
-                        <td class="text-[13px]">{{ strtoupper($c->chip_type) }} · {{ __('nfc.color.'.$c->card_color) }} · {{ __('nfc.form.'.$c->form) }}</td>
-                        <td class="text-[13px]">{{ $c->destination_url ? __('nfc.custom_destination') : ($c->business ? __('nfc.business_page') : '—') }}</td>
-                        <td><x-admin.status :value="$c->status" /></td>
-                    </tr>
+                    <x-item :title="strtoupper($c->uid)" ltr :href="route('admin.nfc.show', $c)" :sub="$c->label"
+                        :facts="[__('admin.business') => $c->business?->label ?? '—', __('nfc.purpose_label') => __('nfc.purpose.'.$c->purpose), __('nfc.hardware') => strtoupper($c->chip_type).' · '.__('nfc.color.'.$c->card_color).' · '.__('nfc.form.'.$c->form), __('nfc.destination') => $c->destination_url ? __('nfc.custom_destination') : ($c->business ? __('nfc.business_page') : '—')]">
+                        <x-slot:status><x-admin.status :value="$c->status" /></x-slot:status>
+                        <x-slot:actions><a href="{{ route('admin.nfc.show', $c) }}" class="btn btn-quiet btn-sm">{{ __('admin.open') }}<span class="sr-only"> — {{ strtoupper($c->uid) }}</span></a></x-slot:actions>
+                    </x-item>
                 @endforeach
-                </tbody>
-            </table></div>
+            </x-cards>
             <div class="mt-6">{{ $cards->links() }}</div>
         @endif
     </section>
@@ -45,35 +39,28 @@
         <h2 id="qr-title" class="section-label border-b border-ink pb-2">{{ __('nfc.qr_codes') }}</h2>
         <p class="hint mt-3">{{ __('nfc.qr_codes_hint') }}</p>
         @if ($qrCodes->isNotEmpty())
-            <div class="overflow-x-auto"><table class="table">
-                <thead><tr><th>{{ __('nfc.code') }}</th><th>{{ __('admin.business') }}</th><th>{{ __('nfc.label') }}</th><th>{{ __('nfc.destination') }}</th><th>{{ __('admin.status_label') }}</th><th>{{ __('nfc.download') }}</th></tr></thead>
-                <tbody>
+            <x-cards>
                 @foreach ($qrCodes as $qr)
-                    <tr>
-                        <td class="font-mono">{{ strtoupper($qr->code) }}</td>
-                        <td>{{ $qr->business?->label }}</td>
-                        <td>
-                            <details>
-                                <summary class="cursor-pointer">{{ $qr->label ?: __('nfc.owner.main_qr') }}</summary>
-                                <form method="POST" action="{{ route('admin.nfc.qr.update', $qr) }}" class="mt-2 space-y-2 min-w-[16rem]" data-confirm="{{ __('nfc.confirm_qr_update') }}">
-                                    @csrf @method('PUT')
-                                    <input type="text" name="label" value="{{ $qr->label }}" maxlength="80" class="input py-1.5" aria-label="{{ __('nfc.label') }}" placeholder="{{ __('nfc.label') }}">
-                                    <input type="url" name="destination_url" value="{{ $qr->destination_url }}" class="input py-1.5" aria-label="{{ __('nfc.destination') }}" placeholder="{{ __('nfc.destination_placeholder') }}">
-                                    <select name="status" class="input py-1.5" aria-label="{{ __('admin.status_label') }}">
-                                        <option value="active" @selected($qr->status === 'active')>{{ __('admin.status.active') }}</option>
-                                        <option value="inactive" @selected($qr->status === 'inactive')>{{ __('admin.status.inactive') }}</option>
-                                    </select>
-                                    <button type="submit" class="btn btn-quiet">{{ __('admin.save') }}</button>
-                                </form>
-                            </details>
-                        </td>
-                        <td class="text-[13px]">{{ $qr->destination_url ?: __('nfc.business_page') }}</td>
-                        <td><x-admin.status :value="$qr->status" /></td>
-                        <td class="text-[13px] whitespace-nowrap"><a href="{{ route('admin.nfc.qr.image', [$qr, 'png']) }}">PNG</a> · <a href="{{ route('admin.nfc.qr.image', [$qr, 'svg']) }}">SVG</a> · <a href="{{ route('admin.nfc.qr.image', [$qr, 'eps']) }}">EPS</a></td>
-                    </tr>
+                    <x-item :title="$qr->label ?: __('nfc.owner.main_qr')" :sub="$qr->business?->label" :img="route('admin.nfc.qr.image', [$qr, 'svg'])" class="item--qr"
+                        :facts="[__('nfc.code') => strtoupper($qr->code), __('nfc.destination') => $qr->destination_url ?: __('nfc.business_page')]">
+                        <x-slot:status><x-admin.status :value="$qr->status" /></x-slot:status>
+                        <p class="item__links">{{ __('nfc.download') }}: @foreach (['png', 'svg', 'eps'] as $x)<a href="{{ route('admin.nfc.qr.image', [$qr, $x]) }}">{{ strtoupper($x) }}</a> @endforeach</p>
+                        <details class="item__more">
+                            <summary>{{ __('admin.edit') }}<span class="sr-only"> — {{ $qr->label ?: $qr->code }}</span></summary>
+                            <form method="POST" action="{{ route('admin.nfc.qr.update', $qr) }}" class="mt-3 space-y-2" data-confirm="{{ __('nfc.confirm_qr_update') }}">
+                                @csrf @method('PUT')
+                                <input type="text" name="label" value="{{ $qr->label }}" maxlength="80" class="input" aria-label="{{ __('nfc.label') }}" placeholder="{{ __('nfc.label') }}">
+                                <input type="url" name="destination_url" value="{{ $qr->destination_url }}" class="input" aria-label="{{ __('nfc.destination') }}" placeholder="{{ __('nfc.destination_placeholder') }}">
+                                <select name="status" class="input" aria-label="{{ __('admin.status_label') }}">
+                                    <option value="active" @selected($qr->status === 'active')>{{ __('admin.status.active') }}</option>
+                                    <option value="inactive" @selected($qr->status === 'inactive')>{{ __('admin.status.inactive') }}</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm">{{ __('admin.save') }}</button>
+                            </form>
+                        </details>
+                    </x-item>
                 @endforeach
-                </tbody>
-            </table></div>
+            </x-cards>
         @endif
 
         <form method="POST" action="{{ route('admin.nfc.qr.store') }}" class="mt-6 max-w-3xl border-t border-rule pt-4" novalidate>

@@ -11,23 +11,25 @@
     @if ($logs->isEmpty())
         <x-admin.empty :title="__('admin.no_activity')" />
     @else
-        <table class="table">
-            <thead><tr><th>{{ __('admin.when') }}</th><th>{{ __('admin.action') }}</th><th>{{ __('admin.who') }}</th><th>{{ __('admin.business') }}</th><th>{{ __('admin.details') }}</th></tr></thead>
-            <tbody>
+        <ul class="strips" role="list" data-cards>
             @foreach ($logs as $log)
-                <tr>
-                    <td class="whitespace-nowrap tabular-nums">{{ fmt_date($log->created_at, true) }}</td>
-                    <td><code>{{ $log->action }}</code></td>
-                    <td>{{ $log->actor_user_id ? ($actorNames[$log->actor_user_id] ?? '#'.$log->actor_user_id) : __('admin.system') }}<span class="block text-mute text-[11px]">{{ $log->actor_role ? __('admin.role.'.$log->actor_role) : '' }}</span></td>
-                    <td>{{ $log->business_id ? ($businessNames[$log->business_id] ?? '—') : '—' }}</td>
-                    <td class="text-[12px] text-mute max-w-[26rem] break-words">
-                        @if ($log->before)<span class="block">{{ __('admin.before') }}: {{ json_encode($log->before, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}</span>@endif
-                        @if ($log->after)<span class="block">{{ __('admin.after') }}: {{ json_encode($log->after, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}</span>@endif
-                    </td>
-                </tr>
+                @php $known = __('overview.act')[$log->action] ?? null; @endphp
+                <li class="strip">
+                    <div class="strip__main">
+                        <p class="strip__title">@if ($known){{ $known }} @endif<code>{{ $log->action }}</code></p>
+                        <p class="strip__sub">{{ $log->actor_user_id ? ($actorNames[$log->actor_user_id] ?? '#'.$log->actor_user_id) : __('admin.system') }}@if ($log->actor_role) ({{ __('admin.role.'.$log->actor_role) }})@endif @if ($log->business_id) · <bdi>{{ $businessNames[$log->business_id] ?? '—' }}</bdi>@endif</p>
+                    </div>
+                    <time class="strip__time" dir="ltr">{{ fmt_date($log->created_at, true) }}</time>
+                    @if ($log->before || $log->after)
+                        <details class="strip__more">
+                            <summary>{{ __('admin.details') }}</summary>
+                            @if ($log->before)<p>{{ __('admin.before') }}: {{ json_encode($log->before, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}</p>@endif
+                            @if ($log->after)<p>{{ __('admin.after') }}: {{ json_encode($log->after, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}</p>@endif
+                        </details>
+                    @endif
+                </li>
             @endforeach
-            </tbody>
-        </table>
+        </ul>
         <div class="mt-6">{{ $logs->links() }}</div>
     @endif
     <p class="hint mt-6">{{ __('admin.activity_note') }}</p>

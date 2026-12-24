@@ -251,7 +251,7 @@ if (claimsBox) {
  * Lock → check: shown only after the server confirmed the approval (plan watch above).
  */
 const motionOn = document.documentElement.classList.contains('motion');
-if (motionOn && document.querySelector('[data-reveal-group], [data-illus], main details')) import('./motion.js');
+if (motionOn && document.querySelector('[data-reveal-group], [data-cards], [data-illus], main details')) import('./motion.js');
 
 async function lockToCheck(svg) {
     if (!svg) return;

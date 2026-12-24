@@ -24,35 +24,27 @@
     @if ($rows->isEmpty())
         <x-admin.empty :title="__('website.index.none')" :text="__('admin.no_results_text')" />
     @else
-        <div class="panel p-0 sm:p-0 overflow-x-auto">
-            <table class="table min-w-[56rem]">
-                <thead><tr>
-                    <th class="ps-5">{{ __('website.index.business') }}</th><th>{{ __('website.index.owner') }}</th><th>{{ __('website.index.plan') }}</th>
-                    <th>{{ __('website.index.status') }}</th><th>{{ __('website.index.design') }}</th><th>{{ __('website.index.updated') }}</th>
-                    <th class="pe-5"><span class="sr-only">{{ __('website.index.actions') }}</span></th>
-                </tr></thead>
-                <tbody>
-                @foreach ($rows as $row)
-                    @php $b = $row['business']; @endphp
-                    <tr>
-                        <td class="ps-5">
-                            <a href="{{ route('admin.websites.edit', $b) }}" class="font-medium">{{ $b->label }}</a>
-                            <span class="block mt-1"><span class="chip" dir="ltr">/{{ $b->slug }}</span></span>
-                        </td>
-                        <td class="text-[13px]" dir="ltr">{{ $row['owner']?->email ?? '—' }}</td>
-                        <td class="text-[13px]">{{ $row['plan']?->label ?? __('website.index.no_plan') }}</td>
-                        <td><span @class(['chip-plan', 'is-on' => $row['live']])>{{ $row['live'] ? __('website.index.live') : __('website.index.draft') }}</span></td>
-                        <td class="text-[13px]">{{ __('website.index.design_'.$row['design']) }}</td>
-                        <td class="text-[13px] tabular-nums">{{ $row['updated'] ? fmt_date($row['updated']) : '—' }}</td>
-                        <td class="pe-5 text-end whitespace-nowrap text-[13px]">
-                            <a href="{{ route('admin.websites.edit', $b) }}">{{ __('website.index.edit') }}</a>
-                            · <a href="{{ route('admin.websites.preview', $b) }}" target="_blank" rel="noopener">{{ __('website.index.preview') }}</a>
-                            @if ($row['live']) · <a href="{{ route('page.show', $b->slug) }}" target="_blank" rel="noopener">{{ __('website.index.open') }}</a>@endif
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
+        {{-- One square card per website, same shape as Businesses. The address opens the live page. --}}
+        <ul class="biz-cards" role="list" data-cards>
+            @foreach ($rows as $row)
+                @php $b = $row['business']; @endphp
+                <li class="biz-card biz-card--site">
+                    <span class="biz-card__status"><span @class(['status', 'status-on' => $row['live'], 'status-off' => ! $row['live']])>{{ $row['live'] ? __('website.index.live') : __('website.index.draft') }}</span></span>
+                    @if ($row['logo'])
+                        <img src="{{ route('media.show', $row['logo']) }}" alt="" width="80" height="80" class="biz-card__logo" loading="lazy">
+                    @else
+                        <span class="biz-card__logo biz-card__logo--empty" aria-hidden="true">{{ mb_strtoupper(mb_substr($b->label, 0, 1)) }}</span>
+                    @endif
+                    <h2 class="biz-card__name" title="{{ $b->label }}" dir="auto">{{ $b->label }}</h2>
+                    <p class="biz-card__line" dir="ltr">@if ($row['live'])<a href="{{ route('page.show', $b->slug) }}" target="_blank" rel="noopener" aria-label="{{ __('website.index.open') }} — {{ $b->label }}">/{{ $b->slug }}</a>@else/{{ $b->slug }}@endif</p>
+                    <p class="biz-card__line biz-card__role">{{ $row['plan']?->label ?? __('website.index.no_plan') }} · {{ __('website.index.design_'.$row['design']) }}</p>
+                    <p class="biz-card__line biz-card__seen">@if ($row['updated']){{ __('website.index.updated') }}: <bdi dir="ltr">{{ fmt_date($row['updated']) }}</bdi>@endif</p>
+                    <div class="biz-card__actions">
+                        <a href="{{ route('admin.websites.preview', $b) }}" target="_blank" rel="noopener" class="btn btn-quiet btn-sm">{{ __('website.index.preview') }}<span class="sr-only"> — {{ $b->label }}</span></a>
+                        <a href="{{ route('admin.websites.edit', $b) }}" class="btn btn-sm">{{ __('website.index.edit') }}<span class="sr-only"> — {{ $b->label }}</span></a>
+                    </div>
+                </li>
+            @endforeach
+        </ul>
     @endif
 </x-layouts.admin>

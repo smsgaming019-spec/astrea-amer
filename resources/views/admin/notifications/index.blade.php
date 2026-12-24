@@ -5,15 +5,12 @@
         @endif
     </x-slot:actions>
 
-    <nav class="flex gap-5 mb-6 text-[13px]">
-        <a href="{{ route('admin.notifications.index') }}" @class(['no-underline', 'font-semibold border-b-2 border-ink' => ! $only, 'text-mute' => $only])>{{ __('admin.all') }}</a>
-        <a href="{{ route('admin.notifications.index', ['show' => 'unread']) }}" @class(['no-underline', 'font-semibold border-b-2 border-ink' => $only, 'text-mute' => ! $only])>{{ __('admin.unread') }}</a>
-    </nav>
+    <x-pill-tabs :label="__('admin.filter')" :tabs="[[__('admin.all'), route('admin.notifications.index'), ! $only], [__('admin.unread'), route('admin.notifications.index', ['show' => 'unread']), (bool) $only]]" />
 
     @if ($notifications->isEmpty())
         <x-admin.empty :title="__('admin.no_notifications')" :text="__('admin.no_notifications_text')" />
     @else
-        <ul class="border-t border-ink divide-y divide-rule">
+        <ul class="strips" role="list" data-cards>
             @foreach ($notifications as $n)
                 @php
                     $d = $n->data;
@@ -25,17 +22,12 @@
                         default => [__('admin.n_unknown'), null],
                     };
                 @endphp
-                <li @class(['py-3 flex flex-wrap justify-between gap-4', 'font-medium' => ! $n->read_at])>
-                    <span class="flex gap-3 items-baseline">
-                        <span @class(['inline-block w-1.5 h-1.5 shrink-0', 'bg-signal' => ! $n->read_at, 'bg-rule' => $n->read_at]) aria-hidden="true"></span>
-                        @if ($href)<a href="{{ $href }}">{{ $text }}</a>@else{{ $text }}@endif
-                    </span>
-                    <span class="flex gap-4 items-baseline text-[12px] text-mute">
-                        {{ fmt_date($n->created_at, true) }}
-                        @unless ($n->read_at)
-                            <form method="POST" action="{{ route('admin.notifications.read', $n->id) }}">@csrf<button type="submit" class="linkbtn text-[12px]">{{ __('admin.mark_read') }}</button></form>
-                        @endunless
-                    </span>
+                <li @class(['strip', 'is-new' => ! $n->read_at])>
+                    <div class="strip__main"><p class="strip__title">@if ($href)<a href="{{ $href }}">{{ $text }}</a>@else{{ $text }}@endif</p></div>
+                    <time class="strip__time" dir="ltr">{{ fmt_date($n->created_at, true) }}</time>
+                    @unless ($n->read_at)
+                        <form method="POST" action="{{ route('admin.notifications.read', $n->id) }}">@csrf<button type="submit" class="btn btn-quiet btn-sm">{{ __('admin.mark_read') }}</button></form>
+                    @endunless
                 </li>
             @endforeach
         </ul>

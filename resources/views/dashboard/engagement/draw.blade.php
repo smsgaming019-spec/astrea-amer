@@ -25,25 +25,20 @@
         <p class="hint mt-6">{{ __('engagement.owner.draw_independent') }} {{ __('owner.retention_draw', ['n' => config('astrea.retention_months')]) }}</p>
     </section>
 
-    <section class="mt-12" aria-labelledby="dr-hist">
-        <h2 id="dr-hist" class="section-label mb-3">{{ __('engagement.owner.history') }}</h2>
+    <div class="mt-12">
+        <h2 id="dr-hist" class="section-title mb-4">{{ __('engagement.owner.history') }}</h2>
         @if ($history->isEmpty())
             <p class="hint">{{ __('engagement.owner.no_history') }}</p>
         @else
-            <div class="overflow-x-auto"><table class="table">
-                <thead><tr><th>{{ __('engagement.owner.month') }}</th><th class="num">{{ __('engagement.owner.entries') }}</th><th>{{ __('engagement.owner.winner') }}</th><th>{{ __('engagement.owner.phone') }}</th><th>{{ __('engagement.owner.state') }}</th></tr></thead>
-                <tbody>
+            <x-cards>
                 @foreach ($history as $d)
-                    <tr>
-                        <td><a href="{{ route('dashboard.engagement.draw.month', $d) }}" class="font-medium">{{ $d->monthLabel() }}</a></td>
-                        <td class="num">{{ $d->entries_count }}</td>
-                        <td>{{ $d->winner?->name ?? '—' }}</td>
-                        <td>@if ($d->winner)<a href="tel:{{ $d->winner->phone }}" dir="ltr">{{ $d->winner->phone }}</a>@else — @endif</td>
-                        <td class="text-[13px]">{{ __('engagement.owner.status.'.$d->status) }}</td>
-                    </tr>
+                    <x-item :title="$d->monthLabel()" :href="route('dashboard.engagement.draw.month', $d)" :figure="number_format($d->entries_count)" :unit="__('engagement.owner.entries')" :facts="[__('engagement.owner.winner') => $d->winner?->name ?? '—']">
+                        <x-slot:status><span class="status status-off">{{ __('engagement.owner.status.'.$d->status) }}</span></x-slot:status>
+                        @if ($d->winner)<p class="item__links"><a href="tel:{{ $d->winner->phone }}" dir="ltr">{{ $d->winner->phone }}</a></p>@endif
+                        <x-slot:actions><a href="{{ route('dashboard.engagement.draw.month', $d) }}" class="btn btn-quiet btn-sm">{{ __('admin.open') }}<span class="sr-only"> — {{ $d->monthLabel() }}</span></a></x-slot:actions>
+                    </x-item>
                 @endforeach
-                </tbody>
-            </table></div>
+            </x-cards>
         @endif
-    </section>
+    </div>
 </x-layouts.owner>

@@ -322,46 +322,24 @@
         @if ($rows->isEmpty())
             <x-admin.empty :title="__('overview.no_results')" />
         @else
-            <div class="overflow-x-auto"><table class="table">
-                <thead><tr><th>{{ __('overview.col_business') }}</th><th>{{ __('overview.col_plan') }}</th><th>{{ __('overview.col_payment') }}</th><th>{{ __('overview.col_ends') }}</th><th class="text-end">{{ __('overview.col_actions') }}</th></tr></thead>
-                <tbody>
+            <x-cards>
                 @foreach ($rows as $r)
                     @php $bz = $r['business']; @endphp
-                    <tr>
-                        <td>
-                            <div class="flex items-center gap-3">
-                                @if ($r['logo'])
-                                    <img src="{{ route('media.show', $r['logo']) }}" alt="" width="32" height="32" class="biz-logo" loading="lazy">
-                                @else
-                                    <span class="biz-logo biz-logo--empty" aria-hidden="true">{{ mb_strtoupper(mb_substr($bz->label, 0, 1)) }}</span>
-                                @endif
-                                <span class="min-w-0">
-                                    <a href="{{ route('admin.businesses.show', $bz) }}" class="font-medium">{{ $bz->label }}</a>
-                                    <span class="block text-[12px] text-mute truncate">{{ $r['owner']?->email ?? __('overview.no_owner') }}@if ($bz->status->value !== 'active') · <span class="text-danger">{{ __('admin.status.'.$bz->status->value) }}</span>@endif</span>
-                                </span>
-                            </div>
-                        </td>
-                        <td>@if ($r['plan'])<span class="chip-plan is-on">{{ $r['plan']->label }}</span>@if ($r['subscription']?->status === 'grace') <span class="text-[12px] text-mute">· {{ __('overview.in_grace') }}</span>@endif @else<span class="text-mute text-[13px]">{{ __('overview.no_plan') }}</span>@endif</td>
-                        <td><span @class(['status', 'status-on' => $r['payment'] === 'paid', 'status-alert' => $r['payment'] === 'unpaid', 'status-danger' => $r['payment'] === 'overdue'])>{{ __('overview.payment.'.$r['payment']) }}</span></td>
-                        <td class="tabular-nums text-[13px]">
-                            @if ($r['ends'])
-                                {{ fmt_date($r['ends']) }}
-                                <span @class(['block text-[12px]', 'text-danger' => $r['days_left'] <= 7, 'text-mute' => $r['days_left'] > 7])>{{ $r['days_left'] >= 0 ? trans_choice('overview.days_left', $r['days_left'], ['n' => $r['days_left']]) : trans_choice('overview.days_over', -$r['days_left'], ['n' => -$r['days_left']]) }}</span>
-                            @else
-                                <span class="text-mute">—</span>
-                            @endif
-                        </td>
-                        <td>
-                            <div class="flex flex-wrap justify-end gap-2">
-                                <a href="{{ route('admin.businesses.show', $bz) }}" class="btn btn-quiet btn-sm">{{ __('overview.open') }}</a>
-                                <a href="{{ route('admin.websites.edit', $bz->id) }}" class="btn btn-quiet btn-sm">{{ __('overview.edit_website') }}</a>
-                                <a href="{{ route('admin.subscriptions.create', ['business' => $bz->id]) }}" class="btn btn-quiet btn-sm">{{ __('overview.record_plan') }}</a>
-                            </div>
-                        </td>
-                    </tr>
+                    <x-item :title="$bz->label" :href="route('admin.businesses.show', $bz)" :img="$r['logo'] ? route('media.show', $r['logo']) : null" :mark="$bz->label" :sub="$r['owner']?->email ?? __('overview.no_owner')"
+                        :facts="[__('overview.col_plan') => $r['plan'] ? $r['plan']->label.($r['subscription']?->status === 'grace' ? ' · '.__('overview.in_grace') : '') : __('overview.no_plan'), __('overview.col_ends') => $r['ends'] ? fmt_date($r['ends']) : null]">
+                        <x-slot:status>
+                            <span @class(['status', 'status-on' => $r['payment'] === 'paid', 'status-alert' => $r['payment'] === 'unpaid', 'status-danger' => $r['payment'] === 'overdue'])>{{ __('overview.payment.'.$r['payment']) }}</span>
+                            @if ($bz->status->value !== 'active')<x-admin.status :value="$bz->status->value" />@endif
+                        </x-slot:status>
+                        @if ($r['ends'] && $r['days_left'] !== null)<p @class(['item__note', 'is-alert' => $r['days_left'] <= 7])>{{ $r['days_left'] >= 0 ? trans_choice('overview.days_left', $r['days_left'], ['n' => $r['days_left']]) : trans_choice('overview.days_over', -$r['days_left'], ['n' => -$r['days_left']]) }}</p>@endif
+                        <x-slot:actions>
+                            <a href="{{ route('admin.businesses.show', $bz) }}" class="btn btn-sm">{{ __('overview.open') }}<span class="sr-only"> — {{ $bz->label }}</span></a>
+                            <a href="{{ route('admin.websites.edit', $bz->id) }}" class="btn btn-quiet btn-sm">{{ __('overview.edit_website') }}</a>
+                            <a href="{{ route('admin.subscriptions.create', ['business' => $bz->id]) }}" class="btn btn-quiet btn-sm">{{ __('overview.record_plan') }}</a>
+                        </x-slot:actions>
+                    </x-item>
                 @endforeach
-                </tbody>
-            </table></div>
+            </x-cards>
             <div class="flex flex-wrap items-center justify-between gap-3 mt-4">
                 {{ $rows->fragment('businesses')->links() }}
                 <a href="{{ route('admin.businesses.index') }}" class="text-[13px]">{{ __('overview.all_businesses') }} <span class="arrow" aria-hidden="true">→</span></a>
@@ -375,13 +353,7 @@
             <div><h2 id="activity-h" class="section-title">{{ __('overview.activity_title') }}</h2><p class="section-why">{{ __('overview.why.activity') }}</p></div>
             <a href="{{ route('admin.activity.index') }}" class="text-[13px]">{{ __('overview.full_history') }} <span class="arrow" aria-hidden="true">→</span></a>
         </div>
-        <nav class="mb-3 border-b border-rule overflow-x-auto" aria-label="{{ __('overview.activity_title') }}">
-            <ul class="flex gap-5 text-[13px] whitespace-nowrap">
-                @foreach (array_keys(\App\Services\Admin\OverviewService::ACTIVITY) as $t)
-                    <li><a href="{{ $here(['tab' => $t], '#activity') }}" @class(['block py-2 no-underline border-b-2 -mb-px', 'border-ink font-semibold' => $tab === $t, 'border-transparent text-mute hover:text-ink' => $tab !== $t]) @if($tab === $t) aria-current="page" @endif>{{ __('overview.tab.'.$t) }}</a></li>
-                @endforeach
-            </ul>
-        </nav>
+        <x-pill-tabs class="mb-3" :label="__('overview.activity_title')" :tabs="array_map(fn ($t) => [__('overview.tab.'.$t), $here(['tab' => $t], '#activity'), $tab === $t], array_keys(\App\Services\Admin\OverviewService::ACTIVITY))" />
         @if ($activity->isEmpty())
             <p class="text-[14px] text-mute py-3">{{ __('overview.no_activity') }}</p>
         @else

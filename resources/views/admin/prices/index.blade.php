@@ -5,24 +5,27 @@
             @if ($prices->isEmpty())
                 <x-admin.empty :title="__('admin.no_prices')" :text="__('admin.no_prices_text')" />
             @else
-                <table class="table">
-                    <thead><tr><th>{{ __('admin.bundle') }}</th><th>{{ __('admin.period_label') }}</th><th class="num">{{ __('admin.amount') }}</th><th>{{ __('admin.valid') }}</th><th></th></tr></thead>
-                    <tbody>
-                    @foreach ($prices as $p)
-                        <tr @class(['text-mute' => $p->active_to])>
-                            <td>{{ $p->bundle_id ? $bundleNames[$p->bundle_id] : __('admin.base_plan') }}</td>
-                            <td>{{ __('admin.period.'.$p->period) }}</td>
-                            <td class="num">{{ fmt_money($p->amount, $p->currency) }}</td>
-                            <td>{{ fmt_date($p->active_from) }} → {{ $p->active_to ? fmt_date($p->active_to) : __('admin.now') }}</td>
-                            <td class="text-end">
-                                @unless ($p->active_to)
-                                    <x-admin.action :action="route('admin.prices.end', $p)" :label="__('admin.end_price')" :confirm="__('admin.confirm_end_price')" danger class="justify-end" />
-                                @endunless
-                            </td>
-                        </tr>
+                {{-- One card per plan: today's prices, and the older ones folded away. --}}
+                <x-cards>
+                    @foreach ($prices->groupBy(fn ($p) => (int) $p->bundle_id)->sortBy(fn ($g, $id) => $id === 0 ? 999 : ($bundles->search(fn ($b) => $b->id === $id) ?: 0)) as $id => $group)
+                        @php $now = $group->whereNull('active_to'); $old = $group->whereNotNull('active_to'); @endphp
+                        <x-item :title="$id ? ($bundleNames[$id] ?? '—') : __('admin.base_plan')" as="h2">
+                            <x-slot:status><span @class(['status', 'status-on' => $now->isNotEmpty(), 'status-off' => $now->isEmpty()])>{{ $now->isNotEmpty() ? __('admin.current_prices') : __('admin.no_price') }}</span></x-slot:status>
+                            @foreach ($now as $p)
+                                <div class="price-line">
+                                    <p class="item__figure">{{ fmt_money($p->amount, $p->currency) }} <span>{{ __('admin.period.'.$p->period) }}</span></p>
+                                    <p class="item__note">{{ __('admin.valid_from') }} <bdi>{{ fmt_date($p->active_from) }}</bdi></p>
+                                    <x-admin.action :action="route('admin.prices.end', $p)" :label="__('admin.end_price')" :confirm="__('admin.confirm_end_price')" danger class="mt-2" />
+                                </div>
+                            @endforeach
+                            @if ($old->isNotEmpty())
+                                <details class="item__more"><summary>{{ __('admin.old_prices') }} ({{ $old->count() }})</summary>
+                                    <ul>@foreach ($old as $p)<li>{{ fmt_money($p->amount, $p->currency) }} · {{ __('admin.period.'.$p->period) }}<br><bdi dir="ltr">{{ fmt_date($p->active_from) }} – {{ fmt_date($p->active_to) }}</bdi></li>@endforeach</ul>
+                                </details>
+                            @endif
+                        </x-item>
                     @endforeach
-                    </tbody>
-                </table>
+                </x-cards>
                 <p class="hint mt-3">{{ __('admin.prices_history_note') }}</p>
             @endif
         </div>

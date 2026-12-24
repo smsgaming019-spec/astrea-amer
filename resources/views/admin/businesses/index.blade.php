@@ -40,7 +40,7 @@
     @else
         <p class="text-[13px] text-mute mb-3" role="status">{{ trans_choice('admin.n_results', $businesses->total(), ['n' => $businesses->total()]) }}</p>
         {{-- One square card per business (owner 2026-12-23): logo, name, plan. The owner's email and billing are in Details. --}}
-        <ul class="biz-cards" role="list">
+        <ul class="biz-cards" role="list" data-cards>
             @foreach ($businesses as $b)
                 @php $logo = $logos[$b->id] ?? null; $plan = $plans[$b->id] ?? null; @endphp
                 <li class="biz-card">

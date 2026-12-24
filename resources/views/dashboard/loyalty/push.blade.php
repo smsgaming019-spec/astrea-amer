@@ -89,21 +89,16 @@
         @if ($messages->isEmpty())
             <x-admin.empty :title="__('push.owner.empty')" :text="__('push.owner.empty_text')" />
         @else
-            <div class="overflow-x-auto"><table class="table">
-                <thead><tr><th>{{ __('push.owner.headline') }}</th><th>{{ __('push.owner.when') }}</th><th>{{ __('push.owner.status') }}</th><th>{{ __('push.owner.sent_to') }}</th><th>{{ __('push.owner.opened_by') }}</th><th></th></tr></thead>
-                <tbody>
+            <x-cards>
                 @foreach ($messages as $m)
-                    <tr>
-                        <td class="font-medium">{{ $m->title }}</td>
-                        <td>{{ fmt_date($m->send_at, true, $tz) }}</td>
-                        <td>{{ __('push.owner.state.'.$m->status) }}</td>
-                        <td class="num">{{ $m->status === 'sent' ? $m->sent_count : '—' }}</td>
-                        <td class="num">{{ $m->status === 'sent' ? $m->opened_count : '—' }}</td>
-                        <td>@if ($m->status === 'scheduled')<x-admin.action :action="route('dashboard.loyalty.push.cancel', $m)" :label="__('push.owner.cancel')" :confirm="__('push.owner.cancel_confirm')" danger />@endif</td>
-                    </tr>
+                    <x-item :title="$m->title" :facts="[__('push.owner.when') => fmt_date($m->send_at, true, $tz), __('push.owner.sent_to') => $m->status === 'sent' ? $m->sent_count : '—', __('push.owner.opened_by') => $m->status === 'sent' ? $m->opened_count : '—']">
+                        <x-slot:status><span @class(['status', 'status-on' => $m->status === 'sent', 'status-alert' => $m->status === 'scheduled', 'status-off' => ! in_array($m->status, ['sent', 'scheduled'], true)])>{{ __('push.owner.state.'.$m->status) }}</span></x-slot:status>
+                        @if ($m->status === 'scheduled')
+                            <x-slot:actions><x-admin.action :action="route('dashboard.loyalty.push.cancel', $m)" :label="__('push.owner.cancel')" :confirm="__('push.owner.cancel_confirm')" danger /></x-slot:actions>
+                        @endif
+                    </x-item>
                 @endforeach
-                </tbody>
-            </table></div>
+            </x-cards>
             <p class="hint mt-3">{{ __('push.owner.sent_note') }}</p>
             <div class="mt-6">{{ $messages->links() }}</div>
         @endif

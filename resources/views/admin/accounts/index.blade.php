@@ -28,7 +28,7 @@
     @else
         <p class="text-[13px] text-mute mb-3" role="status">{{ trans_choice('admin.n_accounts', $users->total(), ['n' => $users->total()]) }}</p>
         {{-- One square card per person, same shape as the Businesses page (owner 2026-12-23). A round letter = a person. --}}
-        <ul class="biz-cards" role="list">
+        <ul class="biz-cards" role="list" data-cards>
             @foreach ($users as $u)
                 <li class="biz-card biz-card--person">
                     <span class="biz-card__status"><x-admin.status :value="$u->status->value" /></span>

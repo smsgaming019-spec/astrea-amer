@@ -4,7 +4,7 @@
     @error('draw')<div class="flash flash-error" role="alert">{{ $message }}</div>@enderror
 
     <section class="flex flex-wrap items-center gap-3 mb-8 pb-6 border-b border-rule" aria-label="{{ __('engagement.owner.state') }}">
-        <span class="section-label border border-ink px-2 py-1">{{ __('engagement.owner.status.'.$draw->status) }}</span>
+        <span class="status">{{ __('engagement.owner.status.'.$draw->status) }}</span>
         <span class="text-[14px]">{{ trans_choice('engagement.owner.entries_n', $entries->total(), ['n' => $entries->total()]) }}</span>
         @if ($draw->status === 'open' && $eligible > 0)
             <x-admin.action :action="route('dashboard.engagement.draw.action', [$draw, 'pick'])" :label="__('engagement.owner.spin')" :confirm="$isCurrent ? __('engagement.owner.spin_confirm_current') : __('engagement.owner.spin_confirm')" />
@@ -52,23 +52,19 @@
     @endif
 
     <section aria-labelledby="dr-entries">
-        <h2 id="dr-entries" class="section-label mb-3">{{ __('engagement.owner.entries') }}</h2>
+        <h2 id="dr-entries" class="section-title mb-4">{{ __('engagement.owner.entries') }}</h2>
         @if ($entries->isEmpty())
             <x-admin.empty :title="__('engagement.owner.no_entries')" :text="__('engagement.owner.no_entries_text')" />
         @else
-            <div class="overflow-x-auto"><table class="table">
-                <thead><tr><th>{{ __('engagement.owner.name') }}</th><th>{{ __('engagement.owner.phone') }}</th><th>{{ __('engagement.owner.joined') }}</th><th></th></tr></thead>
-                <tbody>
+            <ul class="strips" role="list" data-cards>
                 @foreach ($entries as $e)
-                    <tr>
-                        <td @class(['font-semibold' => $e->id === $draw->winner_entry_id])>{{ $e->name }}</td>
-                        <td><a href="tel:{{ $e->phone }}" dir="ltr">{{ $e->phone }}</a></td>
-                        <td class="text-[13px]">{{ fmt_date($e->created_at, true, $business->timezone) }}</td>
-                        <td class="text-[12px] text-mute">@if ($e->id === $draw->winner_entry_id){{ __('engagement.owner.winner') }}@elseif ($e->passed_over_at){{ __('engagement.owner.passed_over') }}@endif</td>
-                    </tr>
+                    <li @class(['strip', 'is-new' => $e->id === $draw->winner_entry_id])>
+                        <div class="strip__main"><p class="strip__title">{{ $e->name }}</p><p class="strip__sub"><a href="tel:{{ $e->phone }}" dir="ltr">{{ $e->phone }}</a></p></div>
+                        @if ($e->id === $draw->winner_entry_id)<span class="status status-on">{{ __('engagement.owner.winner') }}</span>@elseif ($e->passed_over_at)<span class="status status-off">{{ __('engagement.owner.passed_over') }}</span>@endif
+                        <time class="strip__time">{{ fmt_date($e->created_at, true, $business->timezone) }}</time>
+                    </li>
                 @endforeach
-                </tbody>
-            </table></div>
+            </ul>
             <div class="mt-4">{{ $entries->links() }}</div>
         @endif
     </section>

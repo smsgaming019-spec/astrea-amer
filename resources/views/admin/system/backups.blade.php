@@ -7,32 +7,20 @@
     @if ($backups->isEmpty())
         <x-admin.empty :title="__('admin.backups_empty')" :text="__('admin.backups_empty_text')" />
     @else
-        <table class="table">
-            <thead><tr><th>#</th><th>{{ __('admin.backup_type') }}</th><th>{{ __('admin.when') }}</th><th>{{ __('admin.backup_size') }}</th><th>{{ __('admin.who') }}</th><th>{{ __('admin.status_label') }}</th><th></th></tr></thead>
-            <tbody>
+        <x-cards>
             @foreach ($backups as $b)
-                <tr>
-                    <td class="tabular-nums">{{ $b->id }}</td>
-                    <td>{{ __('admin.backup_types.'.$b->type) }}</td>
-                    <td class="whitespace-nowrap tabular-nums">{{ fmt_date($b->started_at, true) }}</td>
-                    <td class="tabular-nums">{{ $b->size ? file_size($b->size) : '—' }}</td>
-                    <td>{{ $b->trigger?->name ?? __('admin.backup_scheduled') }}</td>
-                    <td>
-                        <span @class(['status', 'status-on' => $b->status === 'done', 'status-alert' => $b->status === 'running', 'status-danger' => $b->status === 'failed'])>{{ __('admin.backup_status.'.$b->status) }}</span>
-                        @if ($b->error)<span class="block text-[11px] text-mute max-w-[18rem] break-words">{{ $b->error }}</span>@endif
-                        @if ($b->restored_at)<span class="block text-[11px] text-mute">{{ __('admin.backup_restored_at', ['when' => fmt_date($b->restored_at, true)]) }}</span>@endif
-                    </td>
-                    <td class="text-end whitespace-nowrap">
-                        @if ($b->status === 'done' && $b->fileExists())
-                            <a href="{{ route('admin.system.backups.download', $b) }}" class="text-[13px]">{{ __('admin.backup_download') }}</a>
-                        @elseif ($b->status === 'done')
-                            <span class="text-[12px] text-mute">{{ __('admin.backup_file_missing') }}</span>
-                        @endif
-                    </td>
-                </tr>
+                <x-item :title="__('admin.backup_types.'.$b->type)" as="h2" :sub="'#'.$b->id" :figure="$b->size ? file_size($b->size) : '—'"
+                    :facts="[__('admin.when') => fmt_date($b->started_at, true), __('admin.who') => $b->trigger?->name ?? __('admin.backup_scheduled')]">
+                    <x-slot:status><span @class(['status', 'status-on' => $b->status === 'done', 'status-alert' => $b->status === 'running', 'status-danger' => $b->status === 'failed'])>{{ __('admin.backup_status.'.$b->status) }}</span></x-slot:status>
+                    @if ($b->error)<p class="item__note is-alert">{{ $b->error }}</p>@endif
+                    @if ($b->restored_at)<p class="item__note">{{ __('admin.backup_restored_at', ['when' => fmt_date($b->restored_at, true)]) }}</p>@endif
+                    @if ($b->status === 'done' && ! $b->fileExists())<p class="item__note">{{ __('admin.backup_file_missing') }}</p>@endif
+                    @if ($b->status === 'done' && $b->fileExists())
+                        <x-slot:actions><a href="{{ route('admin.system.backups.download', $b) }}" class="btn btn-quiet btn-sm">{{ __('admin.backup_download') }}<span class="sr-only"> #{{ $b->id }}</span></a></x-slot:actions>
+                    @endif
+                </x-item>
             @endforeach
-            </tbody>
-        </table>
+        </x-cards>
         <div class="mt-6">{{ $backups->links() }}</div>
     @endif
 

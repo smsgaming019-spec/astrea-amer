@@ -4,32 +4,36 @@
     @elseif (collect($results)->every->isEmpty())
         <x-admin.empty :title="__('admin.no_results_for', ['q' => $q])" />
     @else
-        <div class="space-y-10">
+        <div class="space-y-12">
             @if ($results['businesses']->isNotEmpty())
-                <section>
-                    <h2 class="section-label mb-2">{{ __('admin.businesses') }}</h2>
-                    <table class="table"><tbody>
-                    @foreach ($results['businesses'] as $b)
-                        <tr><td><a href="{{ route('admin.businesses.show', $b) }}" class="font-medium">{{ $b->name_en }}</a></td><td><code>/{{ $b->slug }}</code></td><td><x-admin.status :value="$b->status->value" /></td></tr>
-                    @endforeach
-                    </tbody></table>
-                </section>
+                <div>
+                    <h2 class="section-title mb-4">{{ __('admin.businesses') }}</h2>
+                    <x-cards>
+                        @foreach ($results['businesses'] as $b)
+                            <x-item :title="$b->label" :mark="$b->label" :href="route('admin.businesses.show', $b)" :sub="'/'.$b->slug">
+                                <x-slot:status><x-admin.status :value="$b->status->value" /></x-slot:status>
+                                <x-slot:actions><a href="{{ route('admin.businesses.show', $b) }}" class="btn btn-quiet btn-sm">{{ __('admin.details') }}<span class="sr-only"> — {{ $b->label }}</span></a></x-slot:actions>
+                            </x-item>
+                        @endforeach
+                    </x-cards>
+                </div>
             @endif
             @if ($results['users']->isNotEmpty())
-                <section>
-                    <h2 class="section-label mb-2">{{ __('admin.accounts') }}</h2>
-                    <table class="table"><tbody>
-                    @foreach ($results['users'] as $u)
-                        <tr><td>@if($u->isSuperAdmin()){{ $u->name }}@else<a href="{{ route('admin.accounts.edit', $u) }}" class="font-medium">{{ $u->name }}</a>@endif</td><td>{{ $u->email }}</td><td>{{ __('admin.role.'.$u->role->value) }}</td><td>{{ $u->business?->label ?? '—' }}</td></tr>
-                    @endforeach
-                    </tbody></table>
-                </section>
+                <div>
+                    <h2 class="section-title mb-4">{{ __('admin.accounts') }}</h2>
+                    <x-cards>
+                        @foreach ($results['users'] as $u)
+                            <x-item :title="$u->name" :mark="$u->name" class="item--person" :href="$u->isSuperAdmin() ? null : route('admin.accounts.edit', $u)" :sub="$u->email"
+                                :facts="[__('admin.role_label') => __('admin.role.'.$u->role->value), __('admin.business') => $u->business?->label]" />
+                        @endforeach
+                    </x-cards>
+                </div>
             @endif
             @if ($results['invoices']->isNotEmpty())
-                <section>
-                    <h2 class="section-label mb-2">{{ __('admin.invoices') }}</h2>
+                <div>
+                    <h2 class="section-title mb-4">{{ __('admin.invoices') }}</h2>
                     @include('admin.invoices._table', ['invoices' => $results['invoices'], 'businessNames' => $businessNames])
-                </section>
+                </div>
             @endif
         </div>
     @endif

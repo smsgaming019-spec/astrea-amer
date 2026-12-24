@@ -41,7 +41,7 @@ class WebsiteController extends Controller
 
         $rows = $tenant->asPlatform(function () use ($businesses, $entitlements) {
             $pages = Page::whereIn('business_id', $businesses->pluck('id'))->get()->keyBy('business_id');
-            $drafts = PageVersion::whereIn('id', $pages->pluck('draft_version_id'))->get()->keyBy('id');
+            $drafts = PageVersion::whereIn('id', $pages->pluck('draft_version_id')->merge($pages->pluck('published_version_id'))->filter())->get()->keyBy('id');
             $owners = User::whereIn('business_id', $businesses->pluck('id'))->where('role', Role::Owner)->orderBy('id')->get()->groupBy('business_id');
 
             return $businesses->map(function (Business $b) use ($pages, $drafts, $owners, $entitlements) {
@@ -53,6 +53,7 @@ class WebsiteController extends Controller
                     'owner' => $owners[$b->id][0] ?? null,
                     'plan' => $entitlements->currentPlan($b),
                     'live' => (bool) $page?->published_version_id,
+                    'logo' => ($page ? ($drafts[$page->published_version_id] ?? $draft) : null)?->settings['logo'] ?? null,
                     'updated' => $draft?->updated_at ?? $page?->updated_at,
                     'design' => $draft?->mode === 'custom_html' ? ($draft->asset_root ? 'zip' : 'html') : 'generated',
                 ];

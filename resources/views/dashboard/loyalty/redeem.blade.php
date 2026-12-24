@@ -58,15 +58,15 @@
         </section>
     </div>
 
-    <h2 class="section-label border-b border-ink pb-2 mt-10">{{ __('loyalty.owner.recent_redemptions') }}</h2>
+    <h2 class="section-title mt-12 mb-4">{{ __('loyalty.owner.recent_redemptions') }}</h2>
     @if ($recent->isEmpty())
         <x-admin.empty :title="__('loyalty.owner.no_redemptions')" />
     @else
-        <div class="overflow-x-auto"><table class="table">
-            <thead><tr><th>{{ __('loyalty.owner.code') }}</th><th>{{ __('loyalty.owner.prize') }}</th><th>{{ __('loyalty.owner.name') }}</th><th>{{ __('loyalty.owner.when') }}</th><th>{{ __('loyalty.owner.by') }}</th></tr></thead>
-            <tbody>@foreach ($recent as $c)
-                <tr><td dir="ltr" class="num">{{ $c->code }}</td><td>{{ $c->reward?->prize?->label }}</td><td>{{ $c->reward?->customer?->name }}</td><td>{{ fmt_date($c->redeemed_at, true, $business->timezone) }}</td><td>{{ $c->redeemer?->name ?? '—' }}</td></tr>
-            @endforeach</tbody>
-        </table></div>
+        <x-cards>
+            @foreach ($recent as $c)
+                <x-item :title="$c->reward?->prize?->label ?? '—'" :sub="$c->reward?->customer?->name"
+                    :facts="[__('loyalty.owner.code') => $c->code, __('loyalty.owner.when') => fmt_date($c->redeemed_at, true, $business->timezone), __('loyalty.owner.by') => $c->redeemer?->name ?? '—']" />
+            @endforeach
+        </x-cards>
     @endif
 </x-layouts.owner>

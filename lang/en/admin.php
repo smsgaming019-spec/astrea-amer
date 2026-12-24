@@ -516,6 +516,7 @@ return [
     'actions' => 'Actions',
     'open_public_page' => 'Open public page',
     'open_page' => 'Open page',
+    'old_prices' => 'Older prices',
     'account_search_placeholder' => 'Name or email',
     'n_accounts' => '{0} No accounts|{1} 1 account|[2,*] :n accounts',
     'never_signed_in' => 'Has not signed in yet',

@@ -4,18 +4,19 @@
     @if ($staff->isEmpty())
         <x-admin.empty :title="__('owner.no_staff')" :text="__('owner.no_staff_text')" />
     @else
-        <div class="overflow-x-auto"><table class="table">
-            <thead><tr><th>{{ __('admin.name') }}</th><th>{{ __('admin.email') }}</th><th>{{ __('owner.permissions') }}</th><th>{{ __('admin.status_label') }}</th></tr></thead>
-            <tbody>
+        <x-cards>
             @foreach ($staff as $m)
-                <tr>
-                    <td><a href="{{ route('dashboard.staff.edit', $m) }}" class="font-medium">{{ $m->name }}</a>@if($m->must_set_password)<span class="block text-[12px] text-mute">{{ __('admin.password_not_set') }}</span>@endif</td>
-                    <td>{{ $m->email }}</td>
-                    <td class="text-[13px]">{{ $m->permissions->isEmpty() ? '—' : $m->permissions->map(fn ($p) => app()->getLocale() === 'ar' ? $p->label_ar : $p->label_en)->join(', ') }}</td>
-                    <td><x-admin.status :value="$m->status->value" /></td>
-                </tr>
+                <x-item :title="$m->name" as="h2" :mark="$m->name" class="item--person" :href="route('dashboard.staff.edit', $m)" :sub="$m->email">
+                    <x-slot:status><x-admin.status :value="$m->status->value" /></x-slot:status>
+                    @if ($m->must_set_password)<p class="item__note">{{ __('admin.password_not_set') }}</p>@endif
+                    <div>
+                        <p class="item__label">{{ __('owner.permissions') }}</p>
+                        @if ($m->permissions->isEmpty())<p class="item__text">—</p>
+                        @else<ul class="tags" role="list">@foreach ($m->permissions as $p)<li>{{ app()->getLocale() === 'ar' ? $p->label_ar : $p->label_en }}</li>@endforeach</ul>@endif
+                    </div>
+                    <x-slot:actions><a href="{{ route('dashboard.staff.edit', $m) }}" class="btn btn-quiet btn-sm">{{ __('admin.edit') }}<span class="sr-only"> — {{ $m->name }}</span></a></x-slot:actions>
+                </x-item>
             @endforeach
-            </tbody>
-        </table></div>
+        </x-cards>
     @endif
 </x-layouts.owner>
