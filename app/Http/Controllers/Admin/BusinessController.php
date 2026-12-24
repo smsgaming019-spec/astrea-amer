@@ -66,6 +66,7 @@ class BusinessController extends Controller
 
         return view('admin.businesses.index', [
             'businesses' => $businesses,
+            'live' => $pages->filter(fn ($p) => $p->published_version_id)->keys()->flip(),
             'q' => $q, 'status' => $status, 'sub' => $sub, 'bundleId' => $filterBundle?->id,
             'bundles' => $bundles,
             'plans' => $businesses->getCollection()->mapWithKeys(fn ($b) => [$b->id => $entitlements->currentPlan($b)]),

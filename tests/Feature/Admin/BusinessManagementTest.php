@@ -66,7 +66,7 @@ class BusinessManagementTest extends TestCase
 
         $html = $this->get('/admin/businesses')->assertOk()
             ->assertSee('Card One')->assertSee('Card Two')->assertSee(__('admin.no_plan'))
-            ->assertSee(route('page.show', $a->slug), false)->assertSee(route('admin.businesses.show', $b), false)
+            ->assertSee(route('admin.websites.edit', $a), false)->assertSee(route('admin.businesses.show', $b), false)
             ->getContent();
 
         $this->assertSame(2, substr_count($html, '<li class="biz-card">'));

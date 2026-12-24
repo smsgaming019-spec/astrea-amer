@@ -1,6 +1,6 @@
 <x-layouts.admin :title="__('admin.activity')" :purpose="__('admin.activity_purpose')">
     <form method="GET" class="flex flex-wrap gap-3 items-end mb-6">
-        <x-admin.field name="action" :label="__('admin.action')" :value="$filters['action'] ?? ''" :options="['' => __('admin.all')] + $actions->combine($actions)->all()" class="py-1.5" />
+        <x-admin.field name="action" :label="__('admin.action')" :value="$filters['action'] ?? ''" :options="['' => __('admin.all')] + $actions->mapWithKeys(fn ($a) => [$a => __('activity')[$a] ?? $a])->all()" class="py-1.5" />
         <x-admin.field name="business" :label="__('admin.business')" :value="$filters['business'] ?? ''" :options="['' => __('admin.all')] + $businessNames->all()" class="py-1.5" />
         <x-admin.field name="from" :label="__('admin.from')" type="date" :value="$filters['from'] ?? ''" class="py-1.5" />
         <x-admin.field name="to" :label="__('admin.to')" type="date" :value="$filters['to'] ?? ''" class="py-1.5" />
@@ -13,10 +13,10 @@
     @else
         <ul class="strips" role="list" data-cards>
             @foreach ($logs as $log)
-                @php $known = __('overview.act')[$log->action] ?? null; @endphp
+                @php $known = __('activity')[$log->action] ?? null; @endphp
                 <li class="strip">
                     <div class="strip__main">
-                        <p class="strip__title">@if ($known){{ $known }} @endif<code>{{ $log->action }}</code></p>
+                        <p class="strip__title">@if ($known){{ $known }}@else<code>{{ $log->action }}</code>@endif</p>
                         <p class="strip__sub">{{ $log->actor_user_id ? ($actorNames[$log->actor_user_id] ?? '#'.$log->actor_user_id) : __('admin.system') }}@if ($log->actor_role) ({{ __('admin.role.'.$log->actor_role) }})@endif @if ($log->business_id) · <bdi>{{ $businessNames[$log->business_id] ?? '—' }}</bdi>@endif</p>
                     </div>
                     <time class="strip__time" dir="ltr">{{ fmt_date($log->created_at, true) }}</time>

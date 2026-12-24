@@ -88,18 +88,4 @@ return [
         'biz' => 'كل الأنشطة وخططها ومتى تنتهي. افتح أيًّا منها لإدارته.',
         'activity' => 'آخر ما حدث على ASTREA.',
     ],
-    'act' => [
-        'business.created' => 'نشاط جديد',
-        'invoice.paid' => 'فاتورة مدفوعة',
-        'subscription.renewed' => 'تجديد خطة',
-        'subscription.created' => 'تسجيل خطة',
-        'subscription.started' => 'بدء خطة',
-        'subscription.replaced' => 'تغيير خطة',
-        'subscription.expired' => 'انتهاء خطة',
-        'subscription.cancelled' => 'إلغاء خطة',
-        'activation.payment_verified' => 'تأكيد دفعة',
-        'activation.approved' => 'قبول طلب',
-        'bundle.unlocked' => 'فتح ميزات',
-        'page.published' => 'نشر موقع',
-    ],
 ];

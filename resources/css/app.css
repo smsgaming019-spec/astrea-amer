@@ -926,3 +926,6 @@ html.motion main.rise:has([data-cards]) { animation: none; }
 .figures--text { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); }
 .figures--text dd { font-size: 18px; }
 @media (max-width: 40rem) { .item { min-height: 0; } }
+
+/* A fieldset is as wide as its widest table by default and pushed the event form off phones; let it shrink. */
+fieldset { min-width: 0; }

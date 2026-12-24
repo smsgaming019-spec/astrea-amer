@@ -127,8 +127,8 @@
                         <form method="POST" action="{{ $r('offer') }}" enctype="multipart/form-data" data-editor-form="offer" class="mt-4" novalidate>
                             @csrf
                             <div class="grid sm:grid-cols-2 gap-x-4">
-                                <x-admin.field name="name_en" :label="__('marketing.name_en')" maxlength="80" />
-                                <x-admin.field name="name_ar" :label="__('marketing.name_ar')" maxlength="80" dir="rtl" />
+                                <x-admin.field name="name_en" uid="f_offer_name_en" :label="__('marketing.name_en')" maxlength="80" />
+                                <x-admin.field name="name_ar" uid="f_offer_name_ar" :label="__('marketing.name_ar')" maxlength="80" dir="rtl" />
                                 <x-admin.field name="new_price" :label="__('marketing.new_price')" type="number" step="0.01" min="0" dir="ltr" />
                                 <x-admin.field name="old_price" :label="__('marketing.old_price')" type="number" step="0.01" min="0" dir="ltr" />
                             </div>

@@ -88,18 +88,4 @@ return [
         'biz' => 'Every business, its plan and when it ends. Open one to manage it.',
         'activity' => 'The latest things that happened on ASTREA.',
     ],
-    'act' => [
-        'business.created' => 'New business',
-        'invoice.paid' => 'Invoice paid',
-        'subscription.renewed' => 'Plan renewed',
-        'subscription.created' => 'Plan recorded',
-        'subscription.started' => 'Plan started',
-        'subscription.replaced' => 'Plan changed',
-        'subscription.expired' => 'Plan ended',
-        'subscription.cancelled' => 'Plan cancelled',
-        'activation.payment_verified' => 'Payment verified',
-        'activation.approved' => 'Request approved',
-        'bundle.unlocked' => 'Features unlocked',
-        'page.published' => 'Website published',
-    ],
 ];

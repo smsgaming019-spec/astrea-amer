@@ -1,6 +1,6 @@
-@props(['name', 'label', 'type' => 'text', 'value' => null, 'hint' => null, 'required' => false, 'options' => null, 'placeholder' => null, 'step' => null])
+@props(['name', 'label', 'type' => 'text', 'value' => null, 'hint' => null, 'required' => false, 'options' => null, 'placeholder' => null, 'step' => null, 'uid' => null])
 @php
-    $id = 'f_'.str_replace(['[', ']', '.'], '_', $name);
+    $id = $uid ?? 'f_'.str_replace(['[', ']', '.'], '_', $name);
     $dot = str_replace(['[', ']'], ['.', ''], $name);
     $current = old($dot, $value);
     $invalid = $errors->has($dot);

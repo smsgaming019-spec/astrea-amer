@@ -107,7 +107,7 @@
                 <ul>
                     <li><a href="{{ site_url('site.products') }}">{{ __('web.nav.products') }}</a></li>
                     <li><a href="{{ site_url('site.how') }}">{{ __('web.nav.how') }}</a></li>
-                    <li><a href="{{ site_url('site.how') }}#nfc">{{ __('web.nav.nfc') }}</a></li>
+                    <li><a href="{{ site_url('site.how') }}#nfc-technology">{{ __('web.nav.nfc') }}</a></li>
                     <li><a href="{{ site_url('site.bundles') }}#features">{{ __('web.nav.features') }}</a></li>
                 </ul>
             </div>

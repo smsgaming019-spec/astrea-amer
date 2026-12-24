@@ -267,7 +267,7 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - A locked test owner `smoke-owner@astrea.test` was added to the dev DB's “Smoke Test Café” (published test page). `migrate:fresh --seed` removes it.
 - A temporary smoke-test Super Admin (`smoke-admin@astrea.test`, suspended, unknown password) and a test business "Smoke Test Café" remain in the **dev** DB `astrea_platform`. Resetting the dev DB (`php artisan migrate:fresh --seed`) removes them; it was not run automatically.
 - Base plan expiry: business suspended automatically after grace; renewal reactivates it (manual suspensions untouched).
-- Activity log shows action codes (e.g. `business.status_changed`), not translated sentences.
+
 
 ## Blocked
 - Nothing.
@@ -320,3 +320,9 @@ Owner dashboard at `/dashboard` (owner + staff; staff see only ticked permission
 - One business card per business. Extra cards can be made with the purpose "Business card" (NFC cards page) and open the same screen.
 - Migration `2026_12_30_100600_business_card` (reversible), backup #15 before it.
 - Verified: every test group passed (one crawl entry corrected and re-run), a real upload, tap, and removal in Chrome at 1366 and 375 px in Arabic. Not verified: a real phone or a real card.
+
+## Scan of every page (2026-12-24)
+- Checked on the trial copy: every link of the public website, both dashboards and the business pages (Arabic and English); 92 different screens in Chrome at 1366 and 375 px in Arabic (errors, broken images, sideways overflow, buttons without a name).
+- Fixed: "Open page" on the Businesses list led to a "not found" page for businesses without a published website (now "Edit"); the event form was wider than a phone; the footer link "NFC technology" did not reach its section; How it works still promised a one-time password link; the activity log showed codes instead of names (`lang/*/activity.php`, a test keeps it complete); two fields shared one id in the website editor.
+- Missing, waiting for the owner: public contact details (the Contact page says "being prepared"), final domain and HTTPS, email sender, hosting, the rest of the brief's Phase 5, Apple Wallet approval.
+- Verified: every test group passed (one old assertion that expected the broken link was corrected and re-run).

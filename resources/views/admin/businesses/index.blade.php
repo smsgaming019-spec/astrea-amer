@@ -53,7 +53,12 @@
                     <h2 class="biz-card__name" title="{{ $b->label }}" dir="auto">{{ $b->label }}</h2>
                     <p class="biz-card__plan">{{ $plan ? __('admin.card_plan', ['plan' => $plan->label]) : __('admin.no_plan') }}</p>
                     <div class="biz-card__actions">
+                        @if (isset($live[$b->id]) && $b->status->value === 'active')
                         <a href="{{ route('page.show', $b->slug) }}" target="_blank" rel="noopener" class="btn btn-quiet btn-sm">{{ __('admin.open_page') }}<span class="sr-only"> — {{ $b->label }}</span></a>
+                        @else
+                        {{-- No published website yet (or suspended): the public address would only show an error. --}}
+                        <a href="{{ route('admin.websites.edit', $b) }}" class="btn btn-quiet btn-sm">{{ __('website.index.edit') }}<span class="sr-only"> — {{ $b->label }}</span></a>
+                        @endif
                         <a href="{{ route('admin.businesses.show', $b) }}" class="btn btn-sm">{{ __('admin.details') }}<span class="sr-only"> — {{ $b->label }}</span></a>
                     </div>
                 </li>

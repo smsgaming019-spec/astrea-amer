@@ -154,7 +154,7 @@ return [
         'changes' => 'changes any time',
         'steps_title' => 'Four steps, one of them yours.',
         'steps' => [
-            ['ASTREA sets you up', 'We create your business, your owner account and your page address. You receive a one-time link to choose your password.'],
+            ['ASTREA sets you up', 'We create your business, your owner account and your page address. You receive your sign-in email and password.'],
             ['You shape your page', 'Logo, colours and links. Everything is saved as a draft and goes live only when you press Publish.'],
             ['Your cards arrive', 'Each card and stand is programmed with its own ASTREA address and assigned to your business.'],
             ['Customers tap or scan', 'The phone opens the card’s address, we send it to your page in the same moment, and the visit is counted.'],

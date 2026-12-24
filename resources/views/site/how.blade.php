@@ -46,7 +46,7 @@
         </div>
     </section>
 
-    <section class="section t-ink" data-theme="dark" id="nfc" aria-labelledby="nfc-h">
+    <section class="section t-ink" data-theme="dark" id="nfc-technology" aria-labelledby="nfc-h">
         <div class="wrap">
             <div class="two">
                 <div>

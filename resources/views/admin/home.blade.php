@@ -360,7 +360,7 @@
             <ul class="text-[13px] divide-y divide-rule">
                 @foreach ($activity as $log)
                     <li class="py-2.5 flex justify-between gap-4">
-                        <span class="min-w-0 truncate"><span class="font-medium">{{ __('overview.act')[$log->action] ?? $log->action }}</span>@if ($log->business_id) <a href="{{ route('admin.activity.index', ['business' => $log->business_id]) }}" class="text-mute">· {{ $name($log->business_id) }}</a>@endif</span>
+                        <span class="min-w-0 truncate"><span class="font-medium">{{ __('activity')[$log->action] ?? $log->action }}</span>@if ($log->business_id) <a href="{{ route('admin.activity.index', ['business' => $log->business_id]) }}" class="text-mute">· {{ $name($log->business_id) }}</a>@endif</span>
                         <span class="text-mute tabular-nums whitespace-nowrap">{{ fmt_date($log->created_at, true) }}</span>
                     </li>
                 @endforeach
